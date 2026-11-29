@@ -14203,10 +14203,10 @@
           fileName: "RACM303_ใบงาน_Discussion_รวมทุกบท_HS1-HS6_(เลื่อนอ่านยาว).web",
           kicker: "📜 ใบงาน Discussion รวมทุกบท (Scroll)",
           headCls: "is-concise",
-          title: "ใบงานกรณีศึกษารวมครบ HS1–HS6 (13 กรณี · 24 ข้อย่อย)",
+          title: "ใบงานกรณีศึกษารวมครบ HS1–HS6 (15 กรณี · 30 ข้อย่อย)",
           subDesc: "เปิดหน้าเว็บโหมดเลื่อนอ่านยาวครบทุกกรณีศึกษาในหน้าเดียว สำหรับทบทวนภาพรวมหรือพิมพ์เตรียมสอบ Open Note",
           chipLabel: "Web Scroll · ครบ 6 บท",
-          meta: "HS1–HS6 · 13 กรณีศึกษา",
+          meta: "HS1–HS6 · 15 กรณีศึกษา",
           onOpen: () => {
             state.hsdViewMode = "scroll";
             state.hsdModule = "ALL";
@@ -14288,7 +14288,7 @@
           fileName: "RACM303_เฉลยรวม_Discussion_Teacher_Key_HS1-HS6.gdoc",
           kicker: "📕 เฉลยรวม Discussion & ต้นฉบับ (Faculty)",
           headCls: "is-faculty",
-          title: "เฉลยและคู่มือนำอภิปราย Discussion ระบบสุขภาพ HS1–HS6 (ครบ 13 กรณีศึกษา)",
+          title: "เฉลยและคู่มือนำอภิปราย Discussion ระบบสุขภาพ HS1–HS6 (ครบ 15 กรณีศึกษา)",
           subDesc: "เอกสารเฉพาะคณาจารย์และผู้ประสานงานรายวิชา ครบทั้งแผนนำอภิปรายและเกณฑ์ประเมิน",
           chipLabel: "เฉพาะคณาจารย์",
           meta: "Faculty Member Portal",
@@ -33590,7 +33590,7 @@
       storageBox.innerHTML =
         `<div class="gdrive-storage-head">☁️ <span>คลังสไลด์สอนพร้อมใช้งาน</span></div>` +
         `<div class="gdrive-storage-track"><div class="gdrive-storage-fill" style="width:100%"></div></div>` +
-        `<div class="gdrive-storage-caption">ครบทั้ง 6 คาบ (HS1–HS6) · 13 กรณีศึกษา · 24 ข้อย่อย พร้อมเฉลย Teacher Key รายขั้น</div>`;
+        `<div class="gdrive-storage-caption">ครบทั้ง 6 คาบ (HS1–HS6) · 15 กรณีศึกษา · 30 ข้อย่อย พร้อมเฉลย Teacher Key รายขั้น</div>`;
     } else {
       const pct = allProg.total > 0 ? Math.min(100, Math.round((allProg.filled / allProg.total) * 100)) : 0;
       storageBox.innerHTML =
@@ -33739,7 +33739,7 @@
             icoCls: "is-docx",
             icoTxt: "W",
             name: "RACM303_ใบงานรวมทุกบท_HS1-HS6_โหมดเลื่อนอ่านยาว.web",
-            sub: "เปิดหน้าเว็บโหมดเลื่อนอ่านยาวครบทั้ง 13 กรณีศึกษา (24 ข้อย่อย) ในหน้าเดียว",
+            sub: "เปิดหน้าเว็บโหมดเลื่อนอ่านยาวครบทั้ง 15 กรณีศึกษา (30 ข้อย่อย) ในหน้าเดียว",
             badge: "Web Scroll",
             onClick: () => {
               closeHsdGoogleDrivePickerModal();
@@ -43299,6 +43299,18 @@
       "Desirable Characteristics of Health Services Systems",
       "ข้อบกพร่องหรือโอกาสพัฒนาสำคัญ"
     ],
+    "q-hs3-3-1": [
+      "องค์ประกอบหลักตั้งต้นใดใน Six Building Blocks",
+      "ส่งผลกระทบต่อองค์ประกอบอื่น ๆ ใน Six Building Blocks"
+    ],
+    "q-hs3-3-2": [
+      "คุณลักษณะที่พึงประสงค์ของระบบบริการสุขภาพมิติต่าง ๆ",
+      "desirable characteristics of health service systems"
+    ],
+    "q-hs3-3-3": [
+      "ความขัดแย้งในการบริหารจัดการระบบในบางพื้นที่",
+      "ข้อจำกัดของสมรรถนะใดของระบบบริการสุขภาพ"
+    ],
     "q-6-1": [
       "พฤติกรรมเดิมที่เป็นปัญหา (Problem Behavior)",
       "พฤติกรรมเป้าหมาย (Target Behavior)",
@@ -43316,6 +43328,18 @@
     "q-6-3": [
       "กลยุทธ์การสร้างเสริมสุขภาพ 5 ด้าน (5 Action Areas)",
       "กฎบัตรออตตาวา (Ottawa Charter)"
+    ],
+    "q-hs4-2-1": [
+      "Commercial determinants of health",
+      "จงระบุและอภิปรายให้ครบ 4 ประเด็น"
+    ],
+    "q-hs4-2-2": [
+      "ด้านหลังแคชเชียร์ในร้านสะดวกซื้อ",
+      "สอดคล้องกับ Nudge theory หรือไม่"
+    ],
+    "q-hs4-2-3": [
+      "ห้ามตั้งโชว์ หรือ แสดง ผลิตภัณฑ์ยาสูบ ณ สถานที่ขาย",
+      "กลยุทธ์สร้างเสริมสุขภาพข้อใด"
     ],
     "q-7-1": [
       "คุณลักษณะของบริการสุขภาพระดับบุคคล (characteristics of personal care)",
