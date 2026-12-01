@@ -111,12 +111,18 @@
     practiceSub: "qa",
     epSection: "all", // all | sessions | zoom-spss | exam-field
     facultySub: "guides",
-    hsdModule: /^HS[1-6]$/.test(localStorage.getItem("racm303_hsd_deck_mod") || "")
-      ? localStorage.getItem("racm303_hsd_deck_mod")
-      : "HS1",
-    hsdSlideDeckMod: /^HS[1-6]$/.test(localStorage.getItem("racm303_hsd_deck_mod") || "")
-      ? localStorage.getItem("racm303_hsd_deck_mod")
-      : "HS1",
+    hsdModule:
+      window.RACM_HSD_ROOM_PAGE && /^HS[1-6]$/i.test(String(window.RACM_HSD_ROOM_PAGE.module || ""))
+        ? String(window.RACM_HSD_ROOM_PAGE.module).toUpperCase()
+        : /^HS[1-6]$/.test(localStorage.getItem("racm303_hsd_deck_mod") || "")
+        ? localStorage.getItem("racm303_hsd_deck_mod")
+        : "HS1",
+    hsdSlideDeckMod:
+      window.RACM_HSD_ROOM_PAGE && /^HS[1-6]$/i.test(String(window.RACM_HSD_ROOM_PAGE.module || ""))
+        ? String(window.RACM_HSD_ROOM_PAGE.module).toUpperCase()
+        : /^HS[1-6]$/.test(localStorage.getItem("racm303_hsd_deck_mod") || "")
+        ? localStorage.getItem("racm303_hsd_deck_mod")
+        : "HS1",
     hsdViewMode: localStorage.getItem("racm303_hsd_vmode") || "slide",
     hsdSlideIdx: 0,
     hsdSlideLayout: "split-sheet",
@@ -2499,16 +2505,22 @@
         window.RACM_HSD_ROOM_QR.markStudentCheckedIn(cleanMod, rNum, effStu, 0);
       }
     }
-    if (cleanMod === "HS1" && !window.RACM_HSD_ROOM_PAGE) {
+    const isDedicatedMod = ["HS1", "HS4", "HS5"].includes(cleanMod);
+    const alreadyOnTargetRoomPage =
+      Boolean(window.RACM_HSD_ROOM_PAGE) &&
+      String(window.RACM_HSD_ROOM_PAGE.module || "").toUpperCase() === cleanMod &&
+      Number(window.RACM_HSD_ROOM_PAGE.roomId) === rNum;
+    if (isDedicatedMod && !alreadyOnTargetRoomPage) {
+      const targetRoomHtml = `${cleanMod.toLowerCase()}-room${rNum}.html`;
       if (ROLE === "student") {
         const targetUrl =
           window.RACM_HSD_ROOM_QR && typeof window.RACM_HSD_ROOM_QR.buildStudentCheckinHrefWithSid === "function"
-            ? window.RACM_HSD_ROOM_QR.buildStudentCheckinHrefWithSid("HS1", rNum, effStu)
-            : `hs1-room${rNum}.html`;
+            ? window.RACM_HSD_ROOM_QR.buildStudentCheckinHrefWithSid(cleanMod, rNum, effStu)
+            : targetRoomHtml;
         window.location.href = targetUrl;
         return;
       }
-      window.location.href = `hs1-room${rNum}.html`;
+      window.location.href = targetRoomHtml;
       return;
     }
     state.activeHsModule = cleanMod;
@@ -22553,8 +22565,8 @@
       ? state.hsdModule.toUpperCase()
       : "HS1";
     if (ROLE === "faculty") {
-      if (window.RACM_HSD_ROOM_PAGE && effMod === "HS1") {
-        window.location.href = `hs1-room${rTarget}.html`;
+      if (window.RACM_HSD_ROOM_PAGE && ["HS1", "HS4", "HS5"].includes(effMod)) {
+        window.location.href = `${effMod.toLowerCase()}-room${rTarget}.html`;
         return;
       }
       if (state.hsdLockedRoomId) state.hsdLockedRoomId = rTarget;
@@ -22568,8 +22580,8 @@
     }
     const knownStu = resolveKnownStudentForHsd();
     closeHsdKahootLobbyModal();
-    if (effMod === "HS1" && window.RACM_HSD_ROOM_PAGE) {
-      window.location.href = `hs1-room${rTarget}.html?stay=1`;
+    if (["HS1", "HS4", "HS5"].includes(effMod) && window.RACM_HSD_ROOM_PAGE) {
+      window.location.href = `${effMod.toLowerCase()}-room${rTarget}.html?stay=1`;
       return;
     }
     state.hsdLockedRoomId = rTarget;
@@ -31006,9 +31018,13 @@
           roomCode: `1C1-0${roomId + 1}`,
           instructor: "อาจารย์ประจำกลุ่มหมุนเวียน",
           pinCode: `${mod.code}-R${roomId}`,
-          htmlFile: mod.code === "HS1" ? `hs1-room${roomId}.html` : "",
-          studentQrUrl: `https://smartwoo.github.io/racm303-2569-student/hs1-room${roomId}.html`,
-          displayShortUrl: `racm303-2569-student/hs1-room${roomId}.html`,
+          htmlFile: ["HS1", "HS4", "HS5"].includes(mod.code) ? `${mod.code.toLowerCase()}-room${roomId}.html` : "",
+          studentQrUrl: ["HS1", "HS4", "HS5"].includes(mod.code)
+            ? `https://smartwoo.github.io/racm303-2569-student/${mod.code.toLowerCase()}-room${roomId}.html`
+            : `https://smartwoo.github.io/racm303-2569-student/?page=hs-discussion&module=${mod.code}&room=${roomId}#hs-discussion-${mod.code}-R${roomId}`,
+          displayShortUrl: ["HS1", "HS4", "HS5"].includes(mod.code)
+            ? `racm303-2569-student/${mod.code.toLowerCase()}-room${roomId}.html`
+            : `racm303-2569-student/#hs-discussion-${mod.code}-R${roomId}`,
           pptxFileName: `RACM303_2569_${mod.code}_Room${roomId}.pptx`
         };
     const rot = (SCHED.hsRotation || []).find((r) => r.group === roomId) || {};
@@ -46631,11 +46647,11 @@
 
       const stuTrueRoom = Math.min(6, Math.max(1, Number(matchedStu.disc) || rId));
       if (stuTrueRoom !== rId && params.get("stay") !== "1") {
-        if (window.RACM_HSD_ROOM_PAGE && mCode === "HS1") {
+        if (window.RACM_HSD_ROOM_PAGE && ["HS1", "HS4", "HS5"].includes(mCode)) {
           if (qrApi && typeof qrApi.saveStepPinPrefillStudent === "function") {
             qrApi.saveStepPinPrefillStudent(matchedStu);
           }
-          window.location.replace(`hs1-room${stuTrueRoom}.html`);
+          window.location.replace(`${mCode.toLowerCase()}-room${stuTrueRoom}.html`);
           return { joined: true, roomId: stuTrueRoom, redirecting: true };
         }
         rId = stuTrueRoom;
