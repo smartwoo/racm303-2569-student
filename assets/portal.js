@@ -2045,6 +2045,21 @@
     const mRoomDirect = String(rawTab).match(/^(?:hs-discussion-)?(HS[1-6])-(?:R|room)([1-9])$/i);
     if (mRoomDirect) {
       const modUpper = mRoomDirect[1].toUpperCase();
+      if (isHsFieldSiteBreakoutMod(modUpper)) {
+        state.activeHsModule = modUpper;
+        state.hsdModule = modUpper;
+        state.hsdSlideDeckMod = modUpper;
+        state.hsdHs6LobbyFilter = 0;
+        state.hsdViewMode = "slide";
+        state.hsdDriveFolderOpen = false;
+        state.hsdRequireQrCheckin = false;
+        state.hsdForceExplicitPinGate = false;
+        if (LIVE && typeof LIVE.setActiveModule === "function") {
+          LIVE.setActiveModule(modUpper);
+        }
+        if ($("hsdModuleSelect")) $("hsdModuleSelect").value = modUpper;
+        return "hs-discussion";
+      }
       const maxModRooms = getHsModuleMaxRooms(modUpper);
       let rNum = Math.min(maxModRooms, Math.max(1, Number(mRoomDirect[2]) || 1));
       const modOrTabChanged =
@@ -2110,15 +2125,9 @@
       state.hsdSlideDeckMod = "HS6";
       state.hsdViewMode = "slide";
       state.hsdDriveFolderOpen = false;
-      state.hsdLockedRoomId = 0;
-      state.hsdLockedRoomMod = "";
       state.hsdHs6LobbyFilter = 0;
-      state.hsdRequireQrCheckin = true;
-      try {
-        state.hsdForceExplicitPinGate = sessionStorage.getItem("racm303_hs6_explicit_checkin_v1") !== "1";
-      } catch (_) {
-        state.hsdForceExplicitPinGate = true;
-      }
+      state.hsdRequireQrCheckin = false;
+      state.hsdForceExplicitPinGate = false;
       if (LIVE && typeof LIVE.setActiveModule === "function") {
         LIVE.setActiveModule("HS6");
       }
@@ -2134,11 +2143,19 @@
       if (LIVE && typeof LIVE.setActiveModule === "function") {
         LIVE.setActiveModule(modUpper);
       }
-      if (!window.RACM_HSD_ROOM_PAGE) {
-        state.hsdLockedRoomId = 0;
-        state.hsdLockedRoomMod = "";
+      if (isHsFieldSiteBreakoutMod(modUpper)) {
+        state.hsdHs6LobbyFilter = 0;
+        state.hsdViewMode = "slide";
+        state.hsdDriveFolderOpen = false;
+        state.hsdRequireQrCheckin = false;
+        state.hsdForceExplicitPinGate = false;
+      } else {
+        if (!window.RACM_HSD_ROOM_PAGE) {
+          state.hsdLockedRoomId = 0;
+          state.hsdLockedRoomMod = "";
+        }
+        state.hsdDriveFolderOpen = ROLE === "student" && !state.isPptSlideSharePopup;
       }
-      state.hsdDriveFolderOpen = ROLE === "student" && !state.isPptSlideSharePopup;
       if ($("hsdModuleSelect")) $("hsdModuleSelect").value = state.hsdModule;
       return "hs-discussion";
     }
@@ -2167,33 +2184,68 @@
     }
   }
 
-  function openHs6UnifiedCheckinGate() {
+  function openHs6UnifiedSlideDeck(explicitStuOpt) {
     state.activeHsModule = "HS6";
     state.hsdModule = "HS6";
     state.hsdSlideDeckMod = "HS6";
-    state.hsdLockedRoomId = 0;
-    state.hsdLockedRoomMod = "";
     state.hsdHs6LobbyFilter = 0;
     state.hsdViewMode = "slide";
     state.hsdDriveFolderOpen = false;
     state.hsdSkipGatePreview = false;
-    state.hsdRequireQrCheckin = true;
-    state.hsdForceExplicitPinGate = true;
-    state.hsdSessionJoined = false;
+    state.hsdRequireQrCheckin = false;
+    state.hsdForceExplicitPinGate = false;
+    state.hsdShowJoinGate = false;
     try {
-      sessionStorage.removeItem("racm303_hsd_session_joined_v1");
       localStorage.setItem("racm303_hsd_deck_mod", "HS6");
     } catch (_) {}
-    if (LIVE) {
-      if (typeof LIVE.leaveCurrentRoom === "function") {
-        LIVE.leaveCurrentRoom();
+
+    const checkedInAlready = Boolean(explicitStuOpt && explicitStuOpt.id) || hasStudentExplicitlyCheckedInHs6();
+    const effStu = explicitStuOpt || (checkedInAlready ? resolveKnownStudentForHsd() : null);
+
+    if (ROLE === "student" && checkedInAlready && effStu && effStu.id) {
+      const stuRoom = getStudentHsBreakoutRoom(effStu, "HS6");
+      state.hsdLockedRoomId = stuRoom;
+      state.hsdLockedRoomMod = "HS6";
+      state.hsdRoomConfirmed = true;
+      state.hsdSessionJoined = true;
+      state.hsdSlideIdx = explicitStuOpt ? 0 : getSavedSlideIdxForModule("HS6", effStu);
+      try {
+        sessionStorage.setItem("racm303_hs6_explicit_checkin_v1", "1");
+        sessionStorage.setItem("racm303_hsd_room_confirmed", "1");
+        sessionStorage.setItem("racm303_hsd_session_joined_v1", "1");
+      } catch (_) {}
+      applyMyStudent(effStu, true, { skipRenderHsd: true });
+      if (LIVE) {
+        if (typeof LIVE.setActiveModule === "function") LIVE.setActiveModule("HS6");
+        LIVE.setFollowTeacher(false);
+        if (typeof LIVE.joinSessionWithStudent === "function") {
+          LIVE.joinSessionWithStudent(effStu, stuRoom, "HS6", 0);
+        } else {
+          LIVE.setRoom(stuRoom, false);
+        }
       }
-      if (typeof LIVE.setActiveModule === "function") {
-        LIVE.setActiveModule("HS6");
+    } else {
+      state.hsdLockedRoomId = 0;
+      state.hsdLockedRoomMod = "";
+      state.hsdSessionJoined = false;
+      state.hsdSlideIdx = 0;
+      try {
+        sessionStorage.removeItem("racm303_hsd_session_joined_v1");
+      } catch (_) {}
+      if (LIVE) {
+        if (typeof LIVE.leaveCurrentRoom === "function") {
+          LIVE.leaveCurrentRoom();
+        }
+        if (typeof LIVE.setActiveModule === "function") {
+          LIVE.setActiveModule("HS6");
+        }
       }
     }
+
+    state.hsdLastSelectedQId = "";
+    markSlideBoxesAutoOptimize("both");
     if ($("hsdModuleSelect")) $("hsdModuleSelect").value = "HS6";
-    switchTab("hs-discussion-HS6-checkin", false);
+    switchTab("hs-discussion-HS6", false);
     renderHsLiveClassroomBar();
     renderHsDiscussionView();
     if (window.history && window.history.replaceState) {
@@ -2210,6 +2262,10 @@
       : state.activeHsModule && /^HS[1-6]$/i.test(state.activeHsModule)
       ? state.activeHsModule.toUpperCase()
       : "HS1";
+    if (isHsFieldSiteBreakoutMod(targetMod)) {
+      openHs6UnifiedSlideDeck(null);
+      return;
+    }
     // Leave active room presence (offline in lobby) WITHOUT wiping remembered student identity
     state.hsdSessionJoined = false;
     state.hsdForceExplicitPinGate = false;
@@ -2262,8 +2318,8 @@
     const isSpecificMod = Boolean(mod && /^HS[1-6]$/i.test(mod));
     const cleanMod = isSpecificMod ? String(mod).toUpperCase() : "ALL";
     if (ROLE === "student" && !state.isPptSlideSharePopup) {
-      if (cleanMod === "HS6" && !hasStudentExplicitlyCheckedInHs6()) {
-        openHs6UnifiedCheckinGate();
+      if (cleanMod === "HS6") {
+        openHs6UnifiedSlideDeck(null);
         return;
       }
       if (isSpecificMod) {
@@ -2709,6 +2765,10 @@
 
   function openHsDiscussionRoom(mod, roomIdOpt, stuObj) {
     const cleanMod = /^HS[1-6]$/i.test(String(mod || "")) ? String(mod).toUpperCase() : "HS1";
+    if (isHsFieldSiteBreakoutMod(cleanMod)) {
+      openHs6UnifiedSlideDeck(stuObj || null);
+      return;
+    }
     const maxR = getHsModuleMaxRooms(cleanMod);
     const effStu = stuObj || (ROLE === "student" ? resolveKnownStudentForHsd() : null);
     const assignedStuRoom = effStu ? getStudentHsBreakoutRoom(effStu, cleanMod) : 1;
@@ -2794,6 +2854,10 @@
   window.addEventListener("hashchange", () => {
     const rawHash = (window.location.hash || "").replace(/^#/, "");
     if (/^panel-(?:qa|global(?:-qa)?|dhs|6bb|policy)$/i.test(rawHash)) {
+      return;
+    }
+    if (ROLE === "student" && /^(?:hs-discussion-)?HS6(?:-(?:R|room)[1-9]|-checkin)?$/i.test(rawHash) && !state.isPptSlideSharePopup) {
+      openHs6UnifiedSlideDeck(null);
       return;
     }
     if (ROLE === "student" && /^hs-discussion(?:-(HS[1-6]))?$/i.test(rawHash) && !state.isPptSlideSharePopup) {
@@ -22804,6 +22868,17 @@
     }
     if (state.hsdLobbyOpen) closeHsdKahootLobbyModal();
     if (state.hsdTheater && !state.isPptSlideSharePopup) exitPptFullscreenShow();
+    if (curMod === "HS6") {
+      state.hsdLockedRoomId = 0;
+      state.hsdLockedRoomMod = "";
+      state.hsdDriveFolderOpen = false;
+      state.hsdRequireQrCheckin = false;
+      state.hsdForceExplicitPinGate = false;
+      state.hsdSlideIdx = 0;
+      renderHsLiveClassroomBar();
+      renderHsDiscussionView();
+      return;
+    }
     if (stayOnDeck) {
       renderHsLiveClassroomBar();
       renderHsDiscussionView();
@@ -22828,8 +22903,9 @@
         state.hsdLockedRoomMod = "";
         state.hsdHs6LobbyFilter = 0;
         state.hsdDriveFolderOpen = false;
-        state.hsdRequireQrCheckin = true;
-        state.hsdForceExplicitPinGate = true;
+        state.hsdRequireQrCheckin = false;
+        state.hsdForceExplicitPinGate = false;
+        state.hsdSlideIdx = 0;
       } else if (window.RACM_HSD_ROOM_PAGE || state.hsdLockedRoomId) {
         state.hsdRequireQrCheckin = true;
       }
@@ -31193,9 +31269,11 @@
       paneEl.scrollLeft = 0;
 
       let chosenPct = 100;
+      const hs6Snames = isOpeningSlide ? Array.from(boxEl.querySelectorAll(".ppt-ok-hs6-sname")) : [];
       const fitsCleanly = () =>
         paneEl.scrollHeight <= paneEl.clientHeight + (isHandout ? 2 : 0) &&
-        boxEl.scrollWidth <= boxEl.clientWidth + 5;
+        boxEl.scrollWidth <= boxEl.clientWidth + 5 &&
+        (!hs6Snames.length || hs6Snames.every((el) => el.scrollWidth <= el.clientWidth + 1));
 
       try {
         setBoxZoom(fitZ);
@@ -31216,7 +31294,9 @@
         const maxAutoPct = isHandout
           ? 118
           : isOpeningSlide
-          ? 215
+          ? boxEl.classList.contains("is-hs6-blank-lobby-body")
+            ? 152
+            : 215
           : hasDohShell && pOffW < 760
           ? 104
           : isCompactResp
@@ -31957,41 +32037,57 @@
 
     const qrCard = make("div", null, "ppt-ok-card is-compact-qr-only-card is-ok-autofit-pane");
     const qrHead = make("div", null, "ppt-ok-qr-head");
+    const isStuFieldInSlide = Boolean(!exp && !state.isPptSlideSharePopup && ROLE === "student" && isFieldMode);
     qrHead.appendChild(
       make(
         "span",
-        isFieldMode ? `📱 QR รวมทั้ง 9 กลุ่ม (${mod.code})` : `📱 QR ประจำห้อง ${roomCode}`,
+        isStuFieldInSlide
+          ? `🔢 กดรหัส 3 ตัวท้ายในสไลด์ (${mod.code})`
+          : isFieldMode
+          ? `📱 QR อันเดียวรวม 9 กลุ่ม (${mod.code})`
+          : `📱 QR ประจำห้อง ${roomCode}`,
         "ppt-ok-qr-badge"
       )
     );
     if (!exp && !state.isPptSlideSharePopup) {
-      qrHead.appendChild(buildBoxFontSizeCtrlDOM("left"));
+      const headRightCtrl = make("div", null, "hsd-timer-controls");
+      if (isStuFieldInSlide && qrApi && typeof qrApi.openRoomQrZoomModal === "function") {
+        const miniQrBtn = make("button", "📱 QR อันเดียว", "hsd-tbtn");
+        miniQrBtn.type = "button";
+        miniQrBtn.title = "เปิดดู QR Code อันเดียวของคาบ HS6";
+        miniQrBtn.addEventListener("click", () => qrApi.openRoomQrZoomModal(mod.code, 1));
+        headRightCtrl.appendChild(miniQrBtn);
+      }
+      headRightCtrl.appendChild(buildBoxFontSizeCtrlDOM("left"));
+      qrHead.appendChild(headRightCtrl);
     }
     qrCard.appendChild(qrHead);
 
     const qrZoomBody = make("div", null, "hsd-box-zoom-body is-ok-qr-zoom-body");
     qrZoomBody.dataset.boxSide = "left";
 
-    const qrFrameBtn = make("button", null, "ppt-ok-qr-frame-btn");
-    qrFrameBtn.type = "button";
-    qrFrameBtn.title = isFieldMode
-      ? `แตะเพื่อขยาย QR Code รวมทั้ง 9 กลุ่มพื้นที่ภาคสนาม (${mod.code}) เต็มจอ`
-      : `แตะเพื่อขยาย QR Code ประจำ${roomLabelShort} เต็มจอ`;
-    const qrSvgHtml =
-      qrApi && typeof qrApi.buildQrSvg === "function"
-        ? qrApi.buildQrSvg(rMeta.studentQrUrl, "", isFieldMode ? `QR รวมทั้ง 9 กลุ่ม ${mod.code}` : `QR ห้อง ${pinCode}`)
-        : "";
-    qrFrameBtn.innerHTML =
-      qrSvgHtml +
-      `<span class="ppt-ok-qr-zoom-hint">🔍 ขยาย QR ${escapeHtml(isFieldMode ? "รวมทั้ง 9 กลุ่ม" : roomLabelShort)}</span>`;
-    if (!exp) {
-      qrFrameBtn.addEventListener("click", () => {
-        if (qrApi && typeof qrApi.openRoomQrZoomModal === "function") {
-          qrApi.openRoomQrZoomModal(mod.code, roomId);
-        }
-      });
+    if (!isStuFieldInSlide) {
+      const qrFrameBtn = make("button", null, "ppt-ok-qr-frame-btn");
+      qrFrameBtn.type = "button";
+      qrFrameBtn.title = isFieldMode
+        ? `แตะเพื่อขยาย QR Code อันเดียวรวม 9 กลุ่มพื้นที่ภาคสนาม (${mod.code}) เต็มจอ`
+        : `แตะเพื่อขยาย QR Code ประจำ${roomLabelShort} เต็มจอ`;
+      const qrSvgHtml =
+        qrApi && typeof qrApi.buildQrSvg === "function"
+          ? qrApi.buildQrSvg(rMeta.studentQrUrl, "", isFieldMode ? `QR อันเดียวรวม 9 กลุ่ม ${mod.code}` : `QR ห้อง ${pinCode}`)
+          : "";
+      qrFrameBtn.innerHTML =
+        qrSvgHtml +
+        `<span class="ppt-ok-qr-zoom-hint">🔍 ขยาย QR ${escapeHtml(isFieldMode ? "อันเดียวรวม 9 กลุ่ม" : roomLabelShort)}</span>`;
+      if (!exp) {
+        qrFrameBtn.addEventListener("click", () => {
+          if (qrApi && typeof qrApi.openRoomQrZoomModal === "function") {
+            qrApi.openRoomQrZoomModal(mod.code, roomId);
+          }
+        });
+      }
+      qrZoomBody.appendChild(qrFrameBtn);
     }
-    qrZoomBody.appendChild(qrFrameBtn);
 
     const urlPill = make("div", `🔗 ${rMeta.displayShortUrl}`, "ppt-ok-qr-url-pill");
     urlPill.title = rMeta.studentQrUrl;
@@ -32015,6 +32111,7 @@
       const myStuLabel = myStuMeta.isFieldSiteMode ? `กลุ่ม ${myStuMeta.siteLabel}` : roomLabelShort;
       const isOnlineHere = Boolean(
         knownStu &&
+          (!isFieldMode || hasStudentExplicitlyCheckedInHs6()) &&
           LIVE &&
           typeof LIVE.isSessionJoined === "function" &&
           LIVE.isSessionJoined() &&
@@ -32022,113 +32119,152 @@
           LIVE.getJoinedRoomId() === myStuRoom &&
           (!LIVE.getActiveModule || LIVE.getActiveModule() === mod.code)
       );
-      const stuCard = make("div", null, `ppt-ok-stu-lobby-card${isOnlineHere ? "" : " is-standby"}`);
-      if (knownStu && myStuMeta.isFieldSiteMode && myStuMeta.siteColor) {
-        stuCard.style.borderLeft = `4px solid ${myStuMeta.siteColor}`;
-      }
-      if (knownStu) {
-        const sNo = String(knownStu.id || "").slice(-3);
-        const nick = knownStu.nickname ? ` ${knownStu.nickname}` : ` ${knownStu.name || ""}`;
-        stuCard.append(
-          make(
-            "div",
-            isOnlineHere
-              ? `🟢 Check-in แล้ว · รหัส ${sNo}${nick}`
-              : `👋 รหัส ${sNo}${nick} · ${myStuLabel}`,
-            "ppt-ok-stu-lobby-title"
-          )
-        );
-        if (myStuMeta.isFieldSiteMode) {
-          const myGSt = getKahootRoomRosterStatus(myStuRoom, mod.code);
-          const grpBadge = make("div", null, "hsd-ans-group-pill");
-          grpBadge.style.setProperty("--grp-color", myStuMeta.siteColor);
-          grpBadge.style.marginTop = "4px";
-          grpBadge.dataset.pptOkStuGroupCnt = "1";
-          grpBadge.dataset.mod = mod.code;
-          grpBadge.dataset.room = String(myStuRoom);
-          grpBadge.innerHTML =
-            `<span class="hsd-ans-group-dot"></span>` +
-            `<span>กลุ่ม ${escapeHtml(myStuMeta.siteLabel)} · Check-in แล้ว ${myGSt.joinedCount}/${myGSt.totalExpected} คน</span>`;
-          stuCard.appendChild(grpBadge);
-        } else {
-          stuCard.appendChild(
-            make(
-              "div",
-              "เปิดแท็บนี้ค้างไว้ = ออนไลน์อัตโนมัติ · ปิดแท็บหรือออกจากห้อง = ออฟไลน์ทันที",
-              "ppt-ok-stu-lobby-sub"
-            )
-          );
-        }
-        const acts = make("div", null, "ppt-ok-stu-lobby-actions");
-        if (!isOnlineHere) {
-          const joinBtn = make("button", `🟢 Check-in ${myStuLabel}`, "ppt-ok-stu-lobby-btn is-confirm");
-          joinBtn.type = "button";
-          joinBtn.addEventListener("click", () => {
-            state.hsdLockedRoomId = myStuRoom;
+
+      if (isFieldMode && qrApi && typeof qrApi.buildHs6InSlidePinCheckinWidgetDOM === "function") {
+        const pinWidget = qrApi.buildHs6InSlidePinCheckinWidgetDOM({
+          modCode: mod.code,
+          knownStu,
+          isOnlineHere,
+          onConfirmStudent: (stuObj, grpRoom) => {
+            state.hsdLockedRoomId = grpRoom;
             state.hsdLockedRoomMod = mod.code;
             state.hsdRoomConfirmed = true;
             state.hsdSessionJoined = true;
             state.hsdRequireQrCheckin = false;
             state.hsdForceExplicitPinGate = false;
             try {
-              if (mod.code === "HS6") sessionStorage.setItem("racm303_hs6_explicit_checkin_v1", "1");
+              sessionStorage.setItem("racm303_hs6_explicit_checkin_v1", "1");
+              sessionStorage.setItem("racm303_hsd_room_confirmed", "1");
+              sessionStorage.setItem("racm303_hsd_session_joined_v1", "1");
             } catch (_) {}
-            applyMyStudent(knownStu, true, { skipRenderHsd: true });
+            if (typeof qrApi.saveStepPinPrefillStudent === "function") {
+              qrApi.saveStepPinPrefillStudent(stuObj);
+            }
+            if (typeof qrApi.markStudentCheckedIn === "function") {
+              qrApi.markStudentCheckedIn(mod.code, grpRoom, stuObj, 0, { skipLiveBroadcast: true });
+            }
+            applyMyStudent(stuObj, true, { skipRenderHsd: true });
             if (LIVE && typeof LIVE.joinSessionWithStudent === "function") {
               LIVE.setFollowTeacher(false);
-              LIVE.joinSessionWithStudent(knownStu, myStuRoom, mod.code, 0);
+              LIVE.joinSessionWithStudent(stuObj, grpRoom, mod.code, 0);
+            }
+            syncLocalModuleDraftsToLive(mod.code);
+            renderHsLiveClassroomBar();
+            renderHsDiscussionView();
+          },
+          onChangeStudent: () => {
+            try {
+              sessionStorage.removeItem("racm303_hs6_explicit_checkin_v1");
+            } catch (_) {}
+            clearAllPersonalization({ keepCurrentTab: true, skipRenderHsd: true });
+            state.hsdLockedRoomId = 0;
+            state.hsdLockedRoomMod = "";
+            state.hsdSessionJoined = false;
+            if (LIVE && typeof LIVE.leaveCurrentRoom === "function") {
+              LIVE.leaveCurrentRoom();
             }
             renderHsLiveClassroomBar();
             renderHsDiscussionView();
-          });
-          acts.appendChild(joinBtn);
-        }
-        const openSheetBtn = make("button", "▶ เปิดใบงาน →", "ppt-ok-stu-lobby-btn is-start");
-        openSheetBtn.type = "button";
-        openSheetBtn.addEventListener("click", jumpToFirstQuestion);
-        acts.appendChild(openSheetBtn);
-
-        if (isOnlineHere) {
-          const leaveBtn = make("button", "🚪 ออกจากห้อง", "ppt-ok-stu-lobby-btn is-leave");
-          leaveBtn.type = "button";
-          leaveBtn.addEventListener("click", () => leaveHsDiscussionRoomOnly(false));
-          acts.appendChild(leaveBtn);
-        }
-        stuCard.appendChild(acts);
-      } else {
-        stuCard.append(
-          make("div", "🔑 กดรหัส 3 ตัวท้ายเพื่อ Check-in เข้ากลุ่ม", "ppt-ok-stu-lobby-title"),
-          make(
-            "div",
-            isFieldMode
-              ? "ทั้ง 9 กลุ่มใช้ QR เดียวกัน — กดรหัสเพื่อแสดงสีและยอด Check-in ของกลุ่มคุณ"
-              : "กรอกรหัส 3 ตัวท้ายครั้งเดียว — เปิดแท็บค้างไว้ = ออนไลน์อัตโนมัติ",
-            "ppt-ok-stu-lobby-sub"
-          )
-        );
-        const acts = make("div", null, "ppt-ok-stu-lobby-actions");
-        const checkinBtn = make("button", "🔢 กรอกรหัส 3 ตัวท้าย", "ppt-ok-stu-lobby-btn is-confirm");
-        checkinBtn.type = "button";
-        checkinBtn.addEventListener("click", () => openHsdKahootLobbyModal());
-        const openSheetBtn = make("button", "▶ ดูโจทย์ →", "ppt-ok-stu-lobby-btn");
-        openSheetBtn.type = "button";
-        openSheetBtn.addEventListener("click", jumpToFirstQuestion);
-        acts.append(checkinBtn, openSheetBtn);
-        stuCard.appendChild(acts);
-      }
-      const okCases = collectModuleCasesFromSlides(cur, slides);
-      if (okCases.length > 1) {
-        const caseRow = make("div", null, "ppt-ok-case-jump-row");
-        okCases.forEach((cObj) => {
-          const cb = make("button", `Case #${cObj.caseNumber}`, "ppt-ok-case-jump-pill");
-          cb.type = "button";
-          cb.title = `เปิด Case Scenario #${cObj.caseNumber}: ${cObj.coverTitle || cObj.subtitle || cObj.title}`;
-          cb.addEventListener("click", () => jumpToCaseScenarioInSlides(cObj, cur, slides));
-          caseRow.appendChild(cb);
+          },
+          onJumpToFirstQuestion: jumpToFirstQuestion
         });
-        stuCard.appendChild(caseRow);
+        const okCases = collectModuleCasesFromSlides(cur, slides);
+        if (okCases.length > 1) {
+          const caseRow = make("div", null, "ppt-ok-case-jump-row");
+          okCases.forEach((cObj) => {
+            const cb = make("button", `Case #${cObj.caseNumber}`, "ppt-ok-case-jump-pill");
+            cb.type = "button";
+            cb.title = `เปิด Case Scenario #${cObj.caseNumber}: ${cObj.coverTitle || cObj.subtitle || cObj.title}`;
+            cb.addEventListener("click", () => jumpToCaseScenarioInSlides(cObj, cur, slides));
+            caseRow.appendChild(cb);
+          });
+          pinWidget.appendChild(caseRow);
+        }
+        qrZoomBody.appendChild(pinWidget);
+      } else {
+        const stuCard = make("div", null, `ppt-ok-stu-lobby-card${isOnlineHere ? "" : " is-standby"}`);
+        if (knownStu) {
+          const sNo = String(knownStu.id || "").slice(-3);
+          const nick = knownStu.nickname ? ` ${knownStu.nickname}` : ` ${knownStu.name || ""}`;
+          stuCard.append(
+            make(
+              "div",
+              isOnlineHere
+                ? `🟢 Check-in แล้ว · รหัส ${sNo}${nick}`
+                : `👋 รหัส ${sNo}${nick} · ${myStuLabel}`,
+              "ppt-ok-stu-lobby-title"
+            ),
+            make(
+              "div",
+              "เปิดแท็บนี้ค้างไว้ = ออนไลน์อัตโนมัติ · ปิดแท็บหรือออกจากห้อง = ออฟไลน์ทันที",
+              "ppt-ok-stu-lobby-sub"
+            )
+          );
+          const acts = make("div", null, "ppt-ok-stu-lobby-actions");
+          if (!isOnlineHere) {
+            const joinBtn = make("button", `🟢 Check-in ${myStuLabel}`, "ppt-ok-stu-lobby-btn is-confirm");
+            joinBtn.type = "button";
+            joinBtn.addEventListener("click", () => {
+              state.hsdLockedRoomId = myStuRoom;
+              state.hsdLockedRoomMod = mod.code;
+              state.hsdRoomConfirmed = true;
+              state.hsdSessionJoined = true;
+              state.hsdRequireQrCheckin = false;
+              applyMyStudent(knownStu, true, { skipRenderHsd: true });
+              if (LIVE && typeof LIVE.joinSessionWithStudent === "function") {
+                LIVE.setFollowTeacher(false);
+                LIVE.joinSessionWithStudent(knownStu, myStuRoom, mod.code, 0);
+              }
+              renderHsLiveClassroomBar();
+              renderHsDiscussionView();
+            });
+            acts.appendChild(joinBtn);
+          }
+          const openSheetBtn = make("button", "▶ เปิดใบงาน →", "ppt-ok-stu-lobby-btn is-start");
+          openSheetBtn.type = "button";
+          openSheetBtn.addEventListener("click", jumpToFirstQuestion);
+          acts.appendChild(openSheetBtn);
+
+          if (isOnlineHere) {
+            const leaveBtn = make("button", "🚪 ออกจากห้อง", "ppt-ok-stu-lobby-btn is-leave");
+            leaveBtn.type = "button";
+            leaveBtn.addEventListener("click", () => leaveHsDiscussionRoomOnly(false));
+            acts.appendChild(leaveBtn);
+          }
+          stuCard.appendChild(acts);
+        } else {
+          stuCard.append(
+            make("div", "🔑 กดรหัส 3 ตัวท้ายเพื่อ Check-in เข้ากลุ่ม", "ppt-ok-stu-lobby-title"),
+            make(
+              "div",
+              "กรอกรหัส 3 ตัวท้ายครั้งเดียว — เปิดแท็บค้างไว้ = ออนไลน์อัตโนมัติ",
+              "ppt-ok-stu-lobby-sub"
+            )
+          );
+          const acts = make("div", null, "ppt-ok-stu-lobby-actions");
+          const checkinBtn = make("button", "🔢 กรอกรหัส 3 ตัวท้าย", "ppt-ok-stu-lobby-btn is-confirm");
+          checkinBtn.type = "button";
+          checkinBtn.addEventListener("click", () => openHsdKahootLobbyModal());
+          const openSheetBtn = make("button", "▶ ดูโจทย์ →", "ppt-ok-stu-lobby-btn");
+          openSheetBtn.type = "button";
+          openSheetBtn.addEventListener("click", jumpToFirstQuestion);
+          acts.append(checkinBtn, openSheetBtn);
+          stuCard.appendChild(acts);
+        }
+        const okCases = collectModuleCasesFromSlides(cur, slides);
+        if (okCases.length > 1) {
+          const caseRow = make("div", null, "ppt-ok-case-jump-row");
+          okCases.forEach((cObj) => {
+            const cb = make("button", `Case #${cObj.caseNumber}`, "ppt-ok-case-jump-pill");
+            cb.type = "button";
+            cb.title = `เปิด Case Scenario #${cObj.caseNumber}: ${cObj.coverTitle || cObj.subtitle || cObj.title}`;
+            cb.addEventListener("click", () => jumpToCaseScenarioInSlides(cObj, cur, slides));
+            caseRow.appendChild(cb);
+          });
+          stuCard.appendChild(caseRow);
+        }
+        qrZoomBody.appendChild(stuCard);
       }
-      qrZoomBody.appendChild(stuCard);
     }
 
     qrCard.appendChild(qrZoomBody);
@@ -35592,15 +35728,20 @@
     const mbRoomPickerBtn = make(
       "button",
       curMenuMeta.isFieldSiteMode
-        ? `🚪 เลือกกลุ่ม 1–9 (${curMenuMeta.siteLabel})`
+        ? `🔢 กดรหัส 3 ตัวในสไลด์ 1`
         : `🚪 เลือกห้อง R1–R6 (ห้อง ${curMenuRoomId})`,
       "ppt-gdrive-switch-btn"
     );
     mbRoomPickerBtn.type = "button";
     mbRoomPickerBtn.title = curMenuMeta.isFieldSiteMode
-      ? "เลือกหรือสลับกลุ่มพื้นที่ภาคสนาม 1–9 / กรอกรหัสเข้าห้องใหม่"
+      ? "ไปที่สไลด์ที่ 1 เพื่อกดหรือเปลี่ยนรหัส 3 ตัวท้ายและดูสถานะกลุ่มพื้นที่ทั้ง 9 กลุ่ม"
       : "เลือกหรือสลับห้องย่อย Breakout Room 1–6 / กรอกรหัสเข้าห้องใหม่";
     mbRoomPickerBtn.addEventListener("click", () => {
+      if (curMenuMeta.isFieldSiteMode) {
+        state.hsdSlideIdx = 0;
+        renderHsDiscussionView();
+        return;
+      }
       if (ROLE === "student") {
         leaveHsDiscussionRoomOnly(false);
       } else {
@@ -36942,8 +37083,8 @@
       ? window.RACM_HSD_ROOM_QR.getRoomMeta(cur.mod.code, effTitleRoomId)
       : null;
     const docFileLabel = roomMetaForTitle
-      ? roomMetaForTitle.isFieldSiteMode && !state.hsdLockedRoomId && !state.hsdHs6LobbyFilter
-        ? `${cur.mod.code}_All_9_Groups_2C2-03.pptx — Case Discussion: ${cur.mod.code} (รวม 9 กลุ่มพื้นที่ · ห้อง 2C2-03)`
+      ? roomMetaForTitle.isFieldSiteMode
+        ? `${cur.mod.code}.pptx — Case Discussion: ${cur.mod.code} (ลิงก์เดียวรวม 9 กลุ่มพื้นที่ · ห้อง 2C2-03)`
         : `${cur.mod.code}_Room${roomMetaForTitle.roomId}_${roomMetaForTitle.cleanRoomSlug}.pptx — Case Discussion: ${cur.mod.code} (ห้อง ${roomMetaForTitle.roomCode})`
       : `${cur.mod.code}.pptx — ${cur.mod.title}`;
     const docFileBtn = make("span", docFileLabel, "ppt-doc-filename");
@@ -36953,10 +37094,10 @@
     tbRight.appendChild(buildPptSlideThemeSwitcherDOM("is-in-studio"));
     if (isCaseModForTitle && (ROLE === "faculty" || (roomMetaForTitle && roomMetaForTitle.isFieldSiteMode))) {
       const isFieldTitleQr = Boolean(roomMetaForTitle && roomMetaForTitle.isFieldSiteMode);
-      const tbQrBtn = make("button", isFieldTitleQr ? "📱 QR รวม 9 กลุ่ม" : `📱 QR ห้อง ${effTitleRoomId}`, "ppt-title-btn");
+      const tbQrBtn = make("button", isFieldTitleQr ? "📱 QR อันเดียว" : `📱 QR ห้อง ${effTitleRoomId}`, "ppt-title-btn");
       tbQrBtn.type = "button";
       tbQrBtn.title = isFieldTitleQr
-        ? `เปิดขยาย QR Code เดียวกันสำหรับทั้ง 9 กลุ่มพื้นที่ภาคสนาม`
+        ? `เปิดขยาย QR Code อันเดียวสำหรับทั้ง 9 กลุ่มพื้นที่ภาคสนาม`
         : `เปิดขยาย QR Code ประจำห้อง ${effTitleRoomId}`;
       tbQrBtn.addEventListener("click", () => {
         window.RACM_HSD_ROOM_QR.openRoomQrZoomModal(cur.mod.code, effTitleRoomId);
@@ -36965,26 +37106,41 @@
     }
     if (LIVE) {
       if (ROLE === "student") {
+        const isFieldTitleMod = Boolean(roomMetaForTitle && roomMetaForTitle.isFieldSiteMode);
         const knownStu = resolveKnownStudentForHsd();
         if (knownStu) {
           const sNo = String(knownStu.id || "").slice(-3);
+          const targetStuRoom = isFieldTitleMod ? getStudentHsBreakoutRoom(knownStu, cur.mod.code) : effTitleRoomId;
           const isOnlineHere = Boolean(
-            typeof LIVE.isSessionJoined === "function" &&
+            (!isFieldTitleMod || hasStudentExplicitlyCheckedInHs6()) &&
+              typeof LIVE.isSessionJoined === "function" &&
               LIVE.isSessionJoined() &&
               typeof LIVE.getJoinedRoomId === "function" &&
-              LIVE.getJoinedRoomId() === effTitleRoomId &&
+              LIVE.getJoinedRoomId() === targetStuRoom &&
               (!LIVE.getActiveModule || LIVE.getActiveModule() === cur.mod.code)
           );
           if (isOnlineHere) {
+            const stuGrpMeta = isFieldTitleMod ? getHsBreakoutRoomMeta(cur.mod.code, targetStuRoom) : null;
             const leaveSelfBtn = make(
               "button",
-              `🟢 ${sNo}${knownStu.nickname ? ` ${knownStu.nickname}` : ""} · ออกจากห้อง`,
+              stuGrpMeta
+                ? `🟢 ${sNo} (${stuGrpMeta.siteLabel}) · เปลี่ยนรหัส`
+                : `🟢 ${sNo}${knownStu.nickname ? ` ${knownStu.nickname}` : ""} · ออกจากห้อง`,
               "ppt-title-btn"
             );
             leaveSelfBtn.type = "button";
-            leaveSelfBtn.title = "ออกจากห้องเรียน (สถานะสีเขียวใน Live Lobby จะดับลงทันที)";
+            leaveSelfBtn.title = "สลับรหัสหรือออกจากสถานะออนไลน์";
             leaveSelfBtn.addEventListener("click", () => leaveHsDiscussionRoomOnly(false));
             tbRight.appendChild(leaveSelfBtn);
+          } else if (isFieldTitleMod) {
+            const goPinSlideBtn = make("button", `🔢 กดรหัส 3 ตัวในสไลด์ 1`, "ppt-title-btn");
+            goPinSlideBtn.type = "button";
+            goPinSlideBtn.title = "ไปกดรหัสนักศึกษา 3 ตัวท้ายในสไลด์ที่ 1 เพื่อจัดกลุ่มตามพื้นที่";
+            goPinSlideBtn.addEventListener("click", () => {
+              state.hsdSlideIdx = 0;
+              renderHsDiscussionView();
+            });
+            tbRight.appendChild(goPinSlideBtn);
           } else {
             const joinSelfBtn = make(
               "button",
@@ -37009,10 +37165,23 @@
             tbRight.appendChild(joinSelfBtn);
           }
         } else {
-          const goSlide1Btn = make("button", "🔑 กรอกรหัสเข้าห้อง", "ppt-title-btn");
+          const goSlide1Btn = make(
+            "button",
+            isFieldTitleMod ? "🔢 กดรหัส 3 ตัวในสไลด์ 1" : "🔑 กรอกรหัสเข้าห้อง",
+            "ppt-title-btn"
+          );
           goSlide1Btn.type = "button";
-          goSlide1Btn.title = "กรอกรหัสนักศึกษา 3 ตัวท้ายครั้งเดียวเพื่อเข้าออนไลน์ในห้องเรียน";
-          goSlide1Btn.addEventListener("click", () => openHsdKahootLobbyModal());
+          goSlide1Btn.title = isFieldTitleMod
+            ? "ไปกดรหัสนักศึกษา 3 ตัวท้ายในสไลด์ที่ 1 เพื่อจัดกลุ่มตามพื้นที่"
+            : "กรอกรหัสนักศึกษา 3 ตัวท้ายครั้งเดียวเพื่อเข้าออนไลน์ในห้องเรียน";
+          goSlide1Btn.addEventListener("click", () => {
+            if (isFieldTitleMod) {
+              state.hsdSlideIdx = 0;
+              renderHsDiscussionView();
+            } else {
+              openHsdKahootLobbyModal();
+            }
+          });
           tbRight.appendChild(goSlide1Btn);
         }
       }
@@ -37746,12 +37915,12 @@
     const isFieldGateMod = isHsFieldSiteBreakoutMod(effModForGate);
     const isGateActive =
       ROLE === "student" &&
-      (!knownStuForGate || (isFieldGateMod && state.hsdForceExplicitPinGate)) &&
+      !isFieldGateMod &&
+      !knownStuForGate &&
       !state.isPptSlideSharePopup &&
       !state.hsdSkipGatePreview &&
       Boolean(
         state.hsdRequireQrCheckin ||
-          (isFieldGateMod && state.hsdForceExplicitPinGate) ||
           (window.RACM_HSD_ROOM_PAGE && window.RACM_HSD_ROOM_PAGE.requireCheckin)
       );
 
@@ -37759,13 +37928,32 @@
       state.hsdViewMode === "slide" && Boolean(state.hsdDriveFolderOpen) && !isGateActive && !state.isPptSlideSharePopup;
 
     // Single Google-Docs Presence Invariant:
-    // - Viewing a Case Discussion deck (HS1-HS6) with known student = automatically ONLINE in (room, module)
-    // - Viewing Folder Hub / Gate / non-hs-discussion tab = immediately OFFLINE (without clearing saved student!)
+    // - Viewing HS1–HS5 with known student (or HS6 after pressing 3-digit ID inside Slide 1) = automatically ONLINE in (room, module)
+    // - Viewing HS6 before pressing 3-digit ID in Slide 1 = Blank Live Lobby (0/18) until confirmed
     if (ROLE === "student" && !state.isPptSlideSharePopup) {
-      if (isDriveFolderActive || isGateActive || (state.activeTab !== "hs-discussion" && !window.RACM_HSD_ROOM_PAGE)) {
+      if (
+        isDriveFolderActive ||
+        isGateActive ||
+        (isFieldGateMod && !hasStudentExplicitlyCheckedInHs6()) ||
+        (state.activeTab !== "hs-discussion" && !window.RACM_HSD_ROOM_PAGE)
+      ) {
         state.hsdSessionJoined = false;
+        if (isFieldGateMod && !hasStudentExplicitlyCheckedInHs6()) {
+          state.hsdLockedRoomId = 0;
+          state.hsdLockedRoomMod = "";
+        }
         if (LIVE && typeof LIVE.isSessionJoined === "function" && LIVE.isSessionJoined()) {
           LIVE.leaveCurrentRoom();
+        }
+        if (
+          isFieldGateMod &&
+          !window.RACM_HSD_ROOM_PAGE &&
+          state.activeTab === "hs-discussion" &&
+          window.history &&
+          window.history.replaceState &&
+          window.location.hash !== `#hs-discussion-${effModForGate}`
+        ) {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#hs-discussion-${effModForGate}`);
         }
       } else if (knownStuForGate && knownStuForGate.id) {
         const maxGateRooms = getHsModuleMaxRooms(effModForGate);
@@ -37814,7 +38002,7 @@
 
     if (panelEl) {
       let dedicatedRibbon = $("hsdDedicatedRoomRibbon");
-      if (!isDriveFolderActive && !isGateActive && (window.RACM_HSD_ROOM_PAGE || state.hsdLockedRoomId) && window.RACM_HSD_ROOM_QR) {
+      if (!isFieldGateMod && !isDriveFolderActive && !isGateActive && (window.RACM_HSD_ROOM_PAGE || state.hsdLockedRoomId) && window.RACM_HSD_ROOM_QR) {
         if (!dedicatedRibbon) {
           dedicatedRibbon = make("div", null, "hsd-dedicated-room-ribbon hsd-no-print");
           dedicatedRibbon.id = "hsdDedicatedRoomRibbon";
@@ -48020,16 +48208,7 @@
       const cleanMod = /^HS[1-6]$/.test(m) ? m : "HS1";
       if (ROLE === "student" && cleanMod === "HS6") {
         stripHsdCheckinUrlParams();
-        if (!hasStudentExplicitlyCheckedInHs6()) {
-          openHs6UnifiedCheckinGate();
-          return;
-        }
-        const knownHs6Stu = resolveKnownStudentForHsd();
-        if (knownHs6Stu && knownHs6Stu.id) {
-          openHsDiscussionRoom("HS6", getStudentHsBreakoutRoom(knownHs6Stu, "HS6"), knownHs6Stu);
-          return;
-        }
-        openHs6UnifiedCheckinGate();
+        openHs6UnifiedSlideDeck(null);
         return;
       }
       let rParam = Number(params.get("room"));
@@ -48165,17 +48344,8 @@
     }
 
     const hash = (window.location.hash || "").replace(/^#/, "");
-    if (ROLE === "student" && /^hs-discussion-HS6$/i.test(hash)) {
-      if (!hasStudentExplicitlyCheckedInHs6()) {
-        openHs6UnifiedCheckinGate();
-        return;
-      }
-      const knownHs6Stu = resolveKnownStudentForHsd();
-      if (knownHs6Stu && knownHs6Stu.id) {
-        openHsDiscussionRoom("HS6", getStudentHsBreakoutRoom(knownHs6Stu, "HS6"), knownHs6Stu);
-        return;
-      }
-      openHs6UnifiedCheckinGate();
+    if (ROLE === "student" && /^(?:hs-discussion-)?HS6(?:-(?:R|room)[1-9]|-checkin)?$/i.test(hash)) {
+      openHs6UnifiedSlideDeck(null);
       return;
     }
     if (ROLE === "student" && /^hs-discussion(?:-(HS[1-6]))?$/i.test(hash)) {
