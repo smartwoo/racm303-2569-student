@@ -252,8 +252,11 @@
       "schedule-classroom": "schedule",
       fieldwork: "fieldwork",
       knowledge: "textbooks",
+      epidemiology: "epidemiology",
+      "survey-design": "survey-design",
       admin: "submissions"
     },
+    surveyDesignSection: "all",
     ramedAuthPhase: "idle",
     ramedConnectedAt: "",
     mapInspectorStyle: "formation",
@@ -2036,6 +2039,7 @@
     if (rawTab === "students") return "fieldwork";
     if (rawTab === "srn" || rawTab === "elearning") return "submissions";
     if (rawTab === "ep" || rawTab === "epi" || rawTab === "epidemiology") return "epidemiology";
+    if (rawTab === "survey-design" || rawTab === "health-survey" || rawTab === "study-design" || rawTab === "survey") return "survey-design";
     const mRoomDirect = String(rawTab).match(/^(?:hs-discussion-)?(HS[1-6])-(?:R|room)([1-9])$/i);
     if (mRoomDirect) {
       const modUpper = mRoomDirect[1].toUpperCase();
@@ -2742,6 +2746,7 @@
     practice: "knowledge",
     "faculty-docs": "knowledge",
     epidemiology: "epidemiology",
+    "survey-design": "survey-design",
     submissions: "admin",
     leave: "admin",
     audit: "admin"
@@ -2819,7 +2824,7 @@
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       const active = btn.dataset.tab === tabId;
       const inCat = (btn.dataset.navCat || TAB_TO_NAV_CATEGORY[btn.dataset.tab]) === activeCat;
-      const showBtn = activeCat !== "fieldwork" && activeCat !== "epidemiology" && activeCat !== "manual" && activeCat !== "home" && inCat;
+      const showBtn = activeCat !== "fieldwork" && activeCat !== "epidemiology" && activeCat !== "survey-design" && activeCat !== "manual" && activeCat !== "home" && inCat;
       btn.hidden = !showBtn;
       if (showBtn) visibleSubCount += 1;
       btn.setAttribute("aria-selected", active ? "true" : "false");
@@ -2838,6 +2843,7 @@
         "schedule-classroom": ROLE === "faculty" ? "ตารางสอนและห้องเรียน:" : "ตารางเรียนและห้องเรียน:",
         knowledge: "ระบบสุขภาพ (HS1–HS6):",
         epidemiology: "ระบาดวิทยา (EP1–EP9):",
+        "survey-design": "การออกแบบ Study Design for Health Survey:",
         manual: "คู่มือรายวิชา (17 บท):",
         admin: ROLE === "faculty" ? "บริหารและธุรการ:" : "ส่งงานและธุรการ:"
       };
@@ -2845,6 +2851,7 @@
         "schedule-classroom": "Schedule & Classrooms:",
         knowledge: "Health Systems (HS1–HS6):",
         epidemiology: "Epidemiology (EP1–EP9):",
+        "survey-design": "Study Design for Health Survey:",
         manual: "Course Manual (17 Ch):",
         admin: "Course Admin:"
       };
@@ -2860,8 +2867,8 @@
   function switchTab(tabId, pushHash = true) {
     tabId = normalizeTabId(tabId);
     const validTabs = ROLE === "faculty"
-      ? ["home", "schedule", "discussion", "hs-discussion", "fieldwork", "epidemiology", "submissions", "leave", "audit", "faculty-docs", "manual", "textbooks", "systems-forum", "practice"]
-      : ["home", "schedule", "discussion", "hs-discussion", "fieldwork", "epidemiology", "submissions", "leave", "manual", "textbooks", "systems-forum", "practice"];
+      ? ["home", "schedule", "discussion", "hs-discussion", "fieldwork", "epidemiology", "survey-design", "submissions", "leave", "audit", "faculty-docs", "manual", "textbooks", "systems-forum", "practice"]
+      : ["home", "schedule", "discussion", "hs-discussion", "fieldwork", "epidemiology", "survey-design", "submissions", "leave", "manual", "textbooks", "systems-forum", "practice"];
     if (!validTabs.includes(tabId)) tabId = "home";
 
     // Google Docs-style room presence: online ONLY while viewing a Case Discussion deck; offline immediately when leaving
@@ -2975,6 +2982,7 @@
       window.RACM303_EP6_STUDIO.destroy();
     }
     if (tabId === "epidemiology") renderEpidemiologyView();
+    if (tabId === "survey-design") renderSurveyDesignView();
     if (tabId === "submissions") renderSubmissionsView();
     if (tabId === "leave" && typeof renderLeavePortalView === "function") renderLeavePortalView();
     if (tabId === "manual") renderManualReader();
@@ -40708,6 +40716,14 @@
         run: () => switchTab("epidemiology")
       },
       {
+        cat: "บทเรียน & คาบเรียนหลัก",
+        icon: "🧭",
+        title: "การออกแบบ Study Design for Health Survey (Decision Tree & คำนวณ Sample Size สด)",
+        sub: "Decision Tree 10 เส้นทาง · เครื่องคำนวณ Sample Size (FPC, DEFF, Non-response) · Sampling 5 วิธี · Dummy Tables & SPSS สู่ฟอร์ม 4A",
+        hay: "การออกแบบ study design for health survey sample size calculator decision tree ขนาดตัวอย่าง การสุ่มตัวอย่าง srs systematic stratified cluster multi-stage deff fpc dummy tables ฟอร์ม 4a",
+        run: () => openSurveyDesign("all")
+      },
+      {
         cat: "เครื่องมือด่วน & แบบฟอร์ม",
         icon: "📝",
         title: "แบบฟอร์มใบลากิจ / ใบลาป่วย นศพ. (กรอก · เซ็นลายเซ็น · Export PDF)",
@@ -46076,6 +46092,16 @@
             ? "HS1–6 Study · Case Studio & Key · Practice · Guide"
             : "HS1–6 Study · Case Studio (.pptx) · 60 Practice Qs"
       },
+      epidemiology: {
+        title: "Epidemiology",
+        pill: "EP1–EP9 + SPSS",
+        sub: "Exam Scope (EP1–EP9) · Non-Exam (RAGE 201/301 · SPSS · Form 4A)"
+      },
+      "survey-design": {
+        title: "Study Design for Health Survey",
+        pill: "Decision Tree + Sample Size",
+        sub: "10-Path Decision Tree · Live Sample Size Calculator · 5 Sampling Methods · Dummy Tables & Form 4A"
+      },
       manual: {
         title: "Course Manual",
         pill: "17 Ch",
@@ -46104,6 +46130,8 @@
         ROLE === "faculty"
           ? `Case Studio & Key <span class="tab-count">HS1–HS6 · Key</span>`
           : `Case Discussion <span class="tab-count">HS1–HS6</span>`,
+      epidemiology: `Epidemiology <span class="tab-count">EP1–EP9</span>`,
+      "survey-design": `Study Design for Health Survey <span class="tab-count">Decision Tree &amp; Sample Size</span>`,
       submissions: ROLE === "faculty" ? `Submissions & E-learning` : `Submissions & E-learning <span class="tab-count">4 Tasks</span>`,
       audit: `Schedule Audit & Sync <span class="tab-count">6 Checks</span>`,
       "faculty-docs": `Instructor Guide & Sources`,
@@ -46177,6 +46205,10 @@
       "panel-practice": [
         "Step 03 · Self-Quiz (60 Active Recall Qs) · 111 Key Terms & Rapid Review",
         "Test your understanding from Full & Abridged textbooks with targeted feedback and reading links before Case Discussion in Class."
+      ],
+      "panel-survey-design": [
+        "Study Design for Health Survey · Synthesis Decision Tree & Live Sample Size Studio",
+        "End-to-end fieldwork survey planning across 9 community hospitals: Research Question → 10-Path Study Design Decision Tree → Live Sample Size Calculator (FPC · DEFF · Non-response) → 5 Probability Sampling Designs → Dummy Tables & SPSS to Form 4A."
       ]
     };
     Object.keys(secHeaders).forEach((pid) => {
@@ -46266,6 +46298,8 @@
         else if (state.activeTab === "fieldwork") renderFieldworkView();
         else if (state.activeTab === "discussion") renderDiscussionView();
         else if (state.activeTab === "hs-discussion") renderHsDiscussionView();
+        else if (state.activeTab === "epidemiology") renderEpidemiologyView();
+        else if (state.activeTab === "survey-design") renderSurveyDesignView();
         else if (state.activeTab === "textbooks") renderTextbookReader();
         else if (state.activeTab === "systems-forum") renderSystemsForumView();
         if (typeof renderRoleConcierge === "function") renderRoleConcierge();
@@ -47032,12 +47066,67 @@
     }
   }
 
+  /* ---------- Dedicated Study Design for Health Survey Hub (#panel-survey-design) ---------- */
+  function normalizeSurveyDesignSection(sec) {
+    if (window.RACM303_EP_DESIGN_SAMPLESIZE && typeof window.RACM303_EP_DESIGN_SAMPLESIZE.normalizeHubSec === "function") {
+      return window.RACM303_EP_DESIGN_SAMPLESIZE.normalizeHubSec(sec);
+    }
+    const s = String(sec || "all").trim().toLowerCase();
+    return ["all", "decision-tree", "sampling", "blueprint"].includes(s) ? s : "all";
+  }
+
+  function setSurveyDesignSection(sec) {
+    state.surveyDesignSection = normalizeSurveyDesignSection(sec);
+    if (state.activeTab === "survey-design") {
+      renderSurveyDesignView();
+    }
+    window.dispatchEvent(new CustomEvent("racm:surveydesignstatechange", { detail: { section: state.surveyDesignSection } }));
+  }
+
+  function openSurveyDesign(sec) {
+    if (sec) {
+      state.surveyDesignSection = normalizeSurveyDesignSection(sec);
+    }
+    switchTab("survey-design");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderSurveyDesignView() {
+    const mount = $("surveyDesignMount");
+    if (!mount) return;
+    mount.replaceChildren();
+    if (window.RACM303_EP_DESIGN_SAMPLESIZE && typeof window.RACM303_EP_DESIGN_SAMPLESIZE.renderHub === "function") {
+      window.RACM303_EP_DESIGN_SAMPLESIZE.renderHub(mount, {
+        activeSection: state.surveyDesignSection || "all",
+        onSectionChange: (nextSec) => {
+          state.surveyDesignSection = normalizeSurveyDesignSection(nextSec);
+          window.dispatchEvent(new CustomEvent("racm:surveydesignstatechange", { detail: { section: state.surveyDesignSection } }));
+        },
+        onJumpEp: (epSec) => {
+          openEpidemiology(epSec || "all");
+        },
+        onOpenSpssDeck: () => {
+          if (window.RACM_SPSS_DECK && typeof window.RACM_SPSS_DECK.open === "function") {
+            window.RACM_SPSS_DECK.open(0);
+          } else {
+            openEpidemiology("spss");
+          }
+        },
+        onOpenManual: () => {
+          switchTab("manual");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    }
+  }
+
   function init() {
     const defaultCatTabs = {
       "schedule-classroom": "schedule",
       fieldwork: "fieldwork",
       knowledge: "hs-discussion",
       epidemiology: "epidemiology",
+      "survey-design": "survey-design",
       manual: "manual",
       admin: "submissions"
     };
@@ -47305,7 +47394,17 @@
       return;
     }
 
-    if (params.get("page") === "epidemiology" || params.get("page") === "ep") {
+    const routeTarget = (params.get("page") || params.get("tab") || "").trim().toLowerCase();
+    if (routeTarget === "survey-design" || routeTarget === "health-survey" || routeTarget === "study-design") {
+      const secParam = params.get("sec") || "";
+      if (secParam) {
+        state.surveyDesignSection = normalizeSurveyDesignSection(secParam);
+      }
+      switchTab("survey-design", false);
+      return;
+    }
+
+    if (routeTarget === "epidemiology" || routeTarget === "ep") {
       const secParam = params.get("sec") || "";
       if (secParam) {
         state.epSection = normalizeEpSection(secParam);
@@ -47314,7 +47413,7 @@
       return;
     }
 
-    if (params.get("page") === "manual") {
+    if (routeTarget === "manual") {
       switchTab("manual", false);
       return;
     }
@@ -47379,6 +47478,11 @@
       return;
     }
 
+    if (routeTarget && routeTarget !== "home") {
+      switchTab(routeTarget, false);
+      return;
+    }
+
     const hash = (window.location.hash || "").replace(/^#/, "");
     if (ROLE === "student" && /^hs-discussion(?:-(HS[1-6]))?$/i.test(hash)) {
       const mHash = hash.match(/HS[1-6]/i);
@@ -47416,6 +47520,8 @@
     selectHsSessionDeck,
     openEpidemiology,
     setEpidemiologySection,
+    openSurveyDesign,
+    setSurveyDesignSection,
     openHsLiveJoinGate: (mod) => {
       const targetMod = mod && /^HS[1-6]$/i.test(mod) ? String(mod).toUpperCase() : state.hsdSlideDeckMod || "HS1";
       openHsDiscussion(targetMod);
