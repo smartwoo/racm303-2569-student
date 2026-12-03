@@ -1348,6 +1348,18 @@
     return String(modOpt || "").toUpperCase() === "HS6";
   }
 
+  function shouldOmitCaseScenarioFullSlide(caseObj) {
+    return Boolean(
+      caseObj &&
+        String(caseObj.module || "").toUpperCase() === "HS6" &&
+        Number(caseObj.caseNumber) === 1
+    );
+  }
+
+  function shouldOmitQuestionSheetFullSlide(modOpt) {
+    return String(modOpt || "").toUpperCase() === "HS6";
+  }
+
   function getHsModuleMaxRooms(modOpt) {
     return isHsFieldSiteBreakoutMod(modOpt) ? 9 : 6;
   }
@@ -23800,27 +23812,38 @@
     if (!sideCard || !viewportEl || !fitBodyEl) return;
     const runFit = () => {
       if (!sideCard.isConnected) return;
-      const availH = viewportEl.clientHeight;
-      const availW = viewportEl.clientWidth;
-      if (availH < 40 || availW < 80) return;
-      let lo = 7.8;
-      let hi = 16.0;
-      for (let iter = 0; iter < 12; iter += 1) {
+      if (viewportEl.clientHeight < 40 || viewportEl.clientWidth < 80) return;
+      let lo = 9.0;
+      let hi = 28.0;
+      for (let iter = 0; iter < 15; iter += 1) {
         const mid = (lo + hi) / 2;
-        fitBodyEl.style.fontSize = `${mid.toFixed(2)}px`;
-        if (Math.max(fitBodyEl.scrollHeight, fitBodyEl.offsetHeight) <= availH - 4) {
+        const midStr = `${mid.toFixed(2)}px`;
+        sideCard.style.setProperty("--sf-fit-fs", midStr);
+        fitBodyEl.style.fontSize = midStr;
+        const availH = viewportEl.clientHeight;
+        if (Math.max(fitBodyEl.scrollHeight, fitBodyEl.offsetHeight) <= availH - 3) {
           lo = mid;
         } else {
           hi = mid;
         }
       }
-      fitBodyEl.style.fontSize = `${lo.toFixed(2)}px`;
+      const delta = Number(state.hsdSfFontDelta || 0);
+      const finalPx = Math.max(9.0, Math.min(30.0, lo + delta));
+      const finalStr = `${finalPx.toFixed(2)}px`;
+      sideCard.style.setProperty("--sf-fit-fs", finalStr);
+      fitBodyEl.style.fontSize = finalStr;
+      viewportEl.style.overflowY = delta > 0 ? "auto" : "hidden";
     };
     sideCard._runFit = runFit;
     requestAnimationFrame(runFit);
     setTimeout(runFit, 120);
+    setTimeout(runFit, 320);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(() => requestAnimationFrame(runFit)).catch(() => {});
+    }
     if (!isStaticExport && typeof ResizeObserver === "function") {
       const ro = new ResizeObserver(() => requestAnimationFrame(runFit));
+      ro.observe(sideCard);
       ro.observe(viewportEl);
     }
   }
@@ -23881,8 +23904,11 @@
     const ownerCase = qObj
       ? (HSD_DATA.cases || []).find((c) => (c.questions || []).some((q) => q.id === qObj.id))
       : null;
+    const effMod = modIdOpt || (ownerCase && ownerCase.module) || state.hsdModule || "HS1";
     const scenImgs = getCaseScenarioImageBlocks(ownerCase);
-    const stageDefs = [{ st: 0, lbl: "เนื้อหาโจทย์", tip: "เนื้อหาโจทย์ Scenario เต็มจอ" }];
+    const stageDefs = shouldOmitCaseScenarioFullSlide(ownerCase)
+      ? []
+      : [{ st: 0, lbl: "เนื้อหาโจทย์", tip: "เนื้อหาโจทย์ Scenario เต็มจอ" }];
     scenImgs.forEach((imgBlk, imgIdx) => {
       stageDefs.push({
         st: Number((0.5 + imgIdx * 0.1).toFixed(2)),
@@ -23890,18 +23916,18 @@
         tip: imgBlk.caption || imgBlk.alt || "ดูแผนภาพประกอบโจทย์ขนาดเต็มจอ (16:9 Full Screen)"
       });
     });
-    stageDefs.push(
-      {
+    if (!shouldOmitQuestionSheetFullSlide(effMod)) {
+      stageDefs.push({
         st: 1,
         lbl: "① Sheet เต็ม",
         tip: isTeacherDeck ? "ประเด็นคำถาม & Answer Sheet เปล่านิ่งๆ เต็มจอ" : "ประเด็นคำถาม & Answer Sheet เต็มจอ"
-      },
-      {
-        st: 2,
-        lbl: "② โจทย์+Sheet",
-        tip: isTeacherDeck ? "โจทย์ประกบกับ Answer Sheet เปล่านิ่งๆ" : "โจทย์ประกบกับ Answer Sheet"
-      }
-    );
+      });
+    }
+    stageDefs.push({
+      st: 2,
+      lbl: shouldOmitQuestionSheetFullSlide(effMod) ? "โจทย์+Sheet" : "② โจทย์+Sheet",
+      tip: isTeacherDeck ? "โจทย์ประกบกับ Answer Sheet เปล่านิ่งๆ" : "โจทย์ประกบกับ Answer Sheet"
+    });
     if (isTeacherDeck) {
       stageDefs.push(
         { st: 2.5, lbl: "🟢 คำตอบสด นศ.", tip: "คำตอบสดนักศึกษาแบบ Real-time รายกล่อง (ระบุรหัสนักศึกษา)" },
@@ -27914,17 +27940,19 @@
           qObj: firstQObj,
           shortNum: `Case #${c.caseNumber}`
         });
-        items.push({
-          kind: "case-scenario",
-          pedStage: 0,
-          pedKey: "case-scenario",
-          pedBadge: "เนื้อหาโจทย์ (Scenario Full Screen)",
-          pedShort: "เนื้อหาโจทย์",
-          mod,
-          caseObj: c,
-          qObj: firstQObj,
-          shortNum: `กรณีที่ ${c.caseNumber}`
-        });
+        if (!shouldOmitCaseScenarioFullSlide(c)) {
+          items.push({
+            kind: "case-scenario",
+            pedStage: 0,
+            pedKey: "case-scenario",
+            pedBadge: "เนื้อหาโจทย์ (Scenario Full Screen)",
+            pedShort: "เนื้อหาโจทย์",
+            mod,
+            caseObj: c,
+            qObj: firstQObj,
+            shortNum: `กรณีที่ ${c.caseNumber}`
+          });
+        }
         const scenImgs = getCaseScenarioImageBlocks(c);
         scenImgs.forEach((imgBlk, imgIdx) => {
           items.push({
@@ -27952,23 +27980,25 @@
         const hasCs = Boolean(qObj && qObj.conceptSummarySlide);
         const uInfo = hasCs ? getHsSessionUnlockInfo(qObj, mod.id) : null;
         const keyUnlocked = isAnswerKeyUnlockedForStudent(qObj, mod.id);
-        items.push({
-          kind: "question",
-          pedStage: 1,
-          pedKey: "sheet-full",
-          pedBadge: "ประเด็นคำถาม & Answer Sheet (เต็มจอ)",
-          pedShort: "① Sheet เต็มจอ",
-          mod,
-          caseObj: c,
-          qObj,
-          shortNum
-        });
+        if (!shouldOmitQuestionSheetFullSlide(mod.id)) {
+          items.push({
+            kind: "question",
+            pedStage: 1,
+            pedKey: "sheet-full",
+            pedBadge: "ประเด็นคำถาม & Answer Sheet (เต็มจอ)",
+            pedShort: "① Sheet เต็มจอ",
+            mod,
+            caseObj: c,
+            qObj,
+            shortNum
+          });
+        }
         items.push({
           kind: "question",
           pedStage: 2,
           pedKey: "sheet",
           pedBadge: "โจทย์ประกบกับ Answer Sheet",
-          pedShort: "② โจทย์+Sheet",
+          pedShort: shouldOmitQuestionSheetFullSlide(mod.id) ? "โจทย์+Sheet" : "② โจทย์+Sheet",
           mod,
           caseObj: c,
           qObj,
@@ -31598,6 +31628,9 @@
     if (isSameCaseNow && cur.kind === "case-cover") {
       targetIdx = slides.findIndex((s) => s.kind === "case-scenario" && s.caseObj && s.caseObj.id === cObj.id);
       if (targetIdx < 0) {
+        targetIdx = slides.findIndex((s) => s.kind === "scenario-figure" && s.caseObj && s.caseObj.id === cObj.id);
+      }
+      if (targetIdx < 0) {
         targetIdx = slides.findIndex((s) => s.kind === "question" && s.caseObj && s.caseObj.id === cObj.id);
       }
     } else if (isSameCaseNow && cur.kind === "case-scenario") {
@@ -32266,7 +32299,12 @@
         if (caseSw) mRight.appendChild(caseSw);
       }
       if (!exp && slides.length > 1) {
-        const nextScenBtn = make("button", "อ่านเนื้อหาโจทย์ →", "ppt-sm-qpill is-current");
+        const omitScen = shouldOmitCaseScenarioFullSlide(cur.caseObj);
+        const nextScenBtn = make(
+          "button",
+          omitScen ? "ดูแผนภาพ & เนื้อหาโจทย์ →" : "อ่านเนื้อหาโจทย์ →",
+          "ppt-sm-qpill is-current"
+        );
         nextScenBtn.type = "button";
         nextScenBtn.addEventListener("click", () => stepHsQuestionSlide(1));
         mRight.appendChild(nextScenBtn);
@@ -32414,13 +32452,41 @@
 
       const sideCard = make("aside", null, "ppt-sf-side-card");
       const topInfo = make("div", null, "ppt-sf-top");
-      topInfo.appendChild(
+      const topRow = make("div", null, "ppt-sf-top-row");
+      topRow.appendChild(
         make(
           "span",
           `📖 เนื้อหาโจทย์ครบถ้วน & แผนภาพประกอบ · กรณีศึกษาที่ ${cur.caseObj.caseNumber}`,
           "ppt-sf-kicker"
         )
       );
+      if (!exp && !state.isPptSlideSharePopup) {
+        const fsCtrl = make("div", null, "ppt-sf-fs-ctrl hsd-no-print");
+        const minusBtn = make("button", "ก−", "ppt-sf-fs-btn");
+        minusBtn.type = "button";
+        minusBtn.title = "ลดขนาดตัวอักษรเนื้อหาโจทย์";
+        const autoBtn = make("button", "Auto Fit", "ppt-sf-fs-btn");
+        autoBtn.type = "button";
+        autoBtn.title = "ปรับขนาดตัวอักษรให้พอดีกรอบอัตโนมัติ";
+        const plusBtn = make("button", "ก+", "ppt-sf-fs-btn");
+        plusBtn.type = "button";
+        plusBtn.title = "เพิ่มขนาดตัวอักษรเนื้อหาโจทย์";
+        minusBtn.addEventListener("click", () => {
+          state.hsdSfFontDelta = Math.max(-6, Number(state.hsdSfFontDelta || 0) - 1.2);
+          if (typeof sideCard._runFit === "function") sideCard._runFit();
+        });
+        autoBtn.addEventListener("click", () => {
+          state.hsdSfFontDelta = 0;
+          if (typeof sideCard._runFit === "function") sideCard._runFit();
+        });
+        plusBtn.addEventListener("click", () => {
+          state.hsdSfFontDelta = Math.min(8, Number(state.hsdSfFontDelta || 0) + 1.2);
+          if (typeof sideCard._runFit === "function") sideCard._runFit();
+        });
+        fsCtrl.append(minusBtn, autoBtn, plusBtn);
+        topRow.appendChild(fsCtrl);
+      }
+      topInfo.appendChild(topRow);
       topInfo.appendChild(make("h5", cur.caseObj.subtitle || cur.caseObj.title || "", "ppt-sf-title"));
       sideCard.appendChild(topInfo);
 
