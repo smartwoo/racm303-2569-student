@@ -47726,7 +47726,8 @@
       typeof window.RACM303_EP_DESIGN_SAMPLESIZE.render === "function"
     ) {
       window.RACM303_EP_DESIGN_SAMPLESIZE.render(dssSynthesisHost, {
-        onJumpEp: setEpidemiologySection
+        onJumpEp: setEpidemiologySection,
+        onOpenLightbox: openLightbox
       });
     }
   }
@@ -47737,7 +47738,7 @@
       return window.RACM303_EP_DESIGN_SAMPLESIZE.normalizeHubSec(sec);
     }
     const s = String(sec || "all").trim().toLowerCase();
-    return ["all", "decision-tree", "sampling", "blueprint"].includes(s) ? s : "all";
+    return ["all", "problem-question", "decision-tree", "sampling", "analysis", "blueprint"].includes(s) ? s : "all";
   }
 
   function setSurveyDesignSection(sec) {
@@ -47770,6 +47771,7 @@
         onJumpEp: (epSec) => {
           openEpidemiology(epSec || "all");
         },
+        onOpenLightbox: openLightbox,
         onOpenSpssDeck: () => {
           if (window.RACM_SPSS_DECK && typeof window.RACM_SPSS_DECK.open === "function") {
             window.RACM_SPSS_DECK.open(0);
