@@ -30577,6 +30577,14 @@
     }
 
     if (isFwStage) {
+      if (
+        csStage.classList.contains("is-hs6-native-fw-stage") &&
+        window.RACM_HS6_FW_VISUALS &&
+        typeof window.RACM_HS6_FW_VISUALS.fitStageDOM === "function"
+      ) {
+        window.RACM_HS6_FW_VISUALS.fitStageDOM(csStage);
+        return;
+      }
       const fwImg = csStage.querySelector(".ppt-cs-fw-img");
       if (fwImg && !fwImg.complete && !fwImg._csLoadWired) {
         fwImg._csLoadWired = true;
@@ -31984,6 +31992,25 @@
     }
 
     if (fw && fw.imageSrc) {
+      if (window.RACM_HS6_FW_VISUALS && window.RACM_HS6_FW_VISUALS.canRender(fw)) {
+        const nativeStage = window.RACM_HS6_FW_VISUALS.buildStageDOM(fw, {
+          isStaticExport: Boolean(exp || state.isPptSlideSharePopup),
+          buildExtraControls: (bar) => {
+            const curIdx = slides.indexOf(cur);
+            if (curIdx >= 0 && curIdx < slides.length - 1) {
+              const nextBtn = make("button", "ถัดไป →", "hs6-fw-ctrl-btn is-next");
+              nextBtn.type = "button";
+              nextBtn.title = fw.nextBtnLabel || "ไปยังสไลด์ถัดไป";
+              nextBtn.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                stepHsQuestionSlide(1);
+              });
+              bar.appendChild(nextBtn);
+            }
+          }
+        });
+        if (nativeStage) return nativeStage;
+      }
       const stage = make("div", null, "ppt-concept-summary-stage is-16x9-canvas is-framework-visual-stage");
 
       const topBar = make("div", null, "ppt-cs-fw-top");
