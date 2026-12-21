@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261221st2v1";
+  const ASSET_VER = "20261221st2v2";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -26,6 +26,7 @@
     exportMode: false,
     slideIdx: 0,
     subStep: 1,
+    mapZoom: false,
     theme: loadTheme(),
     notesOpen: false,
     overviewOpen: false,
@@ -227,6 +228,95 @@
     </div>`;
   }
 
+  for (const slide of DATA.SLIDES) {
+    if (slide.lessons) slide.maxSteps = slide.lessons.length;
+    if (SVG.graphs[slide.svgKind]) slide.maxSteps = SVG.graphs[slide.svgKind].steps.length;
+  }
+
+  function fieldButton(kind, label) {
+    if (state.exportMode) return "";
+    return `<button type="button" class="st2-btn st2-field-btn" data-st2-field="${kind}">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/>
+        <rect x="12" y="12" width="6" height="6" rx="1.5"/><path d="M15 1v8M11 5h8"/>
+      </svg>${label}</button>`;
+  }
+
+  function renderBasics(slide, step) {
+    const lesson = slide.lessons[step - 1];
+    const isR = step === slide.maxSteps;
+    const map = SVG.renderCLD(isR ? "rumination" : "coping", {
+      uid: "st2-basics", step: step <= 4 ? step : undefined,
+      hideLoops: step < 6, hideDelay: step < 5
+    });
+    return `<div class="st2-arch-grid st2-basics">
+      <div class="st2-cld-card">
+        <div class="st2-cld-card-head">
+          <span class="st2-cld-card-label">${isR ? "คิดวนเรื่องงาน" : "การรับมือความเครียด"}</span>
+          ${state.exportMode ? "" : `<button type="button" class="st2-btn" data-st2-step="${isR ? 6 : 7}">${isR ? "เทียบกับวง B" : "เทียบกับวง R"}</button>`}
+        </div>
+        <div class="st2-svg-wrap">${map}</div>
+        <div class="st2-basics-key"><span><b>+</b> ทิศเดียวกัน</span><span><b>−</b> ทิศตรงข้าม</span><span><b>||</b> ผลล่าช้า</span></div>
+      </div>
+      ${state.exportMode ? `<div class="st2-lesson">
+        <h3>วิธีอ่านแผนภาพ</h3>
+        <p>ตั้งชื่อตัวแปรด้วยคำนามที่เพิ่มหรือลดได้ อ่านลูกศรจากเหตุไปหาผลทีละเส้น โดยให้ปัจจัยอื่นคงที่</p>
+        <p>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดจะลดลง (−) แต่อาจใช้เวลา (||)</p>
+        <p><strong>B · ปรับสมดุล</strong> มีลบจำนวนคี่ ผลย้อนกลับมาต้านการเปลี่ยนแปลงแรก ดังภาพ</p>
+        <p><strong>R · เสริมแรง</strong> มีลบจำนวนคู่รวมถึงศูนย์ เช่น ยิ่งเครียด ยิ่งคิดวน (+) ยิ่งคิดวน ยิ่งเครียด (+)</p>
+      </div>` : `<div class="st2-lesson" aria-live="polite">
+        <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${lesson.tag}</span>
+        <h3>${lesson.title}</h3><p>${lesson.body}</p>
+        <div class="st2-lesson-tip">${lesson.tip}</div>
+        <div class="st2-actions">
+          <button type="button" class="st2-btn" data-st2-step="${Math.max(1, step - 1)}" ${step === 1 ? "disabled" : ""}>‹ ย้อน</button>
+          ${isR ? fieldButton("", "เปิดป้ายภาคสนาม") : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${slide.lessons[step].tag} →</button>`}
+        </div>
+      </div>`}
+    </div>`;
+  }
+
+  function renderMap(slide, step) {
+    const graph = SVG.graphs[slide.svgKind];
+    const active = graph.steps[step - 1];
+    let hint = "";
+    if (active) {
+      const name = n => esc(n.label.replace(/\n/g, " "));
+      const {node, edge} = active;
+      let title, detail;
+      if (node) {
+        title = `ตัวแปร · ${name(node)}`;
+        const item = window.RACM_ST2_CASES[slide.svgKind]?.items[graph.nodes.indexOf(node)];
+        detail = item ? `ตัวอย่างจากป้ายภาคสนาม · ${esc(item.example)}` : "จะวัดการเปลี่ยนแปลงของตัวแปรนี้อย่างไร?";
+      } else {
+        const closed = graph.loops.filter(l => l.step === step)
+          .map(l => `${l.id} (ลบ ${l.negatives} เส้น)`).join(" และ ");
+        title = `${name(graph.nodes[edge.from])} → (${edge.sign}) ${name(graph.nodes[edge.to])}`;
+        detail = (edge.sign === "+" ? "เหตุเพิ่ม ผลมีแนวโน้มเพิ่ม" : "เหตุเพิ่ม ผลมีแนวโน้มลด")
+          + (edge.delay ? " · || เห็นผลล่าช้า" : "") + (closed ? " · ปิดวง " + closed : "");
+      }
+      hint = `<div class="st2-step-hint-bar" aria-live="polite">
+        <span class="st2-step-tag">${step} / ${slide.maxSteps}</span>
+        <div><strong>${title}</strong><span>${detail}</span></div>
+        <button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>
+        <button type="button" class="st2-btn" data-st2-step="${step < slide.maxSteps ? slide.maxSteps : 1}">
+          ${step < slide.maxSteps ? "ดูทั้งภาพ" : "เริ่มใหม่"}</button>
+      </div>`;
+    }
+    return `<div class="st2-cld-card">
+      <div class="st2-cld-card-head">
+        <span class="st2-cld-card-label">Causal Loop Diagram</span>
+        <div class="st2-legend-inline">
+          <span class="st2-leg-dot is-r">R เสริมแรง</span>
+          <span class="st2-leg-dot is-b">B ปรับสมดุล</span>
+          <span class="st2-leg-dot is-d">|| ล่าช้า</span>
+        </div>
+      </div>
+      <div class="st2-svg-wrap${state.mapZoom ? " is-large" : ""}">${SVG.renderCLD(slide.svgKind, {uid: slide.id, step})}</div>
+      ${hint}
+    </div>`;
+  }
+
   function renderSlideBody(slide, idx) {
     const step = state.exportMode ? 99 : state.subStep;
     const isCover = slide.layout === "cover";
@@ -239,13 +329,19 @@
           <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
           <p class="st2-cover-desc">${esc(slide.desc)}</p>
+          ${state.exportMode ? "" : `<div class="st2-actions">
+            <button type="button" class="st2-btn is-active" data-st2-go="1">เริ่มจากพื้นฐาน CLD →</button>
+            ${fieldButton("", "เปิดป้ายภาคสนาม")}
+          </div>`}
           <div class="st2-cover-meta">
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
           </div>
         </div>
-        <div class="st2-cover-art">${SVG.renderCLD("hero", { uid: `hero-${idx}` })}</div>
+        <div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>
       </div>`;
     }
+
+    if (slide.layout === "cldBasics") return renderBasics(slide, step);
 
     if (isDiv) {
       return `<div class="st2-divider">
@@ -279,26 +375,8 @@
     }
 
     if (slide.layout === "archetype") {
-      const hintTxt = slide.stepHints
-        ? slide.stepHints[Math.min(slide.stepHints.length - 1, Math.max(0, step - 1))]
-        : "";
       return `<div class="st2-arch-grid">
-        <div class="st2-cld-card">
-          <div class="st2-cld-card-head">
-            <span class="st2-cld-card-label">Causal Loop Diagram (CLD)</span>
-            <div class="st2-legend-inline">
-              <span class="st2-leg-dot is-r">↻ R เสริมแรง</span>
-              <span class="st2-leg-dot is-b">⟲ B ต้านกลับ</span>
-              <span class="st2-leg-dot is-d">|| ล่าช้า</span>
-              <span>+≡s / −≡o</span>
-            </div>
-          </div>
-          <div class="st2-svg-wrap">${SVG.renderCLD(slide.svgKind, { uid: `${slide.id}`, step })}</div>
-          ${slide.maxSteps > 1 && !state.exportMode ? `<div class="st2-step-hint-bar">
-            <span>${esc(hintTxt)}</span>
-            <span class="st2-step-tag">ขั้น ${Math.min(step, slide.maxSteps)} / ${slide.maxSteps} · กด → เพื่อเผยวงจรต่อ</span>
-          </div>` : ""}
-        </div>
+        ${renderMap(slide, step)}
         <div class="st2-arch-rail">
           <div class="st2-bot-box">
             <div class="st2-bot-title"><span>Behavior Over Time (BOT)</span><span>พลวัตตามเวลา</span></div>
@@ -316,30 +394,14 @@
             <strong class="st2-ic-lbl">★ จุดคานงัด / ทางออก</strong>
             <p>${slide.leverage}</p>
           </div>
+          ${fieldButton(slide.svgKind, "ฝึกใส่ตัวแปรจากภาคสนาม")}
         </div>
       </div>`;
     }
 
     if (slide.layout === "archetypeWide") {
-      const hintTxt = slide.stepHints
-        ? slide.stepHints[Math.min(slide.stepHints.length - 1, Math.max(0, step - 1))]
-        : "";
       return `<div class="st2-arch-grid" style="grid-template-columns:1.38fr 1fr;">
-        <div class="st2-cld-card">
-          <div class="st2-cld-card-head">
-            <span class="st2-cld-card-label">Applied Systems Map</span>
-            <div class="st2-legend-inline">
-              <span class="st2-leg-dot is-r">↻ R</span>
-              <span class="st2-leg-dot is-b">⟲ B</span>
-              <span class="st2-leg-dot is-d">|| Delay</span>
-            </div>
-          </div>
-          <div class="st2-svg-wrap">${SVG.renderCLD(slide.svgKind, { uid: `${slide.id}`, step })}</div>
-          ${slide.maxSteps > 1 && !state.exportMode ? `<div class="st2-step-hint-bar">
-            <span>${esc(hintTxt)}</span>
-            <span class="st2-step-tag">ขั้น ${Math.min(step, slide.maxSteps)} / ${slide.maxSteps}</span>
-          </div>` : ""}
-        </div>
+        ${renderMap(slide, step)}
         <div class="st2-arch-rail" style="justify-content:center;gap:11px;">
           ${slide.bullets.map((b, bi) => `<div class="st2-info-card ${bi === 3 ? "is-exit" : bi === 1 ? "is-trap" : bi === 2 ? "is-warn" : "is-case"}">
             <strong class="st2-ic-lbl">${esc(b.k)}</strong>
@@ -375,6 +437,7 @@
       return `<div class="st2-grid-2" style="align-items:center;gap:26px;">
         <div style="display:flex;flex-direction:column;gap:14px;">
           ${slide.questions.map((q) => `<div class="st2-callout" style="font-size:18px;line-height:1.58;padding:18px 22px;">${q}</div>`).join("")}
+          ${slide.id === "s07-warmup" ? fieldButton("", "เลือกเปิด 1 ป้ายจาก 11 เหตุการณ์") : ""}
         </div>
         ${renderTimerWidget(slide.timerPresetSec || 120, "DISCUSSION TIMER")}
       </div>`;
@@ -530,6 +593,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             ${slide.sites.map((s) => `<span class="st2-chip is-b" style="font-size:12.5px;padding:6px 12px;">${esc(s)}</span>`).join("")}
           </div>
+          ${fieldButton("", "ฝึกสังเคราะห์จากป้ายภาคสนาม")}
         </div>
         ${renderTimerWidget(slide.timerPresetSec || 1500, "STUDIO SPRINT · 25 MIN")}
       </div>`;
@@ -607,6 +671,16 @@
       frame.style.transform = "none";
       return;
     }
+    if (frame.closest(".st2-reading") && window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches) {
+      frame.style.transform = "none";
+      const panel = frame.querySelector(".st2-svg-wrap.is-large");
+      const active = panel?.querySelector(".st2-link.is-new, .st2-variable.is-new");
+      if (active) {
+        const target = active.getBoundingClientRect();
+        panel.scrollLeft += target.left + target.width / 2 - panel.getBoundingClientRect().left - panel.clientWidth / 2;
+      }
+      return;
+    }
     const padX = 28, padY = 24;
     const availW = Math.max(300, wrap.clientWidth - padX);
     const availH = Math.max(200, wrap.clientHeight - padY);
@@ -659,6 +733,7 @@
     const accentCls = slide.accent ? `is-accent-${slide.accent}` : "";
     const isFullStage = slide.layout === "cover" || slide.layout === "divider";
 
+    modal.classList.toggle("st2-reading", ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
     const slideHtml = `<article class="st2-slide ${accentCls}" data-slide-id="${esc(slide.id)}">
       ${isFullStage ? "" : `<header class="st2-hdr">
         <div class="st2-kicker-row">
@@ -693,7 +768,7 @@
       ? `<div class="st2-step-dots" title="คลิกเพื่อเลือกขั้นตอนย่อย">${Array.from({ length: slide.maxSteps }, (_, i) => {
           const sNum = i + 1;
           const cls = sNum === state.subStep ? "is-current" : sNum < state.subStep ? "is-done" : "";
-          return `<span class="st2-step-dot ${cls}" data-st2-step="${sNum}"></span>`;
+          return `<button type="button" class="st2-step-dot ${cls}" data-st2-step="${sNum}" aria-label="ขั้น ${sNum} จาก ${slide.maxSteps}" ${sNum === state.subStep ? 'aria-current="step"' : ""}></button>`;
         }).join("")}</div>`
       : "";
 
@@ -704,13 +779,14 @@
           <span class="st2-tb-title">${esc(slide.title)}</span>
         </div>
         <div class="st2-tb-right">
+          ${fieldButton("", "เปิดป้าย")}
           <button type="button" class="st2-btn ${state.overviewOpen ? "is-active" : ""}" id="st2OvBtn" title="ภาพรวม (O)">⊞ ภาพรวม</button>
-          <button type="button" class="st2-btn ${state.notesOpen ? "is-active" : ""}" id="st2NotesBtn" title="บทบรรยาย (N)">📝 บทบรรยาย</button>
+          <button type="button" class="st2-btn ${state.notesOpen ? "is-active" : ""}" id="st2NotesBtn" aria-label="บทบรรยาย" title="บทบรรยาย (N)">📝<span>บทบรรยาย</span></button>
           <button type="button" class="st2-btn ${state.laserActive ? "is-active" : ""}" id="st2LaserBtn" title="เลเซอร์ (L)">●</button>
           <button type="button" class="st2-btn" id="st2ThemeBtn" title="สลับธีม (T)">${state.theme === "dark" ? "☀️" : "🌙"}</button>
           <button type="button" class="st2-btn" id="st2FsBtn" title="เต็มจอ (F)">⛶</button>
           <div class="st2-menu-wrap">
-            <button type="button" class="st2-btn" id="st2DlBtn">⬇ ดาวน์โหลด ▾</button>
+            <button type="button" class="st2-btn" id="st2DlBtn" aria-label="ดาวน์โหลด">⬇<span>ดาวน์โหลด</span>▾</button>
             ${state.dlMenuOpen ? `<div class="st2-dropdown" id="st2DlMenu">${dlItems}</div>` : ""}
           </div>
           <button type="button" class="st2-btn is-danger" id="st2CloseBtn" title="ปิด (Esc)">✕ ปิด</button>
@@ -747,8 +823,9 @@
         <div class="st2-nav-group">
           <button type="button" class="st2-btn" id="st2PrevBtn" ${idx === 0 && state.subStep <= 1 ? "disabled" : ""}>‹ ย้อน</button>
           <span class="st2-counter">${idx + 1} / ${slides.length}</span>
-          <button type="button" class="st2-btn is-active" id="st2NextBtn" ${idx === slides.length - 1 ? "disabled" : ""}>ถัดไป ›</button>
+          <button type="button" class="st2-btn is-active" id="st2NextBtn" ${idx === slides.length - 1 ? "disabled" : ""}>${slide.maxSteps && state.subStep < slide.maxSteps ? "ขั้นถัดไป" : "ถัดไป"} ›</button>
           ${stepDots}
+          ${slide.maxSteps ? `<span class="st2-mobile-counter">ขั้น ${state.subStep}/${slide.maxSteps}</span>` : ""}
         </div>
         <div class="st2-act-pills">${actPills}</div>
         <div class="st2-nav-group" style="font-family:var(--st2-font-mono);font-size:11px;color:var(--st2-muted);">
@@ -770,6 +847,10 @@
     bind("st2CloseBtn", close);
     bind("st2PrevBtn", () => step(-1));
     bind("st2NextBtn", () => step(1));
+    bind("st2ZoomMap", () => {
+      state.mapZoom = !state.mapZoom;
+      render();
+    });
     bind("st2OvBtn", () => { state.overviewOpen = !state.overviewOpen; state.dlMenuOpen = false; render(); });
     bind("st2OvClose", () => { state.overviewOpen = false; render(); });
     bind("st2NotesBtn", () => { state.notesOpen = !state.notesOpen; state.dlMenuOpen = false; render(); });
@@ -796,6 +877,13 @@
     modal.querySelectorAll("[data-st2-step]").forEach((b) => b.addEventListener("click", () => {
       state.subStep = Number(b.getAttribute("data-st2-step"));
       render();
+    }));
+
+    modal.querySelectorAll("[data-st2-field]").forEach(b => b.addEventListener("click", () => {
+      window.RACM_ST2_WORKSHOP.open(modal, b.dataset.st2Field, kind => {
+        goTo(DATA.SLIDES.findIndex(s => s.svgKind === kind));
+        render();
+      });
     }));
 
     // Quiz handlers
@@ -890,7 +978,9 @@
           clearInterval(state.timer.intervalId);
           state.timer.running = false;
           state.timer.intervalId = null;
-          render();
+          const dialog = document.querySelector("#st2DeckModal dialog[open]");
+          if (dialog) dialog.addEventListener("close", () => { if (state.isOpen) render(); }, {once:true});
+          else if (state.isOpen) render();
         }
       }, 1000);
     }
@@ -908,6 +998,7 @@
 
   function goTo(i) {
     state.slideIdx = Math.max(0, Math.min(DATA.SLIDES.length - 1, Number(i) || 0));
+    state.mapZoom = false;
     state.subStep = state.exportMode ? 99 : 1;
   }
 
@@ -920,7 +1011,7 @@
     } else {
       if (state.subStep > 1) { state.subStep -= 1; render(); return; }
       if (state.slideIdx > 0) {
-        state.slideIdx -= 1;
+        goTo(state.slideIdx - 1);
         state.subStep = DATA.SLIDES[state.slideIdx].maxSteps || 1;
         render();
       }
@@ -942,6 +1033,9 @@
 
   function close() {
     state.isOpen = false;
+    clearInterval(state.timer.intervalId);
+    state.timer.running = false;
+    state.timer.intervalId = null;
     state.overviewOpen = false;
     state.dlMenuOpen = false;
     state.laserActive = false;
@@ -951,13 +1045,14 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (h === "st2-field" || h === "st2-cld" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
 
   window.addEventListener("keydown", (e) => {
-    if (!state.isOpen || state.exportMode) return;
+    if (!state.isOpen || state.exportMode || document.querySelector("#st2DeckModal dialog[open]")) return;
+    if (e.key === " " && e.target?.closest("button")) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key;
     if (k === "Escape") {
@@ -989,7 +1084,11 @@
     close,
     goTo: (i) => { goTo(i); render(); },
     step,
-    setSubStep: (s) => { state.subStep = s; render(); },
+    setSubStep: (s) => {
+      const maxStep = DATA.SLIDES[state.slideIdx].maxSteps || 1;
+      state.subStep = Math.max(1, Math.min(maxStep, Math.trunc(s) || 1));
+      render();
+    },
     setSimPreset: (p) => {
       state.sim.preset = p;
       if (p === "harder") { state.sim.harderBias = 0.88; state.sim.improveDelay = 8; state.sim.pressure = 1.05; }
@@ -1011,6 +1110,13 @@
     if (params.get("st2_export") === "1") {
       const idx = Number(params.get("slide") || 0);
       open(idx, { exportMode: true, theme: params.get("theme") || "light" });
+      return;
+    }
+    if (h === "st2-field" || h === "st2-cld") {
+      setTimeout(() => {
+        open(h === "st2-field" ? 6 : 1);
+        if (h === "st2-field") document.querySelector("#st2DeckModal [data-st2-field]").click();
+      }, 60);
       return;
     }
     if (params.get("page") === "st2" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {

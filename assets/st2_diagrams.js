@@ -1,7 +1,7 @@
 /* ==========================================================================
    RACM 303 (2569) — ST2: Precision Vector SVG Library (CLDs, BOTs, Blank Templates)
    Mathematically verified polarity parity: Even (−) = Reinforcing (R), Odd (−) = Balancing (B)
-   Notation: + / − (equivalent to s / o in Kim & Anderson, 1998) · || = Time Delay
+   Notation: + / − · || = Time Delay
    ========================================================================== */
 (function (root) {
   "use strict";
@@ -30,527 +30,325 @@
     </defs>`;
   }
 
-  function stepCls(step, activeStep, blankMode) {
-    if (blankMode || activeStep == null || activeStep < 0) return "st2-svg-step";
-    if (!step || step <= activeStep) return "st2-svg-step";
-    return "st2-svg-step is-dim";
-  }
-
-  // Crisp pill variable node (multi-line supported via \n)
-  function node(x, y, w, h, text, tone, opts) {
-    const o = opts || {};
-    const lines = String(text).split("\n");
-    const fs = o.fs || 13.5;
-    const fill =
-      tone === "r" ? "var(--st2-r-bg)" :
-      tone === "b" ? "var(--st2-b-bg)" :
-      tone === "e" ? "var(--st2-exit-bg)" :
-      tone === "d" ? "var(--st2-delay-bg)" :
-      tone === "v" ? "var(--st2-vio-bg)" :
-      "var(--st2-canvas)";
-    const stroke =
-      tone === "r" ? "var(--st2-r)" :
-      tone === "b" ? "var(--st2-b)" :
-      tone === "e" ? "var(--st2-exit)" :
-      tone === "d" ? "var(--st2-delay)" :
-      tone === "v" ? "var(--st2-vio)" :
-      "var(--st2-border-strong)";
-    const dash = o.dashed ? ' stroke-dasharray="5 4"' : "";
-    const textHtml = lines
-      .map((ln, idx) => {
-        const dy = (idx - (lines.length - 1) / 2) * (fs + 3.5);
-        return `<tspan x="${x}" y="${y + dy + 4.5}">${ln}</tspan>`;
-      })
-      .join("");
-    return `<g class="${o.cls || ""}">
-      <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${o.rx || 10}" fill="${fill}" stroke="${stroke}" stroke-width="${o.sw || 1.8}"${dash}/>
-      <text x="${x}" y="${y}" text-anchor="middle" font-family="var(--st2-font-display)" font-size="${fs}" font-weight="${o.fw || 700}" fill="var(--st2-ink)">${textHtml}</text>
-    </g>`;
-  }
-
-  // Blank dashed box for printable Worksheet templates (Kim & Anderson 1998 style)
-  function blankNode(x, y, w, h, hint) {
-    return `<g>
-      <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="var(--st2-font-body)" font-size="10.5" fill="#94a3b8">${hint || "................."}</text>
-    </g>`;
-  }
-
-  // Curved causal link with optional polarity badge & delay double-bar
-  function link(uid, d, tone, opts) {
-    const o = opts || {};
-    const color =
-      tone === "r" ? "var(--st2-r)" :
-      tone === "b" ? "var(--st2-b)" :
-      tone === "e" ? "var(--st2-exit)" :
-      tone === "d" ? "var(--st2-delay)" :
-      tone === "v" ? "var(--st2-vio)" :
-      "var(--st2-ink-2)";
-    const mk =
-      tone === "r" ? "arr-r" :
-      tone === "b" ? "arr-b" :
-      tone === "e" ? "arr-e" :
-      tone === "d" ? "arr-d" :
-      tone === "v" ? "arr-v" :
-      "arr-k";
-    const dash = o.dashed ? ' stroke-dasharray="6 4"' : "";
-    let extra = "";
-    if (o.pol && o.px != null && o.py != null) {
-      const pTxt = o.blank ? "s/o" : o.pol;
-      const pColor = o.blank ? "#64748b" : (o.pol === "−" || o.pol === "-" ? "var(--st2-r)" : "var(--st2-b)");
-      extra += `<g transform="translate(${o.px},${o.py})">
-        <circle r="11" fill="var(--st2-canvas)" stroke="${pColor}" stroke-width="1.5"/>
-        <text y="4.5" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="${o.blank ? 9 : 14}" font-weight="800" fill="${pColor}">${pTxt}</text>
-      </g>`;
-    }
-    if (o.delay && o.dx != null && o.dy != null) {
-      const rot = o.drot || 0;
-      extra += `<g transform="translate(${o.dx},${o.dy}) rotate(${rot})">
-        <rect x="-7" y="-11" width="14" height="22" fill="var(--st2-canvas)" opacity="0.85"/>
-        <line x1="-3.5" y1="-10" x2="-3.5" y2="10" stroke="var(--st2-delay)" stroke-width="3" stroke-linecap="round"/>
-        <line x1="3.5" y1="-10" x2="3.5" y2="10" stroke="var(--st2-delay)" stroke-width="3" stroke-linecap="round"/>
-      </g>`;
-    }
-    return `<g class="${o.cls || ""}">
-      <path d="${d}" fill="none" stroke="${color}" stroke-width="${o.sw || 2.3}" stroke-linecap="round"${dash} marker-end="url(#${uid}-${mk})"/>
-      ${extra}
-    </g>`;
-  }
-
-  // Loop badge (↻ R / ⟲ B)
-  function loopBadge(x, y, label, kind, sub, opts) {
-    const o = opts || {};
-    const isR = kind === "R";
-    const col = isR ? "var(--st2-r)" : "var(--st2-b)";
-    const bg = isR ? "var(--st2-r-bg)" : "var(--st2-b-bg)";
-    const bd = isR ? "var(--st2-r-bd)" : "var(--st2-b-bd)";
-    const dir = o.ccw ? "⟲" : "↻";
-    return `<g class="${o.cls || ""}" transform="translate(${x},${y})">
-      <circle r="${o.rad || 22}" fill="${bg}" stroke="${bd}" stroke-width="1.6"/>
-      <text y="${sub ? -1 : 5}" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="${o.rad ? 11.5 : 13}" font-weight="800" fill="${col}">${dir} ${label}</text>
-      ${sub ? `<text y="12" text-anchor="middle" font-family="var(--st2-font-body)" font-size="8.5" font-weight="700" fill="${col}">${sub}</text>` : ""}
-    </g>`;
-  }
-
-  // =========================================================================
-  // MATHEMATICAL PARITY REGISTRY (Verified by Node test script!)
-  // Every loop lists edge signs ('+' or '-') -> count('-') % 2 === 0 ? 'R' : 'B'
-  // =========================================================================
-  const LOOP_CHECKS = {
-    limitsToGrowth: [
-      { id: "R1", type: "R", signs: ["+", "+"], desc: "Efforts ->(+) Performance ->(+) Efforts" },
-      { id: "B1", type: "B", signs: ["+", "−"], desc: "Performance ->(+) Limiting Action ->(−) Performance" }
-    ],
-    growthUnderinvestment: [
-      { id: "R1", type: "R", signs: ["+", "+"], desc: "Growth Effort ->(+) Demand/Perf ->(+) Growth Effort" },
-      { id: "B1", type: "B", signs: ["+", "−"], desc: "Demand ->(+) Capacity Strain ->(−) Performance" },
-      { id: "B2", type: "B", signs: ["−", "+", "+", "+"], desc: "Performance ->(−) Gap ->(+) Invest ->(+) Capacity ->(+) Performance" },
-      { id: "B3", type: "B", signs: ["+", "+", "−"], desc: "Standard ->(+) Gap ->(+) Lower Std Pressure ->(−) Standard" },
-      { id: "R2", type: "R", signs: ["−", "−", "+", "+", "+"], desc: "Perf ->(−) Lower Std Pressure ->(−) Standard ->(+) Need to Invest ->(+) Capacity ->(+) Perf" }
-    ],
-    attractivenessPrinciple: [
-      { id: "R1", type: "R", signs: ["+", "+"], desc: "Effort ->(+) Attr. Performance ->(+) Effort" },
-      { id: "B2", type: "B", signs: ["+", "−", "+"], desc: "Volume ->(+) Quality Strain ->(−) Attractiveness ->(+) Volume" },
-      { id: "B3", type: "B", signs: ["+", "−", "+"], desc: "Volume ->(+) Wait Time ->(−) Attractiveness ->(+) Volume" }
-    ],
-    fixesThatFail: [
-      { id: "B1", type: "B", signs: ["+", "−"], desc: "Problem Symptom ->(+) Quick Fix ->(−) Problem Symptom" },
-      { id: "R1", type: "R", signs: ["+", "+", "+"], desc: "Problem Symptom ->(+) Quick Fix ->(+) Unintended Consequence ->(+) Problem Symptom" }
-    ],
-    shiftingTheBurden: [
-      { id: "B1", type: "B", signs: ["+", "−"], desc: "Problem Symptom ->(+) Symptomatic Fix ->(−) Symptom" },
-      { id: "B2", type: "B", signs: ["+", "−"], desc: "Problem Symptom ->(+) Fundamental Solution ->(−) Symptom" },
-      { id: "R1", type: "R", signs: ["+", "−", "−", "+"], desc: "Symptom ->(+) Sym. Fix ->(−) Fund. Capacity ->(−) Fund. Solution ->(−) [wait] Symptom" }
-    ],
-    erodingGoals: [
-      { id: "B1", type: "B", signs: ["+", "+", "−"], desc: "Performance Gap ->(+) Corrective Action ->(+) Actual State ->(−) Gap" },
-      { id: "B2", type: "B", signs: ["+", "+", "−"], desc: "Performance Gap ->(+) Pressure to Lower Goal ->(−) Goal ->(+) Gap" }
-    ],
-    capabilityTrap: [
-      { id: "B1", type: "B", signs: ["+", "+", "−"], desc: "Perf Gap ->(+) Work Harder / Pressure ->(+) Output/Perf ->(−) Gap" },
-      { id: "B2", type: "B", signs: ["+", "+", "+", "−"], desc: "Perf Gap ->(+) Work Smarter (Time to Improve) ->(+) Capability ->(+) Perf ->(−) Gap" },
-      { id: "R1", type: "R", signs: ["+", "−", "+", "+", "−"], desc: "Gap ->(+) Work Harder ->(−) Time to Improve ->(+) Capability ->(+) Perf ->(−) Gap" }
-    ],
-    escalation: [
-      { id: "B1", type: "B", signs: ["+", "−"], desc: "Threat A perceives ->(+) Action A ->(−) Perceived A/B Gap" },
-      { id: "B2", type: "B", signs: ["+", "−"], desc: "Threat B perceives ->(+) Action B ->(−) Perceived B/A Gap" },
-      { id: "R1", type: "R", signs: ["+", "+", "+", "+"], desc: "Action A ->(+) Threat to B ->(+) Action B ->(+) Threat to A ->(+) Action A" }
-    ],
-    successToSuccessful: [
-      { id: "R1", type: "R", signs: ["+", "+", "+"], desc: "Alloc to A ->(+) Success A ->(+) Share/Alloc to A" },
-      { id: "R2", type: "R", signs: ["+", "+", "+"], desc: "Alloc to B ->(+) Success B ->(+) Share/Alloc to B" }
-    ],
-    tragedyOfCommons: [
-      { id: "R1", type: "R", signs: ["+", "+"], desc: "A's Activity ->(+) A's Net Gain ->(+) A's Activity" },
-      { id: "R2", type: "R", signs: ["+", "+"], desc: "B's Activity ->(+) B's Net Gain ->(+) B's Activity" },
-      { id: "B1", type: "B", signs: ["+", "+", "−", "+"], desc: "A's Activity ->(+) Total Usage ->(−) Yield/Resource ->(+) A's Net Gain ->(+) A's Activity" },
-      { id: "B2", type: "B", signs: ["+", "+", "−", "+"], desc: "B's Activity ->(+) Total Usage ->(−) Yield/Resource ->(+) B's Net Gain ->(+) B's Activity" }
-    ],
-    accidentalAdversaries: [
-      { id: "R_team", type: "R", signs: ["+", "+"], desc: "A's Success ->(+) B's Success ->(+) A's Success" },
-      { id: "B_a", type: "B", signs: ["−", "−", "+"], desc: "Actually verify: A Fixes ->(+) Harm B ->(−) B's Success ->(−) A's Success ->(+) A Fixes" },
-      { id: "R_adv", type: "R", signs: ["+", "−", "+", "−"], desc: "A Defensive Fix ->(+) Harm to B ->(−) B Success ->(+) B Defensive Fix ->(+) Harm to A ->(−) A Success" }
-    ]
-  };
-  // Correct shiftingTheBurden R1 parity description (Sym ->(+) SymFix ->(−) FundCap ->(+) FundSol ->(−) Symptom = 2 minus = R!)
-  LOOP_CHECKS.shiftingTheBurden[2] = {
-    id: "R1",
-    type: "R",
-    signs: ["+", "−", "+", "−"],
-    desc: "Symptom ->(+) Sym. Fix ->(−) Side-Effect/Fund. Capability ->(+) Fund. Solution ->(−) Symptom"
-  };
-  // Correct accidentalAdversaries B_a parity (wait: A's Fix hurts B -> B fails -> hurts A -> triggers more A fix = R!)
-  LOOP_CHECKS.accidentalAdversaries = [
-    { id: "R_team", type: "R", signs: ["+", "+"], desc: "A's Success ->(+) B's Success ->(+) A's Success" },
-    { id: "B_a", type: "B", signs: ["+", "−"], desc: "A's Gap ->(+) A's Quick Fix ->(−) A's Gap (intended)" },
-    { id: "B_b", type: "B", signs: ["+", "−"], desc: "B's Gap ->(+) B's Quick Fix ->(−) B's Gap (intended)" },
-    { id: "R_adv", type: "R", signs: ["+", "−", "−", "+", "−", "−"], desc: "A Fix ->(+) Obstructs B ->(−) B Success ->(−) B Gap ->(+) B Fix ->(+) Obstructs A ->(−) A Success ->(−) A Gap ->(+) A Fix (Wait: count − = 4 even = R!)" }
+  // Each signed bend is the height of a circular arc from centre to centre.
+  // Positive bends travel clockwise. Node order also defines the worksheet slots.
+  const variable = (x, y, label, w = 148) => ({ x, y, label, w, h: 54 });
+  const edge = (from, to, sign, bend, tone, delay = false) => ({ from, to, sign, bend, tone, delay });
+  const loop = (id, x, y, route) => ({ id, x, y, route });
+  const dual = (a, b, c, y = 180) => [
+    variable(340, y, a), variable(96, y, b), variable(584, y, c)
   ];
-  // Clean minimal R_adv: A Fix ->(+) Harm B ->(−) B Perf ->(−) B Gap ->(+) B Fix ->(+) Harm A ->(−) A Perf ->(−) A Gap ->(+) A Fix (4 minus = R)
-  LOOP_CHECKS.accidentalAdversaries[3] = {
-    id: "R_adv",
-    type: "R",
-    signs: ["+", "−", "−", "+", "+", "−", "−", "+"],
-    desc: "A Fix ->(+) Harm B ->(−) B Perf ->(−) B Gap ->(+) B Fix ->(+) Harm A ->(−) A Perf ->(−) A Gap ->(+) A Fix"
+  const relief = (symptom, fix, solution, ability) => ({
+    nodes: [...dual(symptom, fix, solution, 142), variable(340, 326, ability, 182)],
+    edges: [
+      edge(0, 1, "+", -110, "b"), edge(1, 0, "−", -85, "b"),
+      edge(0, 2, "+", 110, "b"), edge(2, 0, "−", 85, "b", true),
+      edge(1, 3, "−", -75, "r"), edge(3, 2, "+", -75, "r")
+    ],
+    loops: [loop("B1", 218, 142, [0,1]), loop("B2", 462, 142, [0,2]), loop("R1", 340, 258, [0,1,3,2])]
+  });
+  const graphs = {
+    coping: {
+      nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "การใช้วิธี\nรับมือความเครียด", 206)],
+      edges: [edge(0, 1, "+", 172, "b"), edge(1, 0, "−", 172, "b", true)],
+      loops: [loop("B", 300, 200, [0,1])],
+      width: 600, height: 400
+    },
+    rumination: {
+      nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "เวลาที่ใช้\nคิดวนเรื่องงาน", 206)],
+      edges: [edge(0, 1, "+", 172, "r"), edge(1, 0, "+", 172, "r")],
+      loops: [loop("R", 300, 200, [0,1])],
+      width: 600, height: 400
+    },
+    limitsToGrowth: {
+      nodes: [
+        variable(96, 208, "ความพยายาม\nขยายบริการ"), variable(340, 208, "ผลสำเร็จ\nของบริการ"),
+        variable(584, 208, "แรงกดดัน\nจากข้อจำกัด"), variable(584, 44, "ความขาดแคลน\nทรัพยากร")
+      ],
+      edges: [
+        edge(0, 1, "+", 118, "r"), edge(1, 0, "+", 118, "r"),
+        edge(1, 2, "+", 118, "b"), edge(2, 1, "−", 118, "b", true), edge(3, 2, "+", 29, "d")
+      ],
+      loops: [loop("R1", 218, 208, [0,1]), loop("B1", 462, 208, [1,2])]
+    },
+    growthUnderinvestment: {
+      nodes: [
+        variable(86, 178, "ความพยายาม\nขยายบริการ"), variable(302, 178, "ผลงานจริง"),
+        variable(194, 324, "ภาระเกินกำลัง"), variable(590, 178, "ช่องว่างผลงาน"),
+        variable(440, 324, "การลงทุน\nเพิ่มกำลังบริการ"), variable(475, 42, "มาตรฐานบริการ")
+      ],
+      edges: [
+        edge(0, 1, "+", 102, "r"), edge(1, 0, "+", 56, "r"),
+        edge(0, 2, "+", -42, "b"), edge(2, 1, "−", -22, "b"),
+        edge(1, 3, "−", 28, "b"), edge(3, 4, "+", 46, "b"), edge(4, 1, "+", 26, "b", true),
+        edge(5, 3, "+", 51, "b"), edge(3, 5, "−", 35, "b"), edge(1, 5, "+", 45, "r", true)
+      ],
+      loops: [
+        loop("R1", 194, 157, [0,1]), loop("B1", 194, 265, [1,0,2]),
+        loop("B2", 440, 237, [1,3,4]), loop("B3", 550, 96, [3,5]), loop("R2", 407, 91, [1,5,3,4])
+      ]
+    },
+    attractivenessPrinciple: {
+      nodes: [
+        variable(153, 185, "แรงดึงดูด\nของบริการ"), variable(527, 185, "จำนวนผู้รับบริการ"),
+        variable(340, 43, "เวลารอคิว"), variable(340, 322, "แรงกดดัน\nต่อคุณภาพ")
+      ],
+      edges: [
+        edge(0, 1, "+", 48, "r"), edge(1, 0, "+", 48, "r"),
+        edge(1, 2, "+", -46, "b"), edge(2, 0, "−", -46, "b"),
+        edge(1, 3, "+", 46, "b"), edge(3, 0, "−", 46, "b", true)
+      ],
+      loops: [loop("R1", 340, 185, [0,1]), loop("B2", 340, 102, [0,1,2]), loop("B3", 340, 264, [0,1,3])]
+    },
+    fixesThatFail: {
+      nodes: [
+        variable(146, 153, "ความรุนแรง\nของปัญหา", 170), variable(534, 153, "การแก้ปัญหา\nเฉพาะหน้า", 170),
+        variable(340, 324, "ผลข้างเคียง\nที่ไม่ตั้งใจ", 184)
+      ],
+      edges: [
+        edge(0, 1, "+", 127, "b"), edge(1, 0, "−", 65, "b"),
+        edge(1, 2, "+", 65, "r", true), edge(2, 0, "+", 65, "r")
+      ],
+      loops: [loop("B1", 340, 126, [0,1]), loop("R1", 340, 257, [0,1,2])]
+    },
+    shiftingTheBurden: relief("ความรุนแรง\nของปัญหา", "การแก้ปลายเหตุ", "การแก้ที่ต้นเหตุ", "ศักยภาพในการ\nแก้ที่ต้นเหตุ"),
+    erodingGoals: {
+      nodes: [
+        variable(340, 183, "ช่องว่างผลงาน"), variable(566, 77, "ความพยายาม\nปรับปรุงงาน"),
+        variable(566, 289, "ผลงานจริง"), variable(114, 289, "แรงกดดัน\nให้ลดเป้าหมาย"),
+        variable(114, 77, "ระดับเป้าหมาย")
+      ],
+      edges: [
+        edge(0, 1, "+", 76, "b"), edge(1, 2, "+", 50, "b", true), edge(2, 0, "−", 76, "b"),
+        edge(0, 3, "+", 76, "b"), edge(3, 4, "−", 50, "b"), edge(4, 0, "+", 76, "b")
+      ],
+      loops: [loop("B1", 485, 183, [0,1,2]), loop("B2", 195, 183, [0,3,4])]
+    },
+    capabilityTrap: {
+      nodes: [
+        variable(340, 46, "ช่องว่างผลงาน"), variable(104, 177, "การเร่งทำงาน\nWork Harder"),
+        variable(576, 94, "เวลาปรับปรุงงาน\nWork Smarter", 172), variable(576, 274, "ขีดความสามารถ\nของระบบ", 172),
+        variable(340, 321, "ผลงานจริง")
+      ],
+      edges: [
+        edge(0, 1, "+", -67, "b"), edge(1, 4, "+", -67, "b"), edge(4, 0, "−", 30, "b"),
+        edge(0, 2, "+", 39, "b"), edge(2, 3, "+", 46, "b", true), edge(3, 4, "+", 39, "b"),
+        edge(1, 2, "−", -19, "r")
+      ],
+      loops: [loop("B1", 207, 214, [0,1,4]), loop("B2", 457, 210, [0,2,3,4]), loop("R1", 230, 116, [0,1,2,3,4])]
+    },
+    escalation: {
+      nodes: [
+        variable(220, 68, "ภัยที่ A รับรู้"), variable(220, 298, "การตอบโต้ของ A"),
+        variable(460, 298, "ภัยที่ B รับรู้"), variable(460, 68, "การตอบโต้ของ B")
+      ],
+      edges: [
+        edge(0, 1, "+", -110, "b"), edge(1, 0, "−", -76, "b"),
+        edge(2, 3, "+", -110, "b"), edge(3, 2, "−", -76, "b"),
+        edge(1, 2, "+", -43, "r"), edge(3, 0, "+", -43, "r")
+      ],
+      loops: [loop("B1", 203, 183, [0,1]), loop("B2", 477, 183, [2,3]), loop("R1", 340, 183, [0,1,2,3])]
+    },
+    successToSuccessful: {
+      nodes: dual("สัดส่วนทรัพยากร\nที่ให้ A เทียบกับ B", "ความสำเร็จของ A", "ความสำเร็จของ B"),
+      edges: [
+        edge(0, 1, "+", -120, "r"), edge(1, 0, "+", -120, "r"),
+        edge(0, 2, "−", 120, "r"), edge(2, 0, "−", 120, "r")
+      ],
+      loops: [loop("R1", 218, 180, [0,1]), loop("R2", 462, 180, [0,2])]
+    },
+    tragedyOfCommons: {
+      nodes: [
+        variable(112, 91, "กิจกรรมของ A"), variable(112, 277, "ผลได้ของ A"),
+        variable(568, 91, "กิจกรรมของ B"), variable(568, 277, "ผลได้ของ B"),
+        variable(340, 60, "ปริมาณการใช้รวม", 166), variable(340, 308, "ทรัพยากรคงเหลือ", 166)
+      ],
+      edges: [
+        edge(0, 1, "+", -86, "r"), edge(1, 0, "+", -78, "r"),
+        edge(2, 3, "+", 86, "r"), edge(3, 2, "+", 78, "r"),
+        edge(0, 4, "+", 43, "b"), edge(2, 4, "+", -43, "b"),
+        edge(4, 5, "−", 14, "b", true), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
+      ],
+      loops: [loop("R1", 112, 184, [0,1]), loop("R2", 568, 184, [2,3]), loop("B1", 268, 184, [0,4,5,1]), loop("B2", 416, 184, [2,4,5,3])]
+    },
+    accidentalAdversaries: {
+      nodes: [
+        variable(212, 183, "ผลงานของ A"), variable(468, 183, "ผลงานของ B"),
+        variable(212, 45, "ทางแก้ด่วนของ A"), variable(468, 321, "ทางแก้ด่วนของ B")
+      ],
+      edges: [
+        edge(0, 1, "+", 44, "r"), edge(1, 0, "+", 44, "r"),
+        edge(0, 2, "−", -50, "b"), edge(2, 0, "+", -53, "b"),
+        edge(1, 3, "−", -50, "b"), edge(3, 1, "+", -53, "b"),
+        edge(2, 1, "−", 83, "r", true), edge(3, 0, "−", 83, "r", true)
+      ],
+      loops: [loop("R1", 340, 183, [0,1]), loop("B1", 209, 114, [0,2]), loop("B2", 471, 252, [1,3]), loop("R2", 350, 82, [0,2,1,3])]
+    },
+    krtThailand: {
+      nodes: [
+        variable(93, 45, "การเข้าถึง\nการฟอกเลือด HD"), variable(340, 122, "จำนวนผู้รอ HD"),
+        variable(584, 122, "การผ่อนเกณฑ์ QA"), variable(584, 316, "คุณภาพบริการ HD"),
+        variable(340, 316, "ภาระจาก\nภาวะแทรกซ้อน"), variable(93, 253, "การลงทุนใน PD")
+      ],
+      edges: [
+        edge(0, 1, "+", 41, "d"), edge(1, 2, "+", 97, "b"), edge(2, 1, "−", 72, "b"),
+        edge(2, 3, "−", 46, "r", true), edge(3, 4, "−", 35, "r"), edge(4, 1, "+", 34, "r"),
+        edge(1, 5, "−", 27, "r"), edge(5, 1, "−", 87, "r", true)
+      ],
+      loops: [loop("B1", 462, 116, [1,2]), loop("R1", 462, 252, [1,2,3,4]), loop("R2", 196, 170, [1,5])]
+    },
+    districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน")
   };
-  // Clean minimal capabilityTrap R1: Gap ->(+) Pressure/WorkHarder ->(−) Improvement Time ->(+) Capability ->(+) Perf ->(−) Gap (2 minus = R!)
-  LOOP_CHECKS.capabilityTrap[2] = {
-    id: "R1",
-    type: "R",
-    signs: ["+", "−", "+", "+", "−"],
-    desc: "Gap ->(+) Work Harder ->(−) Time to Improve ->(+) Capability ->(+) Performance ->(−) Gap"
-  };
-  // Escalation B1/B2 clean signs: Threat ->(+) Action ->(−) Perceived Threat (1 minus = B!)
-  LOOP_CHECKS.escalation = [
-    { id: "B1", type: "B", signs: ["+", "−"], desc: "A's Threat ->(+) A's Action ->(−) A's Threat (reduces gap)" },
-    { id: "B2", type: "B", signs: ["+", "−"], desc: "B's Threat ->(+) B's Action ->(−) B's Threat (reduces gap)" },
-    { id: "R1", type: "R", signs: ["+", "+", "+", "+"], desc: "A's Action ->(+) B's Threat ->(+) B's Action ->(+) A's Threat ->(+) A's Action" }
-  ];
 
-  // =========================================================================
-  // 11 PRECISION ARCHETYPE CLDs (supports blank worksheet mode!)
-  // =========================================================================
-  function renderCLD(kind, opts) {
-    const o = opts || {};
-    const uid = o.uid || `cld-${kind}-${Math.random().toString(36).slice(2, 6)}`;
-    const st = o.blank ? -1 : (o.step != null ? o.step : 99);
-    const bl = Boolean(o.blank);
+  // The same edges drive the drawing, teaching sequence and loop polarity.
+  const LOOP_CHECKS = {};
+  for (const [kind, graph] of Object.entries(graphs)) {
+    const { nodes, edges, loops } = graph;
+    graph.steps = [];
+    for (const e of edges) {
+      for (const i of [e.from, e.to]) {
+        const n = nodes[i];
+        if (!n.step) n.step = graph.steps.push({ node: n });
+      }
+      e.step = graph.steps.push({ edge: e });
+    }
+    LOOP_CHECKS[kind] = loops.map(l => {
+      const links = l.route.map((from, i, route) =>
+        edges.find(e => e.from === from && e.to === route[(i + 1) % route.length]));
+      const signs = links.map(e => e.sign);
+      l.negatives = signs.filter(s => s === "−").length;
+      const type = l.negatives % 2 ? "B" : "R";
+      l.step = Math.max(...links.map(e => e.step));
+      const desc = links.map(e => nodes[e.from].label + " →(" + e.sign + ") ").join("") + nodes[l.route[0]].label;
+      return { id: l.id, type, signs, desc };
+    });
+  }
 
-    const N = (x, y, w, h, txt, tone, nOpts) =>
-      bl ? blankNode(x, y, w, h, nOpts && nOpts.blankHint) : node(x, y, w, h, txt, tone, nOpts);
+  // Trim each true circular arc against both label boxes. Place the polarity
+  // and delay marks on that same circle, independently of the viewport scale.
+  function arc(a, b, bend, signDistance) {
+    const dx = b.x - a.x, dy = b.y - a.y, chord = Math.hypot(dx, dy);
+    const offset = (chord * chord / (8 * bend) - bend / 2) / chord;
+    const cx = (a.x + b.x) / 2 - dy * offset, cy = (a.y + b.y) / 2 + dx * offset;
+    const radius = Math.hypot(a.x - cx, a.y - cy);
+    const start = Math.atan2(a.y - cy, a.x - cx);
+    const span = 4 * Math.atan(2 * bend / chord);
+    function at(t) {
+      const theta = start + span * t;
+      return { x: cx + radius * Math.cos(theta), y: cy + radius * Math.sin(theta),
+        tangent: theta * 180 / Math.PI + Math.sign(bend) * 90 };
+    }
+    function boundary(n, inside, outside) {
+      for (let i = 0; i < 16; i++) {
+        const t = (inside + outside) / 2, p = at(t);
+        if (Math.abs(p.x - n.x) < n.w / 2 + 5 && Math.abs(p.y - n.y) < n.h / 2 + 5) inside = t;
+        else outside = t;
+      }
+      return outside;
+    }
+    const first = boundary(a, 0, 1), last = boundary(b, 1, 0);
+    const p = at(first), q = at(last);
+    const length = radius * Math.abs(span) * (last - first);
+    const large = length > Math.PI * radius ? 1 : 0;
+    return {
+      d: `M${p.x} ${p.y} A${radius} ${radius} 0 ${large} ${bend > 0 ? 1 : 0} ${q.x} ${q.y}`,
+      polarity: at(last - (last - first) * Math.min(0.5, signDistance / length)),
+      delay: at(first + (last - first) * 0.36)
+    };
+  }
 
+  function escapeXml(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderEdge(graph, e, uid, current, options) {
+    const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend, graph.width ? 52 : 34);
+    const tone = options.labels && options.hideLoops ? "k" : e.tone;
+    const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;
+    const width = graph.width ? 4 : current ? 3.6 : 2.7;
+    const r = graph.width ? 17 : 12;
+    return `<g data-link="${e.from}-${e.to}" class="st2-link${current ? " is-new" : ""}">
+      <path class="st2-arc" d="${d}" pathLength="1" stroke="${color}" stroke-width="${width}" fill="none"
+        stroke-linecap="round" marker-end="url(#${uid}-arr-${tone})"/>
+      <g transform="translate(${polarity.x} ${polarity.y})">
+        <circle r="${r}" fill="var(--st2-canvas)" stroke="${color}" stroke-width="1.6"/>
+        <text text-anchor="middle" y="${r * 0.5}" font-size="${r * 1.6}" font-weight="800" fill="${color}">${options.blank ? "?" : e.sign}</text>
+      </g>
+      ${e.delay && !options.hideDelay ? `<g class="st2-delay" transform="translate(${delay.x} ${delay.y}) rotate(${delay.tangent})">
+        <rect x="-9" y="-12" width="18" height="24" rx="4" fill="var(--st2-canvas)"/>
+        <path d="M-4 -10v20 M4 -10v20" stroke="var(--st2-delay)" stroke-linecap="round" stroke-width="3.5"/>
+      </g>` : ""}
+    </g>`;
+  }
+
+  // Keep handwritten Thai examples inside the diagram without splitting marks.
+  function wrapVariable(label) {
+    const text = label.trim().replace(/\s+/g, " ");
+    if (text.length <= 16) return [text];
+    const parts = typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter("th", {granularity:"word"}).segment(text), s => s.index)
+      : [];
+    const mid = Math.ceil(text.length / 2);
+    const cut = parts.sort((a,b) => Math.abs(mid-a) - Math.abs(mid-b))[0];
+    let split = Math.abs(mid - cut) < 5 ? cut : mid;
+    while (split < text.length && /[\p{Mark}\uDC00-\uDFFF]/u.test(text[split])) split++;
+    return [text.slice(0, split).trim(), text.slice(split).trim()];
+  }
+
+  function renderVariable(n, index, options, current, basic) {
+    const {x, y, w, h} = n;
+    const custom = options.labels && options.labels[index];
+    const lines = options.blank ? [""] : custom ? wrapVariable(String(custom)) : n.label.split("\n");
+    const size = basic ? 19 : 15;
+    const stroke = current ? "var(--st2-b)" : "var(--st2-border-strong)";
+    const label = lines.map((line, i) => {
+      const length = Array.from(line.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,"")).length;
+      const fit = custom && length * size * 0.62 > w - 16 ? ` textLength="${w-16}" lengthAdjust="spacingAndGlyphs"` : "";
+      return `<tspan x="0" y="${(i - (lines.length - 1) / 2) * (size + 5) + size * 0.34}"${fit}>${escapeXml(line)}</tspan>`;
+    }).join("");
+    return `<g transform="translate(${x} ${y})" class="st2-variable${current ? " is-new" : ""}" data-node="${index}">
+      ${current ? `<rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="16" fill="var(--st2-b-bg)" stroke="var(--st2-b-bd)"/>` : ""}
+      ${basic && !current ? "" : `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="12"
+        fill="var(--st2-canvas)" stroke="${stroke}" stroke-width="${current ? 2.4 : 1.6}" ${options.blank ? 'stroke-dasharray="5 4"' : ""}/>`}
+      <text text-anchor="middle" font-family="var(--st2-font-display)" font-size="${size}" font-weight="700" fill="var(--st2-ink)">${label}</text>
+    </g>`;
+  }
+
+  function renderBadge(l, basic, blank, current) {
+    const tone = l.id[0].toLowerCase();
+    const r = basic ? 38 : 21;
+    return `<g class="st2-loop${current ? " is-new" : ""}" transform="translate(${l.x} ${l.y})">
+      <circle r="${r}" fill="var(--st2-${tone}-bg)" stroke="var(--st2-${tone}-bd)" stroke-width="1.5"/>
+      <text text-anchor="middle" font-size="${basic ? 36 : 16}" font-weight="800" y="${basic ? 12 : 5.5}" fill="var(--st2-${tone})">${blank ? "?" : l.id}</text>
+    </g>`;
+  }
+
+  function renderGraph(graph, uid, options) {
+    const {nodes, edges, loops} = graph;
+    const st = options.blank ? Infinity : options.step ?? Infinity;
+    const basic = !!graph.width;
+    const active = graph.steps[st - 1];
+    const linkText = edges.filter(e => e.step <= st).map(e =>
+      [nodes[e.from].label, e.sign, nodes[e.to].label, e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
+    const shown = nodes.filter(n => n.step <= st).map(n => n.label);
+    const alt = options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · ");
+    const guides = basic ? edges.filter(e => e.step > st).map(e =>
+      `<path d="${arc(nodes[e.from], nodes[e.to], e.bend, 52).d}" stroke="var(--st2-border-strong)"
+        stroke-width="2" fill="none" stroke-dasharray="5 7"/>`).join("") : "";
+    return `<svg viewBox="0 0 ${graph.width || 680} ${graph.height || 368}" class="st2-map"
+      xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(alt)}">${defs(uid)}
+      ${guides}
+      ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, active?.edge === e, options)).join("")}
+      ${nodes.map((n, i) => n.step <= st ? renderVariable(n, i, options, active?.node === n, basic) : "").join("")}
+      ${loops.filter(l => !options.hideLoops && l.step <= st).map(l => renderBadge(l, basic, options.blank, l.step === st)).join("")}
+    </svg>`;
+  }
+
+  function renderCLD(kind, opts = {}) {
+    const uid = (opts.uid || `cld-${kind}-${Math.random().toString(36).slice(2, 8)}`).replace(/[^a-zA-Z0-9_-]/g, "");
+    if (graphs[kind]) return renderGraph(graphs[kind], uid, opts);
     switch (kind) {
-      case "limitsToGrowth":
-        return `<svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 185 130 Q 250 48 335 130", "r", { pol: "+", px: 260, py: 78, blank: bl })}
-            ${link(uid, "M 335 208 Q 250 285 185 208", "r", { pol: "+", px: 260, py: 258, blank: bl })}
-            ${loopBadge(260, 170, "R1", "R", bl ? "" : "แรงขับโต")}
-            ${N(125, 170, 150, 56, "ความพยายาม\n/ การลงทุนเพิ่ม", "r", { blankHint: "Growing Action" })}
-            ${N(360, 170, 155, 56, "ผลลัพธ์\n/ ความสำเร็จ", "", { blankHint: "Performance" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 425 142 Q 495 55 568 142", "b", { pol: "+", px: 495, py: 82, blank: bl })}
-            ${link(uid, "M 568 200 Q 495 280 425 200", "b", { pol: "−", px: 495, py: 256, delay: true, dx: 536, dy: 230, drot: 52, blank: bl })}
-            ${loopBadge(496, 170, "B1", "B", bl ? "" : "ตัวชะลอ", { ccw: true })}
-            ${N(590, 170, 136, 62, "ข้อจำกัด\n/ แรงชะลอตัว", "b", { blankHint: "Limiting Action" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 590 78 L 590 135", "d", { dashed: true, pol: "+", px: 590, py: 103, blank: bl })}
-            ${N(590, 48, 138, 42, "เพดานทรัพยากร", "d", { fs: 12, blankHint: "Constraint" })}
-          </g>
-        </svg>`;
-
-      case "growthUnderinvestment":
-        return `<svg viewBox="0 0 700 390" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 92 148 Q 165 65 250 148", "r", { pol: "+", px: 168, py: 95, blank: bl })}
-            ${link(uid, "M 250 202 Q 165 280 92 202", "r", { pol: "+", px: 168, py: 252, blank: bl })}
-            ${loopBadge(170, 174, "R1", "R", bl ? "" : "เติบโต")}
-            ${N(74, 174, 118, 54, "ความพยายาม\nขยายบริการ", "r", { fs: 12, blankHint: "Growth Effort" })}
-            ${N(276, 174, 128, 54, "ผลงานจริง\n/ คุณภาพ", "", { fs: 12.5, blankHint: "Performance" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 326 146 Q 405 70 474 128", "b", { pol: "−", px: 400, py: 92, blank: bl })}
-            ${link(uid, "M 505 182 Q 492 252 440 278", "b", { pol: "+", px: 484, py: 235, blank: bl })}
-            ${link(uid, "M 358 310 Q 290 296 276 205", "b", { pol: "+", px: 294, py: 274, delay: true, dx: 300, dy: 242, drot: 22, blank: bl })}
-            ${loopBadge(395, 200, "B2", "B", bl ? "" : "ลงทุนเพิ่ม", { ccw: true, rad: 21 })}
-            ${N(498, 152, 130, 48, "ช่องว่างผลงาน\n(Perf. Gap)", "b", { fs: 11.5, blankHint: "Perf. Gap" })}
-            ${N(420, 310, 150, 50, "การลงทุนเพิ่ม\nขีดความสามารถ", "e", { fs: 12, blankHint: "Capacity Invest" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 564 152 Q 635 162 630 226", "d", { pol: "−", px: 626, py: 185, blank: bl })}
-            ${link(uid, "M 562 248 Q 528 214 510 180", "d", { pol: "+", px: 540, py: 222, blank: bl })}
-            ${link(uid, "M 562 275 Q 528 316 496 314", "r", { dashed: true, pol: "+", px: 534, py: 314, blank: bl })}
-            ${loopBadge(592, 206, "B3", "B", bl ? "" : "ลดเป้า", { rad: 18 })}
-            ${N(608, 252, 134, 52, "มาตรฐาน/\nความคาดหวัง", "d", { fs: 12, blankHint: "Standard" })}
-            ${N(344, 62, 148, 42, "แรงกดดันจาก\nอุปสงค์ล้น (B1)", "b", { fs: 11, blankHint: "Demand" })}
-            ${link(uid, "M 290 146 L 320 85", "b", { pol: "+", px: 292, py: 114, blank: bl })}
-            ${link(uid, "M 366 84 L 315 147", "b", { pol: "−", px: 348, py: 118, delay: true, dx: 332, dy: 128, drot: 40, blank: bl })}
-          </g>
-        </svg>`;
-
-      case "attractivenessPrinciple":
-        return `<svg viewBox="0 0 680 370" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 135 152 Q 190 78 265 152", "r", { pol: "+", px: 200, py: 102, blank: bl })}
-            ${link(uid, "M 265 210 Q 190 282 135 210", "r", { pol: "+", px: 200, py: 256, blank: bl })}
-            ${loopBadge(200, 180, "R1", "R", bl ? "" : "ขยายตัว")}
-            ${N(92, 180, 128, 56, "ชื่อเสียง &\nแรงดึงดูด", "r", { fs: 12.5, blankHint: "Attractiveness" })}
-            ${N(308, 180, 132, 56, "จำนวนผู้ป่วย\n/ อุปสงค์รวม", "", { fs: 12.5, blankHint: "Demand" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 374 156 Q 430 62 496 92", "b", { pol: "+", px: 432, py: 82, blank: bl })}
-            ${link(uid, "M 560 92 Q 618 42 548 168", "b", { pol: "−", px: 595, py: 104, delay: true, dx: 578, dy: 138, drot: 38, blank: bl })}
-            ${link(uid, "M 374 206 Q 430 296 496 270", "b", { pol: "+", px: 434, py: 282, blank: bl })}
-            ${link(uid, "M 560 270 Q 618 320 552 198", "b", { pol: "−", px: 596, py: 258, delay: true, dx: 580, dy: 226, drot: -38, blank: bl })}
-            ${N(532, 92, 138, 48, "ข้อจำกัดด้านที่ 1\nเช่น เวลารอคอย", "b", { fs: 11.5, blankHint: "Limit #1" })}
-            ${N(532, 270, 138, 48, "ข้อจำกัดด้านที่ 2\nเช่น คุณภาพ/คน", "b", { fs: 11.5, blankHint: "Limit #2" })}
-            ${loopBadge(458, 128, "B2", "B", "", { rad: 17, ccw: true })}
-            ${loopBadge(458, 232, "B3", "B", "", { rad: 17, ccw: true })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 480 180 L 376 180", "v", { pol: "+", px: 428, py: 180, blank: bl })}
-            ${N(545, 180, 130, 50, "ความน่าดึงดูด\nสุทธิ (รวม)", "v", { fs: 11.5, blankHint: "Net Attractiveness" })}
-            ${link(uid, "M 598 180 Q 664 180 658 334 Q 340 364 92 212", "e", { dashed: true, pol: "+", px: 340, py: 344, blank: bl })}
-          </g>
-        </svg>`;
-
-      case "fixesThatFail":
-        return `<svg viewBox="0 0 680 355" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 235 90 Q 340 22 448 90", "b", { pol: "+", px: 340, py: 52, blank: bl })}
-            ${link(uid, "M 448 134 Q 340 198 235 134", "b", { pol: "−", px: 340, py: 168, blank: bl })}
-            ${loopBadge(340, 110, "B1", "B", bl ? "" : "แก้เฉพาะหน้า", { ccw: true })}
-            ${N(165, 112, 165, 58, "อาการปัญหา\n(Problem Symptom)", "", { blankHint: "Problem Symptom" })}
-            ${N(515, 112, 160, 58, "วิธีแก้เฉพาะหน้า\n(Quick Fix)", "b", { blankHint: "Quick Fix" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 518 142 Q 528 282 418 288", "r", { pol: "+", px: 492, py: 245, delay: true, dx: 518, dy: 196, drot: 4, blank: bl })}
-            ${link(uid, "M 262 288 Q 158 282 162 143", "r", { pol: "+", px: 192, py: 245, blank: bl })}
-            ${loopBadge(340, 218, "R1", "R", bl ? "" : "ย้อนทำลาย")}
-            ${N(340, 288, 178, 58, "ผลข้างเคียงที่ไม่ได้ตั้งใจ\n(Unintended Consequence)", "r", { fs: 12.2, blankHint: "Unintended Effect" })}
-          </g>
-        </svg>`;
-
-      case "shiftingTheBurden":
-        return `<svg viewBox="0 0 700 385" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 262 128 Q 210 38 122 106", "b", { pol: "+", px: 186, py: 66, blank: bl })}
-            ${link(uid, "M 136 164 Q 204 218 272 166", "b", { pol: "−", px: 204, py: 196, blank: bl })}
-            ${loopBadge(195, 134, "B1", "B", bl ? "" : "ปลายเหตุ", { ccw: true })}
-            ${N(102, 136, 152, 56, "ทางแก้ปลายเหตุ\n(Symptomatic Fix)", "b", { fs: 12, blankHint: "Symptomatic Fix" })}
-            ${N(346, 136, 150, 58, "อาการปัญหา\n(Problem Symptom)", "", { fs: 12.5, blankHint: "Problem Symptom" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 424 128 Q 492 38 584 106", "e", { pol: "+", px: 504, py: 66, blank: bl })}
-            ${link(uid, "M 566 166 Q 494 218 424 166", "e", { pol: "−", px: 494, py: 196, delay: true, dx: 530, dy: 192, drot: -22, blank: bl })}
-            ${loopBadge(500, 134, "B2", "B", bl ? "" : "ต้นเหตุ", { ccw: true })}
-            ${N(596, 136, 154, 56, "ทางแก้ที่ต้นเหตุ\n(Fundamental Sol.)", "e", { fs: 12, blankHint: "Fundamental Sol." })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 102 166 Q 108 320 264 320", "r", { pol: "−", px: 146, py: 282, delay: true, dx: 112, dy: 238, drot: 14, blank: bl })}
-            ${link(uid, "M 434 320 Q 592 320 596 166", "r", { pol: "+", px: 552, py: 282, blank: bl })}
-            ${loopBadge(348, 256, "R1", "R", bl ? "" : "เสพติด")}
-            ${N(348, 320, 184, 56, "ผลข้างเคียงบั่นทอน\n(ศักยภาพแก้เองถดถอย)", "r", { fs: 12, blankHint: "Side Effect" })}
-          </g>
-        </svg>`;
-
-      case "erodingGoals":
-        return `<svg viewBox="0 0 680 355" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 340 144 Q 340 62 465 66", "e", { pol: "+", px: 382, py: 76, blank: bl })}
-            ${link(uid, "M 580 100 Q 618 160 568 202", "e", { pol: "+", px: 604, py: 152, delay: true, dx: 594, dy: 126, drot: 40, blank: bl })}
-            ${link(uid, "M 476 202 Q 416 196 392 178", "e", { pol: "−", px: 432, py: 196, blank: bl })}
-            ${loopBadge(516, 134, "B1", "B", bl ? "" : "พัฒนาจริง", { ccw: true })}
-            ${N(340, 174, 136, 56, "ช่องว่าง\n(Goal − Actual)", "", { fs: 12.5, blankHint: "Gap" })}
-            ${N(536, 72, 152, 50, "การปรับปรุงจริง\n(Corrective Action)", "e", { fs: 12, blankHint: "Corrective Action" })}
-            ${N(540, 214, 148, 50, "สภาพความเป็นจริง\n(Actual State)", "", { fs: 12, blankHint: "Actual State" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 272 184 Q 186 242 152 246", "r", { pol: "+", px: 205, py: 224, blank: bl })}
-            ${link(uid, "M 136 220 Q 134 114 236 86", "r", { pol: "−", px: 162, py: 132, blank: bl })}
-            ${link(uid, "M 306 108 L 322 146", "r", { pol: "+", px: 310, py: 128, blank: bl })}
-            ${loopBadge(220, 150, "B2", "B", bl ? "" : "ลดเป้า", { ccw: true })}
-            ${N(142, 260, 162, 52, "แรงกดดันให้ลดเป้า\n(Pressure to Lower)", "r", { fs: 12, blankHint: "Pressure" })}
-            ${N(266, 76, 146, 50, "เป้าหมาย / มาตรฐาน\n(Goal / Standard)", "d", { fs: 12, blankHint: "Goal / Standard" })}
-          </g>
-        </svg>`;
-
-      case "capabilityTrap":
-        return `<svg viewBox="0 0 700 390" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 294 118 Q 204 38 118 106", "b", { pol: "+", px: 198, py: 66, blank: bl })}
-            ${link(uid, "M 150 162 Q 208 190 282 156", "b", { pol: "−", px: 215, py: 182, blank: bl })}
-            ${loopBadge(194, 128, "B1", "B", bl ? "" : "เร่งงาน", { rad: 20 })}
-            ${N(102, 134, 146, 56, "Work Harder\nเร่งกำลัง / ลดขั้นตอน", "r", { fs: 11.8, blankHint: "Work Harder" })}
-            ${N(350, 134, 144, 56, "ช่องว่างผลงาน\n(Perf. Gap)", "", { fs: 12, blankHint: "Perf. Gap" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 424 128 Q 505 34 594 106", "e", { pol: "+", px: 512, py: 64, blank: bl })}
-            ${link(uid, "M 612 164 Q 608 258 538 296", "e", { pol: "+", px: 598, py: 242, delay: true, dx: 608, dy: 208, drot: 8, blank: bl })}
-            ${link(uid, "M 362 308 Q 348 258 348 164", "e", { pol: "−", px: 348, py: 240, blank: bl })}
-            ${loopBadge(484, 196, "B2", "B", bl ? "" : "พัฒนาระบบ", { ccw: true, rad: 21 })}
-            ${N(596, 134, 152, 56, "Work Smarter\nเวลาปรับปรุงระบบ", "e", { fs: 11.8, blankHint: "Work Smarter" })}
-            ${N(450, 314, 168, 56, "ขีดความสามารถระบบ\n(Process Capability)", "b", { fs: 12, blankHint: "Capability" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 102 164 Q 112 316 364 316", "r", { pol: "−", px: 192, py: 300, blank: bl })}
-            ${loopBadge(248, 250, "R1", "R", bl ? "" : "กับดัก")}
-            ${N(122, 240, 140, 38, "ตัดเวลาเรียนรู้/QA", "r", { fs: 10.5, dashed: true, blankHint: "Shortcut" })}
-          </g>
-          <text x="350" y="376" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="10.5" font-weight="700" fill="var(--st2-muted)">Repenning &amp; Sterman (2001, 2002) · Worse-Before-Better Delay (||)</text>
-        </svg>`;
-
-      case "escalation":
-        return `<svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 95 140 Q 95 52 246 84", "b", { pol: "+", px: 150, py: 72, blank: bl })}
-            ${link(uid, "M 248 118 Q 160 154 114 146", "b", { pol: "−", px: 186, py: 146, blank: bl })}
-            ${loopBadge(162, 108, "B1", "B", "", { rad: 18, ccw: true })}
-            ${N(96, 174, 144, 52, "การตอบโต้ของ A\n(Action A)", "b", { fs: 12, blankHint: "Action A" })}
-            ${N(292, 96, 128, 48, "ภัยคุกคามต่อ A\n(Threat to A)", "", { fs: 11.5, blankHint: "Threat A" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 585 200 Q 585 288 434 256", "b", { pol: "+", px: 530, py: 268, blank: bl })}
-            ${link(uid, "M 432 222 Q 520 186 566 194", "b", { pol: "−", px: 494, py: 194, blank: bl })}
-            ${loopBadge(518, 232, "B2", "B", "", { rad: 18, ccw: true })}
-            ${N(584, 174, 144, 52, "การตอบโต้ของ B\n(Action B)", "b", { fs: 12, blankHint: "Action B" })}
-            ${N(388, 244, 128, 48, "ภัยคุกคามต่อ B\n(Threat to B)", "", { fs: 11.5, blankHint: "Threat B" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 168 186 Q 260 250 324 246", "r", { pol: "+", px: 245, py: 230, blank: bl })}
-            ${link(uid, "M 512 154 Q 420 90 356 94", "r", { pol: "+", px: 435, py: 110, blank: bl })}
-            ${loopBadge(340, 170, "R1", "R", bl ? "" : "บานปลาย", { rad: 25 })}
-          </g>
-        </svg>`;
-
-      case "successToSuccessful":
-        return `<svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 276 164 Q 190 54 112 118", "r", { pol: "+", px: 190, py: 82, blank: bl })}
-            ${link(uid, "M 102 180 Q 178 278 282 192", "r", { pol: "+", px: 182, py: 248, blank: bl })}
-            ${loopBadge(178, 158, "R1", "R", bl ? "" : "A โตไว")}
-            ${N(92, 150, 134, 58, "ความสำเร็จของ A\n(Success of A)", "e", { fs: 12, blankHint: "Success A" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 404 164 Q 490 54 568 118", "r", { pol: "−", px: 490, py: 82, blank: bl })}
-            ${link(uid, "M 578 180 Q 502 278 398 192", "r", { pol: "−", px: 498, py: 248, blank: bl })}
-            ${loopBadge(502, 158, "R2", "R", bl ? "" : "B ฝ่อลง")}
-            ${N(588, 150, 134, 58, "ความสำเร็จของ B\n(Success of B)", "r", { fs: 12, blankHint: "Success B" })}
-          </g>
-          <g class="${stepCls(1, st, bl)}">
-            ${N(340, 174, 142, 66, "สัดส่วนทรัพยากร\nที่จัดสรรให้ A\n(เทียบ B · คงที่)", "d", { fs: 11.8, blankHint: "Allocation A vs B" })}
-          </g>
-          <text x="340" y="316" text-anchor="middle" font-family="var(--st2-font-body)" font-size="12" font-weight="600" fill="var(--st2-muted)">ทรัพยากรรวมมีจำกัด (Zero-Sum): ยิ่งให้ A มาก → ยิ่งเหลือให้ B น้อย</text>
-        </svg>`;
-
-      case "tragedyOfCommons":
-        return `<svg viewBox="0 0 700 390" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 134 78 Q 204 20 264 68", "r", { pol: "+", px: 196, py: 42, blank: bl })}
-            ${link(uid, "M 250 112 Q 190 154 128 118", "r", { pol: "+", px: 190, py: 138, blank: bl })}
-            ${loopBadge(195, 88, "R1", "R", "", { rad: 18 })}
-            ${N(92, 92, 128, 48, "กิจกรรมของ A", "r", { fs: 12, blankHint: "A's Activity" })}
-            ${N(292, 92, 124, 48, "ผลได้ของ A", "", { fs: 12, blankHint: "A's Gain" })}
-            ${link(uid, "M 566 78 Q 496 20 436 68", "r", { pol: "+", px: 504, py: 42, blank: bl })}
-            ${link(uid, "M 450 112 Q 510 154 572 118", "r", { pol: "+", px: 510, py: 138, blank: bl })}
-            ${loopBadge(505, 88, "R2", "R", "", { rad: 18 })}
-            ${N(608, 92, 128, 48, "กิจกรรมของ B", "r", { fs: 12, blankHint: "B's Activity" })}
-            ${N(408, 92, 124, 48, "ผลได้ของ B", "", { fs: 12, blankHint: "B's Gain" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 92 118 Q 108 216 254 222", "b", { pol: "+", px: 138, py: 202, blank: bl })}
-            ${link(uid, "M 608 118 Q 592 216 446 222", "b", { pol: "+", px: 562, py: 202, blank: bl })}
-            ${N(350, 222, 190, 50, "การใช้ทรัพยากรส่วนรวมทั้งหมด", "d", { fs: 12, blankHint: "Total Commons Use" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 350 248 L 350 296", "b", { pol: "−", px: 350, py: 270, delay: true, dx: 350, dy: 286, drot: 90, blank: bl })}
-            ${link(uid, "M 262 322 Q 248 258 282 120", "b", { pol: "+", px: 262, py: 186, blank: bl })}
-            ${link(uid, "M 438 322 Q 452 258 418 120", "b", { pol: "+", px: 438, py: 186, blank: bl })}
-            ${loopBadge(222, 266, "B1", "B", "", { rad: 17, ccw: true })}
-            ${loopBadge(478, 266, "B2", "B", "", { rad: 17, ccw: true })}
-            ${N(350, 326, 194, 52, "ผลตอบแทน / ทรัพยากรคงเหลือ\n(Resource Limit / Yield)", "v", { fs: 12, blankHint: "Commons Yield" })}
-          </g>
-        </svg>`;
-
-      case "accidentalAdversaries":
-        return `<svg viewBox="0 0 700 390" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${link(uid, "M 250 180 Q 350 112 450 180", "e", { pol: "+", px: 350, py: 132, blank: bl })}
-            ${link(uid, "M 450 212 Q 350 278 250 212", "e", { pol: "+", px: 350, py: 260, blank: bl })}
-            ${loopBadge(350, 196, "R+", "R", bl ? "" : "พันธมิตร", { rad: 23 })}
-            ${N(178, 196, 146, 54, "ความสำเร็จของทีม A\n(เช่น รพช.)", "e", { fs: 12, blankHint: "A's Success" })}
-            ${N(522, 196, 146, 54, "ความสำเร็จของทีม B\n(เช่น รพ.สต.)", "e", { fs: 12, blankHint: "B's Success" })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${link(uid, "M 162 168 L 162 96", "b", { pol: "−", px: 142, py: 132, blank: bl })}
-            ${link(uid, "M 192 96 L 192 168", "b", { pol: "+", px: 210, py: 132, blank: bl })}
-            ${loopBadge(94, 128, "B1", "B", "", { rad: 16, ccw: true })}
-            ${N(178, 66, 162, 50, "วิธีแก้เฉพาะหน้าของ A\n(A's Fix)", "b", { fs: 11.5, blankHint: "A's Fix" })}
-            ${link(uid, "M 508 224 L 508 296", "b", { pol: "−", px: 488, py: 260, blank: bl })}
-            ${link(uid, "M 538 296 L 538 224", "b", { pol: "+", px: 556, py: 260, blank: bl })}
-            ${loopBadge(608, 262, "B2", "B", "", { rad: 16, ccw: true })}
-            ${N(522, 326, 162, 50, "วิธีแก้เฉพาะหน้าของ B\n(B's Fix)", "b", { fs: 11.5, blankHint: "B's Fix" })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${link(uid, "M 260 66 Q 486 48 526 168", "r", { pol: "−", px: 430, py: 82, delay: true, dx: 472, dy: 98, drot: 38, blank: bl })}
-            ${link(uid, "M 440 326 Q 214 344 174 224", "r", { pol: "−", px: 270, py: 312, delay: true, dx: 228, dy: 294, drot: 38, blank: bl })}
-            <text x="350" y="34" text-anchor="middle" font-family="var(--st2-font-body)" font-size="11.5" font-weight="700" fill="var(--st2-r)">วิธีแก้ของ A ทำให้ B เสียหายโดยไม่ตั้งใจ (4 จุด − = R วงจรศัตรู!)</text>
-          </g>
-        </svg>`;
-
-      case "krtThailand":
-        return `<svg viewBox="0 0 700 365" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${N(125, 92, 160, 56, "นโยบาย HD First 2565\n(ยกเลิกเงื่อนไขเลือก)", "b", { fs: 11.8 })}
-            ${N(360, 92, 152, 56, "อุปสงค์ HD พุ่งสูง\n& คิวรอฟอกเลือด", "", { fs: 12 })}
-            ${N(585, 92, 148, 56, "มาตรการเร่งรัดชั่วคราว\n(ลดมาตรฐาน QA)", "r", { fs: 11.5 })}
-            ${link(uid, "M 206 92 L 282 92", "b", { pol: "+", px: 244, py: 76 })}
-            ${link(uid, "M 436 92 L 509 92", "r", { pol: "+", px: 472, py: 76 })}
-            ${link(uid, "M 585 122 Q 492 178 360 122", "b", { pol: "−", px: 472, py: 158 })}
-            ${loopBadge(472, 126, "B", "B", "คุมคิว", { rad: 16 })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${N(555, 240, 168, 56, "คุณภาพการฟอกเลือด\n& ความปลอดภัย", "r", { fs: 11.8 })}
-            ${N(330, 240, 162, 56, "ภาวะแทรกซ้อน &\nอัตราตาย (+50%)", "r", { fs: 12 })}
-            ${link(uid, "M 585 122 L 566 210", "r", { pol: "−", px: 590, py: 170, delay: true, dx: 575, dy: 150, drot: 12 })}
-            ${link(uid, "M 470 240 L 413 240", "r", { pol: "−", px: 441, py: 226 })}
-            ${link(uid, "M 290 212 Q 280 156 322 122", "r", { pol: "+", px: 282, py: 172 })}
-            ${loopBadge(430, 198, "R", "R", "ล้นระบบ", { rad: 17 })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${N(128, 240, 160, 56, "การลงทุนใน PD\n(ล้างไตทางช่องท้อง)", "e", { fs: 11.5 })}
-            ${link(uid, "M 322 120 Q 192 162 140 210", "d", { dashed: true, pol: "−", px: 210, py: 154 })}
-            ${link(uid, "M 128 268 Q 280 342 480 318 Q 555 304 555 270", "e", { dashed: true, pol: "+", px: 340, py: 326 })}
-            <text x="350" y="352" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="10.2" font-weight="700" fill="var(--st2-muted)">Adapted from Botwright et al. (2025), BMC Medicine 23:231 · Out-of-Control + Underinvestment</text>
-          </g>
-        </svg>`;
-
-      case "districtNcdEr":
-        return `<svg viewBox="0 0 700 375" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
-          <g class="${stepCls(1, st, bl)}">
-            ${N(350, 118, 160, 56, "ความแออัดห้องฉุกเฉิน\n(ER Crowding)", "", { fs: 12.2 })}
-            ${N(118, 118, 152, 56, "เปิด OT / ขยายเตียง ER\n(ทางแก้ปลายเหตุ)", "b", { fs: 11.6 })}
-            ${link(uid, "M 270 100 Q 192 42 126 90", "b", { pol: "+", px: 196, py: 60 })}
-            ${link(uid, "M 140 148 Q 204 190 274 144", "b", { pol: "−", px: 206, py: 174 })}
-            ${loopBadge(202, 118, "B1", "B", "บรรเทา", { rad: 18 })}
-          </g>
-          <g class="${stepCls(2, st, bl)}">
-            ${N(582, 118, 154, 56, "ปฐมภูมิ & คุม NCD\n(รพ.สต. + อสม.)", "e", { fs: 11.6 })}
-            ${link(uid, "M 432 100 Q 508 42 574 90", "e", { pol: "+", px: 504, py: 60 })}
-            ${link(uid, "M 560 148 Q 496 190 426 144", "e", { pol: "−", px: 494, py: 174, delay: true, dx: 526, dy: 168, drot: -22 })}
-            ${loopBadge(498, 118, "B2", "B", "ต้นเหตุ", { rad: 18 })}
-          </g>
-          <g class="${stepCls(3, st, bl)}">
-            ${N(350, 290, 200, 58, "งบ/เวลาทีมลดลง + ผู้ป่วยเคยชิน\n(Capability Trap & Addiction)", "r", { fs: 11.5 })}
-            ${link(uid, "M 118 148 Q 112 288 248 290", "r", { pol: "+", px: 148, py: 256 })}
-            ${link(uid, "M 452 290 Q 588 288 582 148", "r", { pol: "−", px: 552, py: 256 })}
-            ${loopBadge(350, 224, "R1", "R", "ดูดพลัง", { rad: 19 })}
-            <text x="350" y="358" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="10.2" font-weight="700" fill="var(--st2-exit)">High-Leverage Exit: ปรับกติกาจัดสรรเวลา/งบคุ้มครองทีมปฐมภูมิ (B2) ควบคู่ระบบส่งต่อไร้รอยต่อ</text>
-          </g>
-        </svg>`;
-
       case "ostromCommons":
         return `<svg viewBox="0 0 680 310" xmlns="http://www.w3.org/2000/svg">${defs(uid)}
           <rect x="24" y="24" width="196" height="252" rx="14" fill="var(--st2-r-bg)" stroke="var(--st2-r-bd)" stroke-width="1.5"/>
@@ -585,43 +383,6 @@
           <text x="559" y="218" text-anchor="middle" font-family="var(--st2-font-body)" font-size="11.5" font-weight="600" fill="var(--st2-ink)">• ขอบเขต &amp; กติการ่วมชัดเจน</text>
           <text x="559" y="236" text-anchor="middle" font-family="var(--st2-font-body)" font-size="11.5" font-weight="600" fill="var(--st2-ink)">• เห็นข้อมูลใช้ร่วมแบบโปร่งใส</text>
           <text x="559" y="254" text-anchor="middle" font-family="var(--st2-font-body)" font-size="11.5" font-weight="600" fill="var(--st2-ink)">• ปรับบทลงโทษตามระดับ &amp; ยุติธรรม</text>
-        </svg>`;
-
-      case "hero":
-        return `<svg viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="h-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.10"/>
-              <stop offset="60%" stop-color="#6d28d9" stop-opacity="0.04"/>
-              <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <circle cx="240" cy="240" r="220" fill="url(#h-glow)"/>
-          <!-- Faint orbital grid -->
-          <circle cx="240" cy="240" r="188" fill="none" stroke="var(--st2-border)" stroke-width="1" stroke-dasharray="4 6"/>
-          <circle cx="240" cy="240" r="132" fill="none" stroke="var(--st2-border-strong)" stroke-width="1.2"/>
-          <!-- Infinity figure-8 dynamic archetype ribbon -->
-          <path d="M 105 240 C 105 152, 200 152, 240 240 C 280 328, 375 328, 375 240 C 375 152, 280 152, 240 240 C 200 328, 105 328, 105 240 Z"
-                fill="none" stroke="var(--st2-b)" stroke-width="11" stroke-linecap="round" opacity="0.16"/>
-          <path d="M 105 240 C 105 152, 200 152, 240 240 C 280 328, 375 328, 375 240"
-                fill="none" stroke="var(--st2-r)" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M 375 240 C 375 152, 280 152, 240 240 C 200 328, 105 328, 105 240"
-                fill="none" stroke="var(--st2-b)" stroke-width="4.5" stroke-linecap="round"/>
-          <!-- Vertical balancing arc -->
-          <ellipse cx="240" cy="240" rx="68" ry="158" fill="none" stroke="var(--st2-exit)" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.8"/>
-          <!-- Center nexus -->
-          <circle cx="240" cy="240" r="30" fill="var(--st2-canvas)" stroke="var(--st2-ink)" stroke-width="2.5"/>
-          <text x="240" y="236" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="11" font-weight="800" fill="var(--st2-ink)">R + B</text>
-          <text x="240" y="252" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="9" font-weight="700" fill="var(--st2-muted)">11 MAPS</text>
-          <!-- Satellite badges -->
-          <g transform="translate(152,240)"><circle r="24" fill="var(--st2-r-bg)" stroke="var(--st2-r)" stroke-width="2"/><text y="5" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="13" font-weight="800" fill="var(--st2-r)">↻ R</text></g>
-          <g transform="translate(328,240)"><circle r="24" fill="var(--st2-b-bg)" stroke="var(--st2-b)" stroke-width="2"/><text y="5" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="13" font-weight="800" fill="var(--st2-b)">⟲ B</text></g>
-          <g transform="translate(240,82)"><circle r="20" fill="var(--st2-exit-bg)" stroke="var(--st2-exit)" stroke-width="2"/><text y="4" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="10.5" font-weight="800" fill="var(--st2-exit)">LP</text></g>
-          <g transform="translate(240,398)"><rect x="-18" y="-14" width="36" height="28" rx="8" fill="var(--st2-delay-bg)" stroke="var(--st2-delay)" stroke-width="2"/><text y="5" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="13" font-weight="800" fill="var(--st2-delay)">||</text></g>
-          <!-- Subtle polarity pills -->
-          <circle cx="152" cy="176" r="10" fill="var(--st2-canvas)" stroke="var(--st2-b)" stroke-width="1.5"/><text x="152" y="180" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="12" font-weight="800" fill="var(--st2-b)">+</text>
-          <circle cx="328" cy="304" r="10" fill="var(--st2-canvas)" stroke="var(--st2-r)" stroke-width="1.5"/><text x="328" y="308" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="12" font-weight="800" fill="var(--st2-r)">−</text>
-          <text x="240" y="454" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="10" font-weight="700" fill="var(--st2-muted)" letter-spacing="1.4">FROM STORY → STRUCTURE → LEVERAGE</text>
         </svg>`;
 
       case "icebergLeverage":
@@ -690,7 +451,7 @@
             <text x="71" y="132" text-anchor="middle" font-family="var(--st2-font-body)" font-size="12" fill="var(--st2-muted)">อาการหน้างาน</text>
             <text x="71" y="150" text-anchor="middle" font-family="var(--st2-font-body)" font-size="12" fill="var(--st2-muted)">"เกิดอะไรขึ้น?"</text>
           </g>
-          ${link(uid, "M 164 150 L 188 150", "b")}
+          <path d="M 164 150 L 188 150" stroke="var(--st2-b)" stroke-width="2.3" marker-end="url(#${uid}-arr-b)"/>
           <g transform="translate(192,55)">
             <rect width="142" height="190" rx="14" fill="var(--st2-b-bg)" stroke="var(--st2-b)" stroke-width="1.8"/>
             <text x="71" y="34" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="11" font-weight="800" fill="var(--st2-b)">STEP 2</text>
@@ -699,7 +460,7 @@
             <line x1="22" y1="132" x2="120" y2="132" stroke="var(--st2-muted)" stroke-width="1.2"/>
             <text x="71" y="160" text-anchor="middle" font-family="var(--st2-font-body)" font-size="12" fill="var(--st2-ink-2)">"ซ้ำแบบไหนตามเวลา?"</text>
           </g>
-          ${link(uid, "M 336 150 L 360 150", "v")}
+          <path d="M 336 150 L 360 150" stroke="var(--st2-vio)" stroke-width="2.3" marker-end="url(#${uid}-arr-v)"/>
           <g transform="translate(364,55)">
             <rect width="142" height="190" rx="14" fill="var(--st2-vio-bg)" stroke="var(--st2-vio)" stroke-width="2.2"/>
             <text x="71" y="34" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="11" font-weight="800" fill="var(--st2-vio)">STEP 3 · ST2</text>
@@ -709,7 +470,7 @@
             <circle cx="88" cy="128" r="14" fill="none" stroke="var(--st2-b)" stroke-width="2"/>
             <text x="71" y="162" text-anchor="middle" font-family="var(--st2-font-body)" font-size="12" fill="var(--st2-ink-2)">"โครงสร้างใดขับเคลื่อน?"</text>
           </g>
-          ${link(uid, "M 508 150 L 532 150", "e")}
+          <path d="M 508 150 L 532 150" stroke="var(--st2-exit)" stroke-width="2.3" marker-end="url(#${uid}-arr-e)"/>
           <g transform="translate(536,55)">
             <rect width="128" height="190" rx="14" fill="var(--st2-exit-bg)" stroke="var(--st2-exit)" stroke-width="2"/>
             <text x="64" y="34" text-anchor="middle" font-family="var(--st2-font-mono)" font-size="11" font-weight="800" fill="var(--st2-exit)">STEP 4</text>
@@ -790,6 +551,7 @@
   }
 
   root.RACM_ST2_SVG = {
+    graphs,
     renderCLD,
     renderBOT,
     LOOP_CHECKS

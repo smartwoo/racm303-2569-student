@@ -5,15 +5,22 @@
 
 > เอกสารสรุปจบในตัวเองฉบับ PDF พร้อมแผนภาพ CLD และ BOT ครบทั้ง 11 แม่แบบ อยู่ที่ `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf`
 
+## เริ่มอ่านแผนภาพวงจรเหตุและผล (Causal Loop Diagram)
+
+1. ตั้งชื่อตัวแปรด้วยคำนามที่เพิ่มหรือลดได้ เช่น “ระดับความเครียดจากงาน” และ “ความถี่ในการใช้วิธีรับมือ”
+2. อ่านจากต้นลูกศรไปหาหัวลูกศรทีละเส้น เมื่อปัจจัยอื่นคงที่ `+` หมายถึงเปลี่ยนไปทางเดียวกัน และ `−` หมายถึงเปลี่ยนสวนทางกัน ขีดคู่ `||` บอกว่าต้องรอจึงจะเห็นผล
+3. ไล่กลับมาที่ตัวแปรแรก นับเครื่องหมายลบในวงจรนั้น ถ้าได้จำนวนคี่เป็น **B (Balancing) วงจรปรับสมดุล** ถ้าได้จำนวนคู่รวมถึงศูนย์เป็น **R (Reinforcing) วงจรเสริมแรง**
+
+ลองเทียบสองสถานการณ์สมมติในใบสรุปหน้า 4
+
+- **B** ความเครียดจากงาน → `+` การใช้วิธีรับมือ → `−` `||` ความเครียดจากงาน ยิ่งเครียด ยิ่งใช้วิธีรับมือ ถ้าวิธีนั้นได้ผล ความเครียดจะค่อย ๆ ลดลง
+- **R** ความเครียดจากงาน → `+` เวลาที่ใช้คิดวนเรื่องงาน → `+` ความเครียดจากงาน ยิ่งเครียดยิ่งคิดวน ยิ่งคิดวนยิ่งเครียด
+
 ## 11 แม่แบบเชิงระบบที่ครอบคลุม
 
 1. **Family A — Limits & Growth:** Limits to Success, Growth & Underinvestment, Attractiveness Principle (Goodman & Kim, 1992)
 2. **Family B — Quick Fixes & Traps:** Fixes That Fail, Shifting the Burden (+ Addiction), Drifting/Eroding Goals, **Capability Trap** (Repenning & Sterman, 2001, 2002)
 3. **Family C — Competition, Sharing & Conflict:** Escalation, Success to the Successful, Tragedy of the Commons (+ Ostrom, 1990), Accidental Adversaries (Kim, 1994)
-
-## สัญลักษณ์ CLD
-- `+` ≡ `s` (same direction) · `−` ≡ `o` (opposite direction) · `||` = Time Delay
-- Loop Parity: จำนวนเครื่องหมายลบ (`−`/`o`) **คู่** = **R (Reinforcing)** · **คี่** = **B (Balancing)**
 
 ## เอกสารอ้างอิง (APA 7)
 - Botwright, S., Teerawattananon, Y., Yongphiphatwong, N., Phannajit, J., Chavarina, K. K., Sutawong, J., Nguyen, L. K. N., et al. (2025). Understanding healthcare demand and supply through causal loop diagrams and system archetypes: policy implications for kidney replacement therapy in Thailand. *BMC Medicine*, 23(1), 231. [doi.org/10.1186/s12916-025-04054-6](https://doi.org/10.1186/s12916-025-04054-6)
