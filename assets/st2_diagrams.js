@@ -244,7 +244,7 @@
 
   // The same edges drive the drawing, teaching sequence and loop polarity.
   const LOOP_CHECKS = {};
-  for (const [kind, graph] of Object.entries(graphs)) {
+  function prepareGraph(graph) {
     const { nodes, edges, loops } = graph;
     graph.steps = [];
     for (const e of edges) {
@@ -254,7 +254,7 @@
       }
       e.step = graph.steps.push({ edge: e });
     }
-    LOOP_CHECKS[kind] = loops.map(l => {
+    return loops.map(l => {
       const links = l.route.map((from, i, route) =>
         edges.find(e => e.from === from && e.to === route[(i + 1) % route.length]));
       l.clockwise = runsClockwise(l, links, nodes);
@@ -265,6 +265,29 @@
       const desc = links.map(e => nodes[e.from].label + " →(" + e.sign + ") ").join("") + nodes[l.route[0]].label;
       return { id: l.id, type, signs, desc };
     });
+  }
+
+  for (const [kind, graph] of Object.entries(graphs)) LOOP_CHECKS[kind] = prepareGraph(graph);
+
+  // A scene starts with a single link or a loop of two or three variables.
+  // Derive the type from the signs, independently of the drawing direction.
+  function sceneDiagram({ labels, signs, name, delay, reverse }, uid) {
+    const closed = signs.length === labels.length;
+    const type = signs.filter(s => s === "−").length % 2 ? "B" : "R";
+    const tone = closed ? type.toLowerCase() : "k";
+    const direction = reverse ? -1 : 1;
+    const triangle = labels.length === 3;
+    const xy = triangle
+      ? [[340, 46], [340 + direction * 176, 257], [340 - direction * 176, 257]]
+      : [[136, 184], [544, 184]];
+    const graph = {
+      nodes: labels.map((s, i) => variable(...xy[i], s, 208)),
+      edges: signs.map((sign, i) => edge(i, (i + 1) % labels.length, sign,
+        direction * (triangle ? [68, 73, 68][i] : closed ? 136 : 72), tone, { delay: delay === i })),
+      loops: closed ? [loop(type, 340, 171, labels.map((_, i) => i), name)] : []
+    };
+    prepareGraph(graph);
+    return { steps: graph.steps, render: step => renderGraph(graph, uid, { step, neutral: step < graph.steps.length }) };
   }
 
   // Trim the arc to the label boxes. Only the delay crosses the line.
@@ -311,7 +334,7 @@
     const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend,
       graph.width ? 40 : e.signDistance ?? 30, graph.width ? 27 : e.inside ? -18 : 18,
       options.annotations && e.delay);
-    const tone = options.labels && options.hideLoops ? "k" : e.tone;
+    const tone = options.neutral || (options.labels && options.hideLoops) ? "k" : e.tone;
     const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;
     const width = graph.width ? 4 : current ? 3.6 : 2.7;
     const size = graph.width ? 34 : 23;
@@ -630,6 +653,7 @@
 
   root.RACM_ST2_SVG = {
     graphs,
+    sceneDiagram,
     renderCLD,
     renderBOT,
     LOOP_CHECKS

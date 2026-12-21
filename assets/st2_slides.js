@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v6";
+  const ASSET_VER = "20261222st2v7";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -16,6 +16,7 @@
 
   const DATA = window.RACM_ST2_DATA;
   const SVG = window.RACM_ST2_SVG;
+  const alma = window.RACM_ST2_ALMA_LESSON;
   if (!DATA || !SVG) {
     console.warn("[ST2] Missing st2_data.js or st2_diagrams.js");
     return;
@@ -412,9 +413,9 @@
           <div class="st2-cover-badge">${esc(slide.kicker)}</div>
           <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
-          <p class="st2-cover-desc">${esc(slide.desc)}</p>
+          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "ชม Alma เต็มเรื่อง แล้วลองจับคู่ 9 ฉากกับแผนภาพเหตุและผล ก่อนนำเรื่องจากภาคสนามมาฝึกเขียน CLD ด้วย 11 แม่แบบ"}</p>
           ${state.exportMode ? "" : `<div class="st2-actions">
-            <button type="button" class="st2-btn is-active" data-st2-go="1">เริ่มจากพื้นฐาน CLD →</button>
+            <button type="button" class="st2-btn st2-field-btn" data-st2-go="1">พื้นฐาน CLD</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
             ${writerButton()}
           </div>`}
@@ -422,7 +423,7 @@
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
           </div>
         </div>
-        <div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>
+        ${state.exportMode ? `<div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>` : alma.cover()}
       </div>`;
     }
 
@@ -942,6 +943,8 @@
     bind("st2CloseBtn", close);
     bind("st2PrevBtn", () => step(-1));
     bind("st2NextBtn", () => step(1));
+    modal.querySelector("[data-st2-alma]")?.addEventListener("click", () =>
+      alma.open(modal, { play: true, version: ASSET_VER }));
     bind("st2ZoomMap", () => {
       state.mapZoom = !state.mapZoom;
       render();
@@ -1106,6 +1109,10 @@
     const cur = DATA.SLIDES[state.slideIdx];
     const maxS = cur.maxSteps || 1;
     if (dir > 0) {
+      if (!state.slideIdx && !state.exportMode && !alma.hasWatched()) {
+        alma.open(ensureModal(), { play: true, version: ASSET_VER });
+        return;
+      }
       if (state.subStep < maxS) { state.subStep += 1; render(); return; }
       if (state.slideIdx < DATA.SLIDES.length - 1) { goTo(state.slideIdx + 1); render(); }
     } else {
@@ -1145,7 +1152,7 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
@@ -1210,6 +1217,13 @@
     if (params.get("st2_export") === "1") {
       const idx = Number(params.get("slide") || 0);
       open(idx, { exportMode: true, theme: params.get("theme") || "light" });
+      return;
+    }
+    if (h === "st2-alma") {
+      setTimeout(() => {
+        open(0);
+        alma.open(ensureModal(), { play: false, version: ASSET_VER });
+      }, 60);
       return;
     }
     const writing = h.match(/^st2-reflection(?:-([1-9]|1[01]))?$/);
