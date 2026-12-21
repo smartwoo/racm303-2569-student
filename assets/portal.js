@@ -5416,7 +5416,7 @@
 
   function buildIcsCalendarString(sessions, calName) {
     const ctx = getActivePersonalContext();
-    const stamp = "20261221T082500Z";
+    const stamp = "20261221T084600Z";
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -5446,8 +5446,8 @@
       lines.push("BEGIN:VEVENT");
       lines.push(`UID:${s.id}@racm303-2569.mahidol.ac.th`);
       lines.push(`DTSTAMP:${stamp}`);
-      if (s.id === "w5-d3-panel-homeless") lines.push("SEQUENCE:3");
-      else if (s.id === "w5-d2-hs-exam" || s.id === "w5-d4-policy") lines.push("SEQUENCE:2");
+      if (s.id === "w5-d3-panel-homeless" || s.id === "w5-d4-policy") lines.push("SEQUENCE:3");
+      else if (s.id === "w5-d2-hs-exam") lines.push("SEQUENCE:2");
       else if (s.id === "w3-d3-dhs-panel" || s.id === "w6-d2-pres-hs-am" || s.id === "w6-d2-pres-hs-pm" || s.id === "w6-d2-sg13" || s.id === "w6-d3-pres-ep") lines.push("SEQUENCE:1");
 
       if (eff.isAllDay) {
@@ -13739,7 +13739,7 @@
       title: "Panel Discussion: PHC and Health Promotion Strengthening in Real-World Political Turbulence: การเสริมสร้างความเข้มแข็งของระบบสุขภาพปฐมภูมิและการสร้างเสริมสุขภาพไทย ท่ามกลางความผันผวนทางการเมืองและนโยบาย",
       titleThSub: "กลไกคานงัดระบบสุขภาพปฐมภูมิ (PHC Levers) และการสร้างเสริมสุขภาพในระบบหลักประกันสุขภาพถ้วนหน้า จากมุมมอง 4 หน่วยงานหลัก (สปสช. · สสส. · กรมอนามัย · HITAP)",
       speakers:
-        "วิทยากร: นพ.จเด็จ ธรรมธัชอารี (เลขาธิการ สปสช. — หน่วยงานบริหารกองทุนและจัดซื้อบริการ UHC), นพ.พงศ์เทพ วงศ์วัชรไพบูลย์ (ผู้จัดการ สสส. — หน่วยงานบริหารกองทุนสร้างเสริมสุขภาพเชิงรุกนอกระบบราชการ), นพ.ฐิติกร โตโพธิ์ไทย (ผช.ผอ.กองกิจกรรมทางกายเพื่อสุขภาพ กรมอนามัย / IHPP — หน่วยงานวิชาการ กำหนดมาตรฐาน และประสานนโยบายระดับชาติภาครัฐ), ดร. นพ.กติกา อรรฆศิลป์ (หัวหน้าฝ่าย PI, HITAP / IMRTA กรมการแพทย์ — หน่วยงานวิจัยผสานข้อมูลและประเมินความคุ้มค่านโยบายสุขภาพอิสระ) | ผู้ดำเนินการอภิปราย: อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
+        "วิทยากร: นพ.นิธิวัชร์ แสงเรือง (รองเลขาธิการ สปสช. — หน่วยงานบริหารกองทุนและจัดซื้อบริการ UHC), นพ.พงศ์เทพ วงศ์วัชรไพบูลย์ (ผู้จัดการ สสส. — หน่วยงานบริหารกองทุนสร้างเสริมสุขภาพเชิงรุกนอกระบบราชการ), นพ.ฐิติกร โตโพธิ์ไทย (ผช.ผอ.กองกิจกรรมทางกายเพื่อสุขภาพ กรมอนามัย / IHPP — หน่วยงานวิชาการ กำหนดมาตรฐาน และประสานนโยบายระดับชาติภาครัฐ), ดร. นพ.กติกา อรรฆศิลป์ (หัวหน้าฝ่าย PI, HITAP / IMRTA กรมการแพทย์ — หน่วยงานวิจัยผสานข้อมูลและประเมินความคุ้มค่านโยบายสุขภาพอิสระ) | ผู้ดำเนินการอภิปราย: อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
       examBadge: "นอกข้อสอบ HS1–HS6 · บูรณาการครบ 6 บท & ต่อยอดฟอร์ม 3A",
       whyImportant:
         "เชื่อมภาพภารกิจสาธารณสุขและการสร้างเสริมสุขภาพ (Ottawa Charter, COM-B) ให้ยึดโยงเป็นเนื้อเดียวกับระบบสุขภาพปฐมภูมิ (PHC) การอภิบาล และการคลังสุขภาพ พร้อมสำรวจการใช้กลไกคานงัด (PHC Levers) เพื่อสร้างภูมิคุ้มกันเชิงระบบและ Effective Coverage ในระบบหลักประกันสุขภาพถ้วนหน้า ท่ามกลางความผันผวนทางการเมืองและนโยบาย ผ่านประสบการณ์ตรงจากผู้บริหารและนักวิชาการ 4 หน่วยงานหลักของประเทศ",
@@ -13768,7 +13768,7 @@
       facultyNote:
         "เวทีเสวนาแลกเปลี่ยนฐานคิดและประสบการณ์ตรงจากผู้บริหารและนักวิชาการ 4 กลไกหลักของประเทศ (สปสช., สสส., กรมอนามัย, HITAP) ดำเนินรายการโดย อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
       searchKeywords:
-        "phc and health promotion strengthening political turbulence ระบบสุขภาพปฐมภูมิ สร้างเสริมสุขภาพ คานงัด phc levers effective coverage uhc สปสช สสส กรมอนามัย hitap จเด็จ ธรรมธัชอารี พงศ์เทพ วงศ์วัชรไพบูลย์ ฐิติกร โตโพธิ์ไทย กติกา อรรฆศิลป์ ณัฐวุฒิ เอี่ยงธนรัตน์"
+        "phc and health promotion strengthening political turbulence ระบบสุขภาพปฐมภูมิ สร้างเสริมสุขภาพ คานงัด phc levers effective coverage uhc สปสช สสส กรมอนามัย hitap นิธิวัชร์ แสงเรือง พงศ์เทพ วงศ์วัชรไพบูลย์ ฐิติกร โตโพธิ์ไทย กติกา อรรฆศิลป์ ณัฐวุฒิ เอี่ยงธนรัตน์"
     }
   ];
 
@@ -40806,7 +40806,7 @@
         isBuiltInOrientation: true,
         fileName: `Slide ปฐมนิเทศรายวิชา (${orCount} สไลด์ · 16:9)`,
         pptxHref: "exports/pptx/RACM303_2569_Orientation_Slides.pptx",
-        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf?v=20261221phc6",
+        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf?v=20261221phc7",
         uploadedBy: "อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
         uploadedAt: "ประจำรายวิชา 2569"
       };
