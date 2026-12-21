@@ -5416,7 +5416,7 @@
 
   function buildIcsCalendarString(sessions, calName) {
     const ctx = getActivePersonalContext();
-    const stamp = "20261221T073000Z";
+    const stamp = "20261221T082500Z";
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -5446,7 +5446,8 @@
       lines.push("BEGIN:VEVENT");
       lines.push(`UID:${s.id}@racm303-2569.mahidol.ac.th`);
       lines.push(`DTSTAMP:${stamp}`);
-      if (s.id === "w5-d2-hs-exam" || s.id === "w5-d3-panel-homeless" || s.id === "w5-d4-policy") lines.push("SEQUENCE:2");
+      if (s.id === "w5-d3-panel-homeless") lines.push("SEQUENCE:3");
+      else if (s.id === "w5-d2-hs-exam" || s.id === "w5-d4-policy") lines.push("SEQUENCE:2");
       else if (s.id === "w3-d3-dhs-panel" || s.id === "w6-d2-pres-hs-am" || s.id === "w6-d2-pres-hs-pm" || s.id === "w6-d2-sg13" || s.id === "w6-d3-pres-ep") lines.push("SEQUENCE:1");
 
       if (eff.isAllDay) {
@@ -13688,7 +13689,7 @@
       title: "Panel Discussion: Beyond Health System Silos: Redesigning Health Systems for Equity — ทลายกรอบระบบสุขภาพแยกส่วนเพื่อความเป็นธรรม ผ่านบทเรียนคนไร้บ้านโดยทีม “สุขภาวะข้างถนน”",
       titleThSub: "ทลายกรอบระบบสุขภาพแยกส่วนเพื่อความเป็นธรรม ผ่านบทเรียนคนไร้บ้านโดยทีม ‘สุขภาวะข้างถนน’",
       speakers:
-        "วิทยากร: นพ.ภูริทัต แสงทองพานิชกุล (ผอ.รพ.ราชพิพัฒน์), นพ.อานนท์ กุลธรรมานุสรณ์, อ.อนรรฆ พิทักษ์ธานิน, รศ. ภญ. ดร.ยุพดี ศิริสินสุข | ผู้ดำเนินการอภิปราย: อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
+        "วิทยากร: นพ.อานนท์ กุลธรรมานุสรณ์, อ.อนรรฆ พิทักษ์ธานิน, รศ. ภญ. ดร.ยุพดี ศิริสินสุข, คุณเกตุแก้ว นิลยาน (ผู้อำนวยการกลุ่มภารกิจด้านการพยาบาล โรงพยาบาลราชพิพัฒน์) | ผู้ดำเนินการอภิปราย: อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
       examBadge: "นอกข้อสอบ HS1–HS6 · บูรณาการครบ 6 บท",
       whyImportant:
         "แสดงให้เห็นชีวิตจริงเมื่อองค์ประกอบทั้ง 6 ของระบบสุขภาพเชื่อมโยงกัน (Connecting the Six Building Blocks) ผ่านบทเรียนการทำงานเชิงรุกร่วมกับชุมชนคนไร้บ้านและเครือข่ายโรงพยาบาล/ภาคประชาสังคม สะท้อนมิติความเป็นธรรม ปฐมภูมิเชิงรุก และสิทธิสุขภาพอย่างเป็นรูปธรรม",
@@ -13715,7 +13716,7 @@
       facultyNote:
         "รวมมุมมองครบทั้งผู้อำนวยการโรงพยาบาล นักวิจัยระบบสุขภาพ นักวิชาการด้านคนไร้บ้าน และผู้ขับเคลื่อนระบบหลักประกันสุขภาพ/คุ้มครองผู้บริโภค",
       searchKeywords:
-        "connecting six building blocks health equity สุขภาวะข้างถนน คนไร้บ้าน homeless ภูริทัต แสงทองพานิชกุล อานนท์ กุลธรรมานุสรณ์ อนรรฆ พิทักษ์ธานิน ยุพดี ศิริสินสุข กลุ่มเปราะบาง"
+        "connecting six building blocks health equity สุขภาวะข้างถนน คนไร้บ้าน homeless เกตุแก้ว นิลยาน ราชพิพัฒน์ อานนท์ กุลธรรมานุสรณ์ อนรรฆ พิทักษ์ธานิน ยุพดี ศิริสินสุข กลุ่มเปราะบาง"
     },
     {
       id: "w5-d4-policy",
@@ -40753,7 +40754,7 @@
         isBuiltInOrientation: true,
         fileName: `Slide ปฐมนิเทศรายวิชา (${orCount} สไลด์ · 16:9)`,
         pptxHref: "exports/pptx/RACM303_2569_Orientation_Slides.pptx",
-        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf?v=20261221phc5",
+        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf?v=20261221phc6",
         uploadedBy: "อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
         uploadedAt: "ประจำรายวิชา 2569"
       };
