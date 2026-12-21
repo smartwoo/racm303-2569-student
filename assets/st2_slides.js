@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261221st2v2";
+  const ASSET_VER = "20261222st2v3";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -228,9 +228,66 @@
     </div>`;
   }
 
+  // Before identifying a structure, let the class retell the case and predict the graph.
+  const caseSteps = 2;
+  const isCase = slide => slide.layout === "archetype";
+  const investigating = slide => isCase(slide) && !state.exportMode && state.subStep < slide.maxSteps;
+  const storyGraph = slide => window.RACM_ST2_TRENDS.storyGraph(slide.svgKind);
+
+  function renderInquiry(slide, step) {
+    const first = step === 1;
+    return `<div class="st2-arch-grid st2-inquiry">
+      <div class="st2-scene-card">
+        <span class="st2-lesson-count">เหตุการณ์สมมติ · ชวนคุยจากภาคสนาม</span>
+        <p>${esc(slide.openingStory)}</p>
+        <div class="st2-scene-foot">${first ? "เล่าใจความให้เพื่อนฟังใน 2–3 ประโยค แล้วลองตั้งสมมติฐานแรก" :
+          "ลองร่างกราฟลงกระดาษ บนแกนเวลาเดียวกัน ทำเครื่องหมายตรงช่วงที่แนวโน้มเปลี่ยน"}</div>
+      </div>
+      <div class="st2-lesson" aria-live="polite">
+        <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${first ? "จับใจความและหาตัวแปร" : "Behavior Over Time"}</span>
+        <h3>${esc(first ? slide.storyQuestion : slide.trendQuestion)}</h3>
+        ${first ? `<div class="st2-lesson-tip">ขีดเส้นใต้สิ่งที่เพิ่มหรือลดได้ คุณจะตั้งชื่อแต่ละตัวแปรอย่างไร แล้วจะวัดจากอะไร?</div>` :
+          `<details class="st2-plot"><summary>เทียบกับกราฟตัวอย่าง</summary>${storyGraph(slide)}</details>`}
+        <button type="button" class="st2-btn is-active" data-st2-step="${step+1}">${first ? "ลองวาดกราฟ" : "เริ่มจากตัวแปรแรก"} →</button>
+      </div>
+    </div>`;
+  }
+
+  function nextQuestion(graph, step) {
+    const next = graph.steps[step];
+    if (!next) return "วงจรไหนอธิบายจุดเปลี่ยนของกราฟได้ ลองเสนอแม่แบบที่เป็นไปได้และวิธีเข้าไปแก้ปัญหา";
+    if (next.node) return "ถ้าจะเล่าเรื่องให้ครบ ยังขาดตัวแปรใดอีก ตัวแปรนั้นเปลี่ยนตามอะไร?";
+    const {from, to} = next.edge;
+    const name = i => esc(graph.nodes[i].label.replace(/\n/g, " "));
+    return `ถ้า “${name(from)}” เพิ่ม โดยที่อย่างอื่นคงเดิม “${name(to)}” จะเพิ่มหรือลด และจะเห็นผลเมื่อไร?`;
+  }
+
+  function renderWalkthrough(slide, step) {
+    const graph = SVG.graphs[slide.svgKind];
+    const last = step === graph.steps.length;
+    return `<div class="st2-arch-grid st2-walkthrough">
+      ${renderMap(slide, step)}
+      <div class="st2-arch-rail">
+        <div class="st2-plot">${storyGraph(slide)}</div>
+        <div class="st2-info-card is-case">
+          <strong class="st2-ic-lbl">ทวนเรื่องจากพื้นที่</strong>
+          <p>${esc(slide.openingStory)}</p>
+        </div>
+        <div class="st2-info-card is-exit">
+          <strong class="st2-ic-lbl">${last ? "เล่าตามลูกศรกลับไปที่จุดเริ่ม" : "ลองทำนายก่อนเปิดขั้นต่อไป"}</strong>
+          <p>${nextQuestion(graph, step)}</p>
+        </div>
+        <button type="button" class="st2-btn is-active" data-st2-step="${state.subStep + 1}">
+          ${last ? "เปิดชื่อแม่แบบและแนวทางแก้" : graph.steps[step].edge ? "เปิดลูกศรถัดไป" : "เปิดตัวแปรถัดไป"} →</button>
+      </div>
+    </div>`;
+  }
+
   for (const slide of DATA.SLIDES) {
     if (slide.lessons) slide.maxSteps = slide.lessons.length;
-    if (SVG.graphs[slide.svgKind]) slide.maxSteps = SVG.graphs[slide.svgKind].steps.length;
+    if (SVG.graphs[slide.svgKind]) {
+      slide.maxSteps = SVG.graphs[slide.svgKind].steps.length + (isCase(slide) ? caseSteps + 1 : 0);
+    }
   }
 
   function fieldButton(kind, label) {
@@ -280,14 +337,17 @@
     const graph = SVG.graphs[slide.svgKind];
     const active = graph.steps[step - 1];
     let hint = "";
-    if (active) {
+    const debrief = isCase(slide) && !investigating(slide);
+    if (active || (debrief && !state.exportMode)) {
       const name = n => esc(n.label.replace(/\n/g, " "));
-      const {node, edge} = active;
+      const {node, edge} = active || {};
       let title, detail;
-      if (node) {
+      if (debrief) {
+        title = "ถ้าลองปรับตรงนี้ อีกหกเดือนจะเกิดอะไรขึ้น?";
+        detail = "เราจะดูอะไรเพื่อรู้ว่าดีขึ้น และต้องระวังผลข้างเคียงใด?";
+      } else if (node) {
         title = `ตัวแปร · ${name(node)}`;
-        const item = window.RACM_ST2_CASES[slide.svgKind]?.items[graph.nodes.indexOf(node)];
-        detail = item ? `ตัวอย่างจากป้ายภาคสนาม · ${esc(item.example)}` : "จะวัดการเปลี่ยนแปลงของตัวแปรนี้อย่างไร?";
+        detail = "จะวัดตัวแปรนี้จากอะไรในเรื่อง?";
       } else {
         const closed = graph.loops.filter(l => l.step === step)
           .map(l => `${l.id} (ลบ ${l.negatives} เส้น)`).join(" และ ");
@@ -296,11 +356,11 @@
           + (edge.delay ? " · || เห็นผลล่าช้า" : "") + (closed ? " · ปิดวง " + closed : "");
       }
       hint = `<div class="st2-step-hint-bar" aria-live="polite">
-        <span class="st2-step-tag">${step} / ${slide.maxSteps}</span>
+        <span class="st2-step-tag">${state.subStep} / ${slide.maxSteps}</span>
         <div><strong>${title}</strong><span>${detail}</span></div>
         <button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>
-        <button type="button" class="st2-btn" data-st2-step="${step < slide.maxSteps ? slide.maxSteps : 1}">
-          ${step < slide.maxSteps ? "ดูทั้งภาพ" : "เริ่มใหม่"}</button>
+        <button type="button" class="st2-btn" data-st2-step="${state.subStep < slide.maxSteps ? slide.maxSteps : 1}">
+          ${state.subStep < slide.maxSteps ? (isCase(slide) ? "ดูสรุป" : "ดูทั้งภาพ") : "เริ่มใหม่"}</button>
       </div>`;
     }
     return `<div class="st2-cld-card">
@@ -374,7 +434,10 @@
       </div>`;
     }
 
-    if (slide.layout === "archetype") {
+    if (isCase(slide)) {
+      if (investigating(slide)) {
+        return step <= caseSteps ? renderInquiry(slide, step) : renderWalkthrough(slide, step - caseSteps);
+      }
       return `<div class="st2-arch-grid">
         ${renderMap(slide, step)}
         <div class="st2-arch-rail">
@@ -394,7 +457,7 @@
             <strong class="st2-ic-lbl">★ จุดคานงัด / ทางออก</strong>
             <p>${slide.leverage}</p>
           </div>
-          ${fieldButton(slide.svgKind, "ฝึกใส่ตัวแปรจากภาคสนาม")}
+          ${fieldButton(slide.svgKind, "ลองฝึกกับป้ายภาคสนาม")}
         </div>
       </div>`;
     }
@@ -580,7 +643,7 @@
           <h3>${esc(s.t)}</h3>
           <p>${esc(s.d)}</p>
         </div>`).join("")}
-      </div>`;
+      </div>${fieldButton("", "เลือกป้ายเพื่อฝึกทั้ง 7 ขั้น")}`;
     }
 
     if (slide.layout === "sprint") {
@@ -734,14 +797,19 @@
     const isFullStage = slide.layout === "cover" || slide.layout === "divider";
 
     modal.classList.toggle("st2-reading", ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
+    const inquiry = investigating(slide);
+    const heading = !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
+      : state.subStep === 2 ? "ถ้าวาดสิ่งที่เกิดขึ้นตามเวลา เส้นจะเป็นอย่างไร?"
+      : "อะไรส่งผลต่ออะไร แล้วผลย้อนกลับมาอย่างไร?";
+    const kicker = inquiry ? "ST2 · กรณีศึกษา " + String(slides.slice(0, idx+1).filter(isCase).length).padStart(2, "0") : slide.kicker;
     const slideHtml = `<article class="st2-slide ${accentCls}" data-slide-id="${esc(slide.id)}">
       ${isFullStage ? "" : `<header class="st2-hdr">
         <div class="st2-kicker-row">
-          <span class="st2-kicker">${esc(slide.kicker)}</span>
+          <span class="st2-kicker">${esc(kicker)}</span>
           ${slide.durationMin > 0 ? `<span class="st2-time-badge">⏱ ${slide.durationMin} น.</span>` : `<span class="st2-time-badge">REF / BONUS</span>`}
         </div>
-        <h2 class="st2-title">${esc(slide.title)}</h2>
-        ${slide.subtitle ? `<p class="st2-subtitle">${slide.subtitle}</p>` : ""}
+        <h2 class="st2-title">${esc(heading)}</h2>
+        ${!inquiry && slide.subtitle ? `<p class="st2-subtitle">${slide.subtitle}</p>` : ""}
       </header>`}
       <div class="st2-content">${renderSlideBody(slide, idx)}</div>
       <footer class="st2-ftr">
@@ -776,7 +844,7 @@
       <div class="st2-topbar">
         <div class="st2-tb-left">
           <span class="st2-brand-pill">ST2 · ARCHETYPES${ROLE === "faculty" ? " · FACULTY" : ""}</span>
-          <span class="st2-tb-title">${esc(slide.title)}</span>
+          <span class="st2-tb-title">${esc(heading)}</span>
         </div>
         <div class="st2-tb-right">
           ${fieldButton("", "เปิดป้าย")}
@@ -876,12 +944,14 @@
     }));
     modal.querySelectorAll("[data-st2-step]").forEach((b) => b.addEventListener("click", () => {
       state.subStep = Number(b.getAttribute("data-st2-step"));
+      if (state.subStep === 1) state.mapZoom = false;
       render();
     }));
 
     modal.querySelectorAll("[data-st2-field]").forEach(b => b.addEventListener("click", () => {
       window.RACM_ST2_WORKSHOP.open(modal, b.dataset.st2Field, kind => {
-        goTo(DATA.SLIDES.findIndex(s => s.svgKind === kind));
+        goTo(DATA.SLIDES.findIndex(s => isCase(s) && s.svgKind === kind));
+        state.subStep = DATA.SLIDES[state.slideIdx].maxSteps;
         render();
       });
     }));
@@ -1052,7 +1122,7 @@
 
   window.addEventListener("keydown", (e) => {
     if (!state.isOpen || state.exportMode || document.querySelector("#st2DeckModal dialog[open]")) return;
-    if (e.key === " " && e.target?.closest("button")) return;
+    if (e.key === " " && e.target?.closest("button, summary")) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key;
     if (k === "Escape") {

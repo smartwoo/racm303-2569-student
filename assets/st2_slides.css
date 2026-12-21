@@ -1713,3 +1713,32 @@ body.st2-deck-open {
   .st2-reading .st2-info-card { font-size: 15px; }
   .st2-reading .st2-bot-box { height: 148px; }
 }
+
+.st2-inquiry { grid-template-columns: 1fr 1fr; gap: 42px; align-items: center; }
+.st2-scene-card {
+  background: var(--st2-surface);
+  border: 1px solid var(--st2-border);
+  padding: 34px;
+  border-radius: 18px;
+  line-height: 1.6;
+}
+.st2-scene-card p { color: var(--st2-ink); margin: 24px 0; font-size: 24px; font-weight: 500; }
+.st2-scene-foot { border-top: 1px solid var(--st2-border); padding-top: 16px; font-size: 18px; color: var(--st2-ink-2); }
+.st2-inquiry .st2-lesson { gap: 16px; }
+.st2-inquiry .st2-lesson h3 { font-size: 26px; }
+.st2-plot { width: 100%; min-height: 0; }
+.st2-plot summary { color: var(--st2-b); cursor: pointer; font-weight: 600; font-size: 17px; }
+.st2-plot svg { display: block; width: 100%; height: auto; max-height: 185px; }
+.st2-walkthrough .st2-plot { flex: 1 1 180px; }
+.st2-walkthrough .st2-plot svg { height: 100%; }
+.st2-walkthrough .st2-info-card { font-size: 15px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .st2-scene-card { padding: 16px; }
+  .st2-scene-card p { font-size: 18px; margin: 14px 0; }
+  .st2-scene-foot { font-size: 15px; padding-top: 10px; }
+  .st2-inquiry .st2-lesson h3 { font-size: 20px; }
+  .st2-walkthrough .st2-plot { flex: none; }
+  .st2-walkthrough .st2-plot svg { height: auto; }
+}
+
+.st2-content > .st2-field-btn { margin-top: 18px; align-self: center; }

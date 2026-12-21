@@ -226,7 +226,7 @@
 
   // Trim each true circular arc against both label boxes. Place the polarity
   // and delay marks on that same circle, independently of the viewport scale.
-  function arc(a, b, bend, signDistance) {
+  function arc(a, b, bend, signDistance, allowDelay = false) {
     const dx = b.x - a.x, dy = b.y - a.y, chord = Math.hypot(dx, dy);
     const offset = (chord * chord / (8 * bend) - bend / 2) / chord;
     const cx = (a.x + b.x) / 2 - dy * offset, cy = (a.y + b.y) / 2 + dx * offset;
@@ -252,8 +252,8 @@
     const large = length > Math.PI * radius ? 1 : 0;
     return {
       d: `M${p.x} ${p.y} A${radius} ${radius} 0 ${large} ${bend > 0 ? 1 : 0} ${q.x} ${q.y}`,
-      polarity: at(last - (last - first) * Math.min(0.5, signDistance / length)),
-      delay: at(first + (last - first) * 0.36)
+      polarity: at(last - (last - first) * Math.min(allowDelay ? 0.36 : 0.5, signDistance / length)),
+      delay: at(first + (last - first) * (allowDelay && length < 100 ? 0.18 : 0.36))
     };
   }
 
@@ -263,7 +263,7 @@
   }
 
   function renderEdge(graph, e, uid, current, options) {
-    const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend, graph.width ? 52 : 34);
+    const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend, graph.width ? 52 : 34, options.annotations && e.delay);
     const tone = options.labels && options.hideLoops ? "k" : e.tone;
     const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;
     const width = graph.width ? 4 : current ? 3.6 : 2.7;
@@ -316,7 +316,7 @@
   }
 
   function renderBadge(l, basic, blank, current) {
-    const tone = l.id[0].toLowerCase();
+    const tone = l.id === "?" ? "b" : l.id[0].toLowerCase();
     const r = basic ? 38 : 21;
     return `<g class="st2-loop${current ? " is-new" : ""}" transform="translate(${l.x} ${l.y})">
       <circle r="${r}" fill="var(--st2-${tone}-bg)" stroke="var(--st2-${tone}-bd)" stroke-width="1.5"/>
@@ -325,14 +325,23 @@
   }
 
   function renderGraph(graph, uid, options) {
-    const {nodes, edges, loops} = graph;
+    const {nodes} = graph;
+    const answers = options.annotations;
+    // A draft must not inherit the example's colors, delays, signs or loop types.
+    const edges = answers ? graph.edges.map((e, i) => ({
+      ...e, sign: ["+", "−"].includes(answers.signs[i]) ? answers.signs[i] : "?",
+      delay: !!answers.delays[i], tone: options.highlight?.includes(i) ? "b" : "k"
+    })) : graph.edges;
+    const loops = answers ? graph.loops.map((l, i) => ({
+      ...l, id: ["R", "B"].includes(answers.loops[i]) ? answers.loops[i] : "?"
+    })) : graph.loops;
     const st = options.blank ? Infinity : options.step ?? Infinity;
     const basic = !!graph.width;
     const active = graph.steps[st - 1];
     const linkText = edges.filter(e => e.step <= st).map(e =>
       [nodes[e.from].label, e.sign, nodes[e.to].label, e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
     const shown = nodes.filter(n => n.step <= st).map(n => n.label);
-    const alt = options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · ");
+    const alt = options.description || (options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · "));
     const guides = basic ? edges.filter(e => e.step > st).map(e =>
       `<path d="${arc(nodes[e.from], nodes[e.to], e.bend, 52).d}" stroke="var(--st2-border-strong)"
         stroke-width="2" fill="none" stroke-dasharray="5 7"/>`).join("") : "";

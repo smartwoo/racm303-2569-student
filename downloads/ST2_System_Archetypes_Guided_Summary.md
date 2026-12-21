@@ -16,6 +16,20 @@
 - **B** ความเครียดจากงาน → `+` การใช้วิธีรับมือ → `−` `||` ความเครียดจากงาน ยิ่งเครียด ยิ่งใช้วิธีรับมือ ถ้าวิธีนั้นได้ผล ความเครียดจะค่อย ๆ ลดลง
 - **R** ความเครียดจากงาน → `+` เวลาที่ใช้คิดวนเรื่องงาน → `+` ความเครียดจากงาน ยิ่งเครียดยิ่งคิดวน ยิ่งคิดวนยิ่งเครียด
 
+## จากเรื่องภาคสนามสู่คำถาม 7 ขั้น
+
+[เปิดป้ายภาคสนาม](https://smartwoo.github.io/racm303-2569-student/#st2-field) แล้วเลือกเรื่องที่คล้ายกับสิ่งที่เคยพบ ถ้าฝึกเป็นคู่ ลองเริ่มจากป้ายคิวรับยาและ [ใบงานหน้า 6–7](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=6)
+
+1. ถ้าเล่าใน 2–3 ประโยค คุณเห็นอะไรเกิดซ้ำ และคิดว่าน่าจะเกิดจากอะไร?
+2. สิ่งใดในเรื่องเพิ่มหรือลดได้ จะวัดจากอะไร?
+3. ถ้าร่างกราฟตามเวลา เส้นที่คาดหวังกับสิ่งที่เห็นจริงต่างกันตรงไหน?
+4. เมื่อลองใส่ `+` หรือ `−` และจุดล่าช้าลงในวงจรแล้ว วงไหนอธิบายช่วงที่กราฟเปลี่ยนทิศ? ยังขาดตัวแปรใด?
+5. แม่แบบไหนช่วยอธิบายได้บ้าง? ถ้าใช้แม่แบบอื่น จะต้องไปถามอะไรเพิ่ม?
+6. ถ้ายังทำแบบเดิม อะไรน่าจะเกิดถัดไป และใครจะเห็นสัญญาณแรก?
+7. ถ้ากลับไปที่พื้นที่ คุณจะชวนใครเปลี่ยนอะไร แล้วติดตามผลที่ตั้งใจและผลข้างเคียงอย่างไร?
+
+ST2 ดัดแปลงจาก Kim และ Anderson (1998) บทที่ 2–11 โดยรวมการหาแม่แบบและพิจารณาแม่แบบร่วมไว้ในขั้นที่ 5 ป้าย 01–08 เรียงตามบทที่ 2–9 ส่วนป้าย 09–11 ใช้แม่แบบเสริมของรายวิชา
+
 ## 11 แม่แบบเชิงระบบที่ครอบคลุม
 
 1. **Family A — Limits & Growth:** Limits to Success, Growth & Underinvestment, Attractiveness Principle (Goodman & Kim, 1992)
@@ -29,7 +43,7 @@
 - Goodman, M., & Kim, D. H. (1992). The "attractiveness principle": Trying to be all things to all people. *The Systems Thinker*. Pegasus Communications. [thesystemsthinker.com/...attractiveness-principle](https://thesystemsthinker.com/the-attractiveness-principle-trying-to-be-all-things-to-all-people/)
 - Hardin, G. (1968). The tragedy of the commons. *Science*, 162(3859), 1243–1248. [doi.org/10.1126/science.162.3859.1243](https://doi.org/10.1126/science.162.3859.1243)
 - Kim, D. H. (1992). *Systems archetypes I: Diagnosing systemic issues and designing high-leverage interventions*. Pegasus Communications. [thesystemsthinker.com](https://thesystemsthinker.com/)
-- Kim, D. H., & Anderson, V. (1998). *Systems archetype basics: From story to structure*. Pegasus Communications. [Course Workbook PDF (Drive)](https://drive.google.com/file/d/1Pu2cSx-1hCQziW9r8BuXPrm2AWIWJTBY/view)
+- Kim, D. H., & Anderson, V. (1998). *Systems archetype basics: From story to structure*. Pegasus Communications. [The Systems Thinker · WB002E (PDF)](https://thesystemsthinker.com/wp-content/uploads/2016/03/Systems-Archetypes-Basics-WB002E.pdf)
 - Leerapan, B., Teekasap, P., Urwannachotima, N., Jaichuen, W., Chiangchaisakulthai, K., Udomaksorn, K., et al. (2021). System dynamics modelling of health workforce planning to address future challenges of Thailand's Universal Health Coverage. *Human Resources for Health*, 19(1), 31. [doi.org/10.1186/s12960-021-00572-5](https://doi.org/10.1186/s12960-021-00572-5)
 - Meadows, D. H. (1999). *Leverage points: Places to intervene in a system*. The Sustainability Institute. [donellameadows.org/.../leverage-points](https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/)
 - Ostrom, E. (1990). *Governing the commons: The evolution of institutions for collective action*. Cambridge University Press. [doi.org/10.1017/CBO9780511807763](https://doi.org/10.1017/CBO9780511807763)
