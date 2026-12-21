@@ -33,7 +33,8 @@
   // Each signed bend is the height of a circular arc from centre to centre.
   // Positive bends travel clockwise. Node order also defines the worksheet slots.
   const variable = (x, y, label, w = 148) => ({ x, y, label, w, h: 54 });
-  const edge = (from, to, sign, bend, tone, delay = false) => ({ from, to, sign, bend, tone, delay });
+  // Use the inner side where adjacent arrows converge or the arc hugs the frame.
+  const edge = (from, to, sign, bend, tone, options) => ({ from, to, sign, bend, tone, delay: false, ...options });
   const loop = (id, x, y, route) => ({ id, x, y, route });
   const dual = (a, b, c, y = 180) => [
     variable(340, y, a), variable(96, y, b), variable(584, y, c)
@@ -42,7 +43,7 @@
     nodes: [...dual(symptom, fix, solution, 142), variable(340, 326, ability, 182)],
     edges: [
       edge(0, 1, "+", -110, "b"), edge(1, 0, "−", -85, "b"),
-      edge(0, 2, "+", 110, "b"), edge(2, 0, "−", 85, "b", true),
+      edge(0, 2, "+", 110, "b"), edge(2, 0, "−", 85, "b", { delay: true }),
       edge(1, 3, "−", -75, "r"), edge(3, 2, "+", -75, "r")
     ],
     loops: [loop("B1", 218, 142, [0,1]), loop("B2", 462, 142, [0,2]), loop("R1", 340, 258, [0,1,3,2])]
@@ -50,7 +51,7 @@
   const graphs = {
     coping: {
       nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "การใช้วิธี\nรับมือความเครียด", 206)],
-      edges: [edge(0, 1, "+", 172, "b"), edge(1, 0, "−", 172, "b", true)],
+      edges: [edge(0, 1, "+", 172, "b"), edge(1, 0, "−", 172, "b", { delay: true })],
       loops: [loop("B", 300, 200, [0,1])],
       width: 600, height: 400
     },
@@ -66,8 +67,8 @@
         variable(584, 208, "แรงกดดัน\nจากข้อจำกัด"), variable(584, 44, "ความขาดแคลน\nทรัพยากร")
       ],
       edges: [
-        edge(0, 1, "+", 118, "r"), edge(1, 0, "+", 118, "r"),
-        edge(1, 2, "+", 118, "b"), edge(2, 1, "−", 118, "b", true), edge(3, 2, "+", 29, "d")
+        edge(0, 1, "+", 118, "r", { inside: true }), edge(1, 0, "+", 118, "r"),
+        edge(1, 2, "+", 118, "b"), edge(2, 1, "−", 118, "b", { delay: true, inside: true }), edge(3, 2, "+", 29, "d")
       ],
       loops: [loop("R1", 218, 208, [0,1]), loop("B1", 462, 208, [1,2])]
     },
@@ -79,9 +80,9 @@
       ],
       edges: [
         edge(0, 1, "+", 102, "r"), edge(1, 0, "+", 56, "r"),
-        edge(0, 2, "+", -42, "b"), edge(2, 1, "−", -22, "b"),
-        edge(1, 3, "−", 28, "b"), edge(3, 4, "+", 46, "b"), edge(4, 1, "+", 26, "b", true),
-        edge(5, 3, "+", 51, "b"), edge(3, 5, "−", 35, "b"), edge(1, 5, "+", 45, "r", true)
+        edge(0, 2, "+", -42, "b"), edge(2, 1, "−", -22, "b", { inside: true, signDistance: 38 }),
+        edge(1, 3, "−", 28, "b", { inside: true }), edge(3, 4, "+", 46, "b"), edge(4, 1, "+", 26, "b", { delay: true, inside: true }),
+        edge(5, 3, "+", 51, "b"), edge(3, 5, "−", 35, "b"), edge(1, 5, "+", 45, "r", { delay: true })
       ],
       loops: [
         loop("R1", 194, 157, [0,1]), loop("B1", 194, 265, [1,0,2]),
@@ -96,7 +97,7 @@
       edges: [
         edge(0, 1, "+", 48, "r"), edge(1, 0, "+", 48, "r"),
         edge(1, 2, "+", -46, "b"), edge(2, 0, "−", -46, "b"),
-        edge(1, 3, "+", 46, "b"), edge(3, 0, "−", 46, "b", true)
+        edge(1, 3, "+", 46, "b"), edge(3, 0, "−", 46, "b", { delay: true })
       ],
       loops: [loop("R1", 340, 185, [0,1]), loop("B2", 340, 102, [0,1,2]), loop("B3", 340, 264, [0,1,3])]
     },
@@ -107,7 +108,7 @@
       ],
       edges: [
         edge(0, 1, "+", 127, "b"), edge(1, 0, "−", 65, "b"),
-        edge(1, 2, "+", 65, "r", true), edge(2, 0, "+", 65, "r")
+        edge(1, 2, "+", 65, "r", { delay: true }), edge(2, 0, "+", 65, "r")
       ],
       loops: [loop("B1", 340, 126, [0,1]), loop("R1", 340, 257, [0,1,2])]
     },
@@ -119,8 +120,8 @@
         variable(114, 77, "ระดับเป้าหมาย")
       ],
       edges: [
-        edge(0, 1, "+", 76, "b"), edge(1, 2, "+", 50, "b", true), edge(2, 0, "−", 76, "b"),
-        edge(0, 3, "+", 76, "b"), edge(3, 4, "−", 50, "b"), edge(4, 0, "+", 76, "b")
+        edge(0, 1, "+", 76, "b"), edge(1, 2, "+", 50, "b", { delay: true }), edge(2, 0, "−", 76, "b", { inside: true }),
+        edge(0, 3, "+", 76, "b"), edge(3, 4, "−", 50, "b"), edge(4, 0, "+", 76, "b", { inside: true })
       ],
       loops: [loop("B1", 485, 183, [0,1,2]), loop("B2", 195, 183, [0,3,4])]
     },
@@ -132,7 +133,7 @@
       ],
       edges: [
         edge(0, 1, "+", -67, "b"), edge(1, 4, "+", -67, "b"), edge(4, 0, "−", 30, "b"),
-        edge(0, 2, "+", 39, "b"), edge(2, 3, "+", 46, "b", true), edge(3, 4, "+", 39, "b"),
+        edge(0, 2, "+", 39, "b"), edge(2, 3, "+", 46, "b", { delay: true }), edge(3, 4, "+", 39, "b", { inside: true }),
         edge(1, 2, "−", -19, "r")
       ],
       loops: [loop("B1", 207, 214, [0,1,4]), loop("B2", 457, 210, [0,2,3,4]), loop("R1", 230, 116, [0,1,2,3,4])]
@@ -145,15 +146,15 @@
       edges: [
         edge(0, 1, "+", -110, "b"), edge(1, 0, "−", -76, "b"),
         edge(2, 3, "+", -110, "b"), edge(3, 2, "−", -76, "b"),
-        edge(1, 2, "+", -43, "r"), edge(3, 0, "+", -43, "r")
+        edge(1, 2, "+", -43, "r", { inside: true, signDistance: 38 }), edge(3, 0, "+", -43, "r", { inside: true, signDistance: 38 })
       ],
       loops: [loop("B1", 203, 183, [0,1]), loop("B2", 477, 183, [2,3]), loop("R1", 340, 183, [0,1,2,3])]
     },
     successToSuccessful: {
       nodes: dual("สัดส่วนทรัพยากร\nที่ให้ A เทียบกับ B", "ความสำเร็จของ A", "ความสำเร็จของ B"),
       edges: [
-        edge(0, 1, "+", -120, "r"), edge(1, 0, "+", -120, "r"),
-        edge(0, 2, "−", 120, "r"), edge(2, 0, "−", 120, "r")
+        edge(0, 1, "+", -120, "r"), edge(1, 0, "+", -120, "r", { inside: true }),
+        edge(0, 2, "−", 120, "r"), edge(2, 0, "−", 120, "r", { inside: true })
       ],
       loops: [loop("R1", 218, 180, [0,1]), loop("R2", 462, 180, [0,2])]
     },
@@ -166,8 +167,8 @@
       edges: [
         edge(0, 1, "+", -86, "r"), edge(1, 0, "+", -78, "r"),
         edge(2, 3, "+", 86, "r"), edge(3, 2, "+", 78, "r"),
-        edge(0, 4, "+", 43, "b"), edge(2, 4, "+", -43, "b"),
-        edge(4, 5, "−", 14, "b", true), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
+        edge(0, 4, "+", 43, "b", { inside: true }), edge(2, 4, "+", -43, "b", { inside: true }),
+        edge(4, 5, "−", 14, "b", { delay: true }), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
       ],
       loops: [loop("R1", 112, 184, [0,1]), loop("R2", 568, 184, [2,3]), loop("B1", 268, 184, [0,4,5,1]), loop("B2", 416, 184, [2,4,5,3])]
     },
@@ -180,7 +181,7 @@
         edge(0, 1, "+", 44, "r"), edge(1, 0, "+", 44, "r"),
         edge(0, 2, "−", -50, "b"), edge(2, 0, "+", -53, "b"),
         edge(1, 3, "−", -50, "b"), edge(3, 1, "+", -53, "b"),
-        edge(2, 1, "−", 83, "r", true), edge(3, 0, "−", 83, "r", true)
+        edge(2, 1, "−", 83, "r", { delay: true }), edge(3, 0, "−", 83, "r", { delay: true })
       ],
       loops: [loop("R1", 340, 183, [0,1]), loop("B1", 209, 114, [0,2]), loop("B2", 471, 252, [1,3]), loop("R2", 350, 82, [0,2,1,3])]
     },
@@ -192,8 +193,8 @@
       ],
       edges: [
         edge(0, 1, "+", 41, "d"), edge(1, 2, "+", 97, "b"), edge(2, 1, "−", 72, "b"),
-        edge(2, 3, "−", 46, "r", true), edge(3, 4, "−", 35, "r"), edge(4, 1, "+", 34, "r"),
-        edge(1, 5, "−", 27, "r"), edge(5, 1, "−", 87, "r", true)
+        edge(2, 3, "−", 46, "r", { delay: true }), edge(3, 4, "−", 35, "r", { inside: true }), edge(4, 1, "+", 34, "r", { inside: true }),
+        edge(1, 5, "−", 27, "r"), edge(5, 1, "−", 87, "r", { delay: true })
       ],
       loops: [loop("B1", 462, 116, [1,2]), loop("R1", 462, 252, [1,2,3,4]), loop("R2", 196, 170, [1,5])]
     },
@@ -224,18 +225,19 @@
     });
   }
 
-  // Trim each true circular arc against both label boxes. Place the polarity
-  // and delay marks on that same circle, independently of the viewport scale.
-  function arc(a, b, bend, signDistance, allowDelay = false) {
+  // Trim the arc to the label boxes. Only the delay crosses the line.
+  // Offset the polarity along the radius so it stays upright beside the arrow.
+  function arc(a, b, bend, signDistance, signOffset = 0, allowDelay = false) {
     const dx = b.x - a.x, dy = b.y - a.y, chord = Math.hypot(dx, dy);
     const offset = (chord * chord / (8 * bend) - bend / 2) / chord;
     const cx = (a.x + b.x) / 2 - dy * offset, cy = (a.y + b.y) / 2 + dx * offset;
     const radius = Math.hypot(a.x - cx, a.y - cy);
     const start = Math.atan2(a.y - cy, a.x - cx);
     const span = 4 * Math.atan(2 * bend / chord);
-    function at(t) {
+    function at(t, radialOffset = 0) {
       const theta = start + span * t;
-      return { x: cx + radius * Math.cos(theta), y: cy + radius * Math.sin(theta),
+      const r = radius + radialOffset;
+      return { x: cx + r * Math.cos(theta), y: cy + r * Math.sin(theta),
         tangent: theta * 180 / Math.PI + Math.sign(bend) * 90 };
     }
     function boundary(n, inside, outside) {
@@ -252,7 +254,7 @@
     const large = length > Math.PI * radius ? 1 : 0;
     return {
       d: `M${p.x} ${p.y} A${radius} ${radius} 0 ${large} ${bend > 0 ? 1 : 0} ${q.x} ${q.y}`,
-      polarity: at(last - (last - first) * Math.min(allowDelay ? 0.36 : 0.5, signDistance / length)),
+      polarity: at(last - (last - first) * Math.min(0.5, signDistance / length), signOffset),
       delay: at(first + (last - first) * (allowDelay && length < 100 ? 0.18 : 0.36))
     };
   }
@@ -263,17 +265,18 @@
   }
 
   function renderEdge(graph, e, uid, current, options) {
-    const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend, graph.width ? 52 : 34, options.annotations && e.delay);
+    const {d, polarity, delay} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend,
+      graph.width ? 40 : e.signDistance ?? 30, graph.width ? 27 : e.inside ? -18 : 18,
+      options.annotations && e.delay);
     const tone = options.labels && options.hideLoops ? "k" : e.tone;
     const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;
     const width = graph.width ? 4 : current ? 3.6 : 2.7;
-    const r = graph.width ? 17 : 12;
+    const size = graph.width ? 34 : 23;
     return `<g data-link="${e.from}-${e.to}" class="st2-link${current ? " is-new" : ""}">
       <path class="st2-arc" d="${d}" pathLength="1" stroke="${color}" stroke-width="${width}" fill="none"
         stroke-linecap="round" marker-end="url(#${uid}-arr-${tone})"/>
-      <g transform="translate(${polarity.x} ${polarity.y})">
-        <circle r="${r}" fill="var(--st2-canvas)" stroke="${color}" stroke-width="1.6"/>
-        <text text-anchor="middle" y="${r * 0.5}" font-size="${r * 1.6}" font-weight="800" fill="${color}">${options.blank ? "?" : e.sign}</text>
+      <g class="st2-polarity" transform="translate(${polarity.x} ${polarity.y})">
+        <text text-anchor="middle" y="${size * 0.32}" font-size="${size}" font-weight="800" fill="${color}">${options.blank ? "?" : e.sign}</text>
       </g>
       ${e.delay && !options.hideDelay ? `<g class="st2-delay" transform="translate(${delay.x} ${delay.y}) rotate(${delay.tangent})">
         <rect x="-9" y="-12" width="18" height="24" rx="4" fill="var(--st2-canvas)"/>

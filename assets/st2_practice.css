@@ -41,8 +41,9 @@
 .sw-cld-editor :is(.st2-link, .st2-loop) { cursor: pointer; }
 .sw-cld-editor .st2-link:not(.is-focused) { opacity: .58; }
 .sw-cld-editor .is-focused .st2-arc { stroke-width: 3.8; }
-.sw-cld-editor .is-focused circle { fill: #1d4ed8; stroke: var(--st2-b); }
-.sw-cld-editor .is-focused text { fill: #fff; }
+.sw-cld-editor .st2-loop.is-focused circle { fill: #1d4ed8; stroke: var(--st2-b); }
+.sw-cld-editor .st2-loop.is-focused text { fill: #fff; }
+.sw-cld-editor .st2-polarity { pointer-events: bounding-box; }
 
 .sw-cld-card, .sw-cld-prompt { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .sw-cld-card { scroll-margin-block: 10px; }
