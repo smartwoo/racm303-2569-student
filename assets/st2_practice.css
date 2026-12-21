@@ -31,19 +31,28 @@
 .sw-cld-view svg { width: 100%; height: auto; display: block; }
 .sw-cld-view.is-large svg { min-width: 760px; }
 .sw-cld-view:focus-visible { outline: 2px solid var(--st2-b); }
-.sw-cld-view .st2-loop circle {
-  /* Single-letter badges leave space for delays on any link. */
-  r: 17px;
-  fill: var(--st2-surface-2);
-  stroke: var(--st2-border-strong);
-}
-.sw-cld-view .st2-loop text { fill: var(--st2-ink); }
+.sw-cld-view .st2-loop-id { fill: var(--st2-ink); }
 .sw-cld-editor :is(.st2-link, .st2-loop) { cursor: pointer; }
 .sw-cld-editor .st2-link:not(.is-focused) { opacity: .58; }
 .sw-cld-editor .is-focused .st2-arc { stroke-width: 3.8; }
-.sw-cld-editor .st2-loop.is-focused circle { fill: #1d4ed8; stroke: var(--st2-b); }
-.sw-cld-editor .st2-loop.is-focused text { fill: #fff; }
+.sw-cld-editor .st2-loop.is-focused circle { fill: var(--st2-b-bg); }
+.sw-cld-editor .st2-loop.is-focused :is(.st2-loop-id, .st2-loop-arrow) { fill: var(--st2-b); }
+.sw-cld-editor .st2-loop.is-focused .st2-loop-arrow path[stroke] { stroke: var(--st2-b); }
 .sw-cld-editor .st2-polarity { pointer-events: bounding-box; }
+.sw-cld-key { grid-column: 1 / -1; }
+.sw-cld-key:empty { display: none; }
+.sw-cld-key .sw-cld-names { margin: 0; }
+.sw-cld-names { margin: 8px 0 0; font-size: 15px; }
+.sw-cld-names > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--st2-border);
+}
+.sw-cld-names dt { color: var(--st2-b); font-weight: 600; }
+.sw-cld-names dd { margin: 0; overflow-wrap: anywhere; }
+.st2-workshop .sw-cld-names small { display: inline-block; margin: 0 0 0 4px; }
 
 .sw-cld-card, .sw-cld-prompt { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .sw-cld-card { scroll-margin-block: 10px; }
@@ -72,7 +81,8 @@
 .sw-cld-editor [data-cld-next] { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 .sw-cld-editor [data-cld-set][aria-pressed="true"]:hover,
 .sw-cld-editor [data-cld-next]:hover:enabled { background: #143eb8; }
-.sw-cld-prompt label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.sw-cld-prompt label:not(.sw-field) { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.st2-workshop .sw-cld-prompt > small { margin: 0; }
 .sw-cld-prompt input[type="checkbox"] {
   width: 18px;
   height: 18px;

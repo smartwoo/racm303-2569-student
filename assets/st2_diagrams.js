@@ -35,30 +35,32 @@
   const variable = (x, y, label, w = 148) => ({ x, y, label, w, h: 54 });
   // Use the inner side where adjacent arrows converge or the arc hugs the frame.
   const edge = (from, to, sign, bend, tone, options) => ({ from, to, sign, bend, tone, delay: false, ...options });
-  const loop = (id, x, y, route) => ({ id, x, y, route });
+  const loop = (id, x, y, route, name, compact = false) => ({ id, x, y, route, name, compact });
   const dual = (a, b, c, y = 180) => [
     variable(340, y, a), variable(96, y, b), variable(584, y, c)
   ];
-  const relief = (symptom, fix, solution, ability) => ({
+  const relief = (symptom, fix, solution, ability, names) => ({
     nodes: [...dual(symptom, fix, solution, 142), variable(340, 326, ability, 182)],
     edges: [
       edge(0, 1, "+", -110, "b"), edge(1, 0, "−", -85, "b"),
       edge(0, 2, "+", 110, "b"), edge(2, 0, "−", 85, "b", { delay: true }),
       edge(1, 3, "−", -75, "r"), edge(3, 2, "+", -75, "r")
     ],
-    loops: [loop("B1", 218, 142, [0,1]), loop("B2", 462, 142, [0,2]), loop("R1", 340, 258, [0,1,3,2])]
+    loops: [loop("B1", 218, 142, [0,1], names[0]),
+        loop("B2", 462, 142, [0,2], names[1]),
+        loop("R1", 340, 247, [0,1,3,2], names[2])]
   });
   const graphs = {
     coping: {
       nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "การใช้วิธี\nรับมือความเครียด", 206)],
       edges: [edge(0, 1, "+", 172, "b"), edge(1, 0, "−", 172, "b", { delay: true })],
-      loops: [loop("B", 300, 200, [0,1])],
+      loops: [loop("B", 300, 187, [0,1], "คลายเครียด")],
       width: 600, height: 400
     },
     rumination: {
       nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "เวลาที่ใช้\nคิดวนเรื่องงาน", 206)],
       edges: [edge(0, 1, "+", 172, "r"), edge(1, 0, "+", 172, "r")],
-      loops: [loop("R", 300, 200, [0,1])],
+      loops: [loop("R", 300, 187, [0,1], "ยิ่งคิดยิ่งเครียด")],
       width: 600, height: 400
     },
     limitsToGrowth: {
@@ -70,7 +72,8 @@
         edge(0, 1, "+", 118, "r", { inside: true }), edge(1, 0, "+", 118, "r"),
         edge(1, 2, "+", 118, "b"), edge(2, 1, "−", 118, "b", { delay: true, inside: true }), edge(3, 2, "+", 29, "d")
       ],
-      loops: [loop("R1", 218, 208, [0,1]), loop("B1", 462, 208, [1,2])]
+      loops: [loop("R1", 218, 208, [0,1], "ขยายบริการ"),
+        loop("B1", 462, 208, [1,2], "ติดข้อจำกัด")]
     },
     growthUnderinvestment: {
       nodes: [
@@ -85,8 +88,11 @@
         edge(5, 3, "+", 51, "b"), edge(3, 5, "−", 35, "b"), edge(1, 5, "+", 45, "r", { delay: true })
       ],
       loops: [
-        loop("R1", 194, 157, [0,1]), loop("B1", 194, 265, [1,0,2]),
-        loop("B2", 440, 237, [1,3,4]), loop("B3", 550, 96, [3,5]), loop("R2", 407, 91, [1,5,3,4])
+        loop("R1", 194, 106, [0,1], "ขยายงาน"),
+        loop("B1", 194, 256, [1,0,2], "งานล้น", true),
+        loop("B2", 440, 228, [1,3,4], "ลงทุนเพิ่ม"),
+        loop("B3", 559, 105, [3,5], "ลดเกณฑ์", true),
+        loop("R2", 407, 96, [1,5,3,4], "งบตามเป้า")
       ]
     },
     attractivenessPrinciple: {
@@ -99,7 +105,9 @@
         edge(1, 2, "+", -46, "b"), edge(2, 0, "−", -46, "b"),
         edge(1, 3, "+", 46, "b"), edge(3, 0, "−", 46, "b", { delay: true })
       ],
-      loops: [loop("R1", 340, 185, [0,1]), loop("B2", 340, 102, [0,1,2]), loop("B3", 340, 264, [0,1,3])]
+      loops: [loop("R1", 340, 175, [0,1], "แรงดึงดูด"),
+        loop("B2", 340, 94, [0,1,2], "คิวยาว", true),
+        loop("B3", 340, 255, [0,1,3], "คุณภาพลด", true)]
     },
     fixesThatFail: {
       nodes: [
@@ -110,9 +118,10 @@
         edge(0, 1, "+", 127, "b"), edge(1, 0, "−", 65, "b"),
         edge(1, 2, "+", 65, "r", { delay: true }), edge(2, 0, "+", 65, "r")
       ],
-      loops: [loop("B1", 340, 126, [0,1]), loop("R1", 340, 257, [0,1,2])]
+      loops: [loop("B1", 340, 126, [0,1], "บรรเทาอาการ"),
+        loop("R1", 340, 246, [0,1,2], "ปัญหาย้อนกลับ")]
     },
-    shiftingTheBurden: relief("ความรุนแรง\nของปัญหา", "การแก้ปลายเหตุ", "การแก้ที่ต้นเหตุ", "ศักยภาพในการ\nแก้ที่ต้นเหตุ"),
+    shiftingTheBurden: relief("ความรุนแรง\nของปัญหา", "การแก้ปลายเหตุ", "การแก้ที่ต้นเหตุ", "ศักยภาพในการ\nแก้ที่ต้นเหตุ", ["แก้ปลายเหตุ", "แก้ต้นเหตุ", "พึ่งทางลัด"]),
     erodingGoals: {
       nodes: [
         variable(340, 183, "ช่องว่างผลงาน"), variable(566, 77, "ความพยายาม\nปรับปรุงงาน"),
@@ -123,7 +132,8 @@
         edge(0, 1, "+", 76, "b"), edge(1, 2, "+", 50, "b", { delay: true }), edge(2, 0, "−", 76, "b", { inside: true }),
         edge(0, 3, "+", 76, "b"), edge(3, 4, "−", 50, "b"), edge(4, 0, "+", 76, "b", { inside: true })
       ],
-      loops: [loop("B1", 485, 183, [0,1,2]), loop("B2", 195, 183, [0,3,4])]
+      loops: [loop("B1", 485, 183, [0,1,2], "ยกระดับงาน"),
+        loop("B2", 195, 183, [0,3,4], "ลดมาตรฐาน")]
     },
     capabilityTrap: {
       nodes: [
@@ -136,7 +146,9 @@
         edge(0, 2, "+", 39, "b"), edge(2, 3, "+", 46, "b", { delay: true }), edge(3, 4, "+", 39, "b", { inside: true }),
         edge(1, 2, "−", -19, "r")
       ],
-      loops: [loop("B1", 207, 214, [0,1,4]), loop("B2", 457, 210, [0,2,3,4]), loop("R1", 230, 116, [0,1,2,3,4])]
+      loops: [loop("B1", 207, 214, [0,1,4], "เร่งทำงาน"),
+        loop("B2", 452, 200, [0,2,3,4], "พัฒนาทักษะ"),
+        loop("R1", 230, 116, [0,1,2,3,4], "ยิ่งเร่งยิ่งพลาด")]
     },
     escalation: {
       nodes: [
@@ -148,7 +160,9 @@
         edge(2, 3, "+", -110, "b"), edge(3, 2, "−", -76, "b"),
         edge(1, 2, "+", -43, "r", { inside: true, signDistance: 38 }), edge(3, 0, "+", -43, "r", { inside: true, signDistance: 38 })
       ],
-      loops: [loop("B1", 203, 183, [0,1]), loop("B2", 477, 183, [2,3]), loop("R1", 340, 183, [0,1,2,3])]
+      loops: [loop("B1", 203, 183, [0,1], "A ตั้งรับ"),
+        loop("B2", 477, 183, [2,3], "B ตั้งรับ"),
+        loop("R1", 340, 183, [0,1,2,3], "แข่งตอบโต้", true)]
     },
     successToSuccessful: {
       nodes: dual("สัดส่วนทรัพยากร\nที่ให้ A เทียบกับ B", "ความสำเร็จของ A", "ความสำเร็จของ B"),
@@ -156,7 +170,8 @@
         edge(0, 1, "+", -120, "r"), edge(1, 0, "+", -120, "r", { inside: true }),
         edge(0, 2, "−", 120, "r"), edge(2, 0, "−", 120, "r", { inside: true })
       ],
-      loops: [loop("R1", 218, 180, [0,1]), loop("R2", 462, 180, [0,2])]
+      loops: [loop("R1", 218, 180, [0,1], "แต้มต่อของ A"),
+        loop("R2", 462, 180, [0,2], "แต้มต่อของ B")]
     },
     tragedyOfCommons: {
       nodes: [
@@ -170,7 +185,10 @@
         edge(0, 4, "+", 43, "b", { inside: true }), edge(2, 4, "+", -43, "b", { inside: true }),
         edge(4, 5, "−", 14, "b", { delay: true }), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
       ],
-      loops: [loop("R1", 112, 184, [0,1]), loop("R2", 568, 184, [2,3]), loop("B1", 268, 184, [0,4,5,1]), loop("B2", 416, 184, [2,4,5,3])]
+      loops: [loop("R1", 112, 184, [0,1], "ผลได้ของ A"),
+        loop("R2", 568, 184, [2,3], "ผลได้ของ B"),
+        loop("B1", 268, 184, [0,4,5,1], "ข้อจำกัดของ A"),
+        loop("B2", 416, 184, [2,4,5,3], "ข้อจำกัดของ B")]
     },
     accidentalAdversaries: {
       nodes: [
@@ -183,7 +201,10 @@
         edge(1, 3, "−", -50, "b"), edge(3, 1, "+", -53, "b"),
         edge(2, 1, "−", 83, "r", { delay: true }), edge(3, 0, "−", 83, "r", { delay: true })
       ],
-      loops: [loop("R1", 340, 183, [0,1]), loop("B1", 209, 114, [0,2]), loop("B2", 471, 252, [1,3]), loop("R2", 350, 82, [0,2,1,3])]
+      loops: [loop("R1", 340, 173, [0,1], "ช่วยกันทำงาน"),
+        loop("B1", 209, 107, [0,2], "A แก้ด่วน", true),
+        loop("B2", 471, 245, [1,3], "B แก้ด่วน", true),
+        loop("R2", 350, 75, [0,2,1,3], "ขัดขากัน")]
     },
     krtThailand: {
       nodes: [
@@ -196,10 +217,30 @@
         edge(2, 3, "−", 46, "r", { delay: true }), edge(3, 4, "−", 35, "r", { inside: true }), edge(4, 1, "+", 34, "r", { inside: true }),
         edge(1, 5, "−", 27, "r"), edge(5, 1, "−", 87, "r", { delay: true })
       ],
-      loops: [loop("B1", 462, 116, [1,2]), loop("R1", 462, 252, [1,2,3,4]), loop("R2", 196, 170, [1,5])]
+      loops: [loop("B1", 462, 116, [1,2], "ผ่อนเกณฑ์"),
+        loop("R1", 462, 241, [1,2,3,4], "ภาระแทรกซ้อน"),
+        loop("R2", 185, 154, [1,5], "ลดงบ PD")]
     },
-    districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน")
+    districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน", ["เพิ่มเวร", "ดูแลชุมชน", "พึ่งโอที"])
   };
+
+  // Follow the arcs around the label, including two-node loops and crossed routes.
+  // The SVG y-axis runs downwards, so positive winding means clockwise.
+  function runsClockwise(label, links, nodes) {
+    let turn = 0;
+    for (const e of links) {
+      const { at } = arc(nodes[e.from], nodes[e.to], e.bend, 0);
+      let a = at(0);
+      for (let i = 1; i <= 16; i++) {
+        const b = at(i / 16);
+        const x1 = a.x - label.x, y1 = a.y - label.y;
+        const x2 = b.x - label.x, y2 = b.y - label.y;
+        turn += Math.atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2);
+        a = b;
+      }
+    }
+    return turn > 0;
+  }
 
   // The same edges drive the drawing, teaching sequence and loop polarity.
   const LOOP_CHECKS = {};
@@ -216,6 +257,7 @@
     LOOP_CHECKS[kind] = loops.map(l => {
       const links = l.route.map((from, i, route) =>
         edges.find(e => e.from === from && e.to === route[(i + 1) % route.length]));
+      l.clockwise = runsClockwise(l, links, nodes);
       const signs = links.map(e => e.sign);
       l.negatives = signs.filter(s => s === "−").length;
       const type = l.negatives % 2 ? "B" : "R";
@@ -253,6 +295,7 @@
     const length = radius * Math.abs(span) * (last - first);
     const large = length > Math.PI * radius ? 1 : 0;
     return {
+      at,
       d: `M${p.x} ${p.y} A${radius} ${radius} 0 ${large} ${bend > 0 ? 1 : 0} ${q.x} ${q.y}`,
       polarity: at(last - (last - first) * Math.min(0.5, signDistance / length), signOffset),
       delay: at(first + (last - first) * (allowDelay && length < 100 ? 0.18 : 0.36))
@@ -318,12 +361,32 @@
     </g>`;
   }
 
-  function renderBadge(l, basic, blank, current) {
-    const tone = l.id === "?" ? "b" : l.id[0].toLowerCase();
-    const r = basic ? 38 : 21;
-    return `<g class="st2-loop${current ? " is-new" : ""}" transform="translate(${l.x} ${l.y})">
-      <circle r="${r}" fill="var(--st2-${tone}-bg)" stroke="var(--st2-${tone}-bd)" stroke-width="1.5"/>
-      <text text-anchor="middle" font-size="${basic ? 36 : 16}" font-weight="800" y="${basic ? 12 : 5.5}" fill="var(--st2-${tone})">${blank ? "?" : l.id}</text>
+  function shortName(name) {
+    const chars = typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter("th").segment(name), part => part.segment)
+      : Array.from(name);
+    return chars.length > 9 ? chars.slice(0, 8).join("") + "…" : name;
+  }
+
+  function renderBadge(l, basic, blank, current, draft) {
+    const tone = blank || draft ? "ink-2" : l.id[0].toLowerCase();
+    const color = `var(--st2-${tone})`;
+    const bg = blank || draft ? "var(--st2-surface-2)" : `var(--st2-${tone}-bg)`;
+    const scale = basic ? 1.9 : l.compact ? 0.76 : 0.9;
+    const nameY = basic ? 65 : l.compact ? 31 : 37;
+    const name = draft ? shortName(l.name) : l.name;
+    const fit = draft && name.length > 5 ? ` textLength="${l.compact ? 48 : 72}" lengthAdjust="spacingAndGlyphs"` : "";
+    const title = [l.id, l.name, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" · ");
+    return `<g class="st2-loop${current ? " is-new" : ""}" transform="translate(${l.x} ${l.y})"
+        data-direction="${l.clockwise ? "cw" : "ccw"}" aria-label="${escapeXml(title)}">
+      <circle r="${scale * 18}" fill="${bg}"/>
+      <g class="st2-loop-arrow" transform="scale(${l.clockwise ? scale : -scale} ${scale})" fill="${color}">
+        <path d="M17.32 10 A20 20 0 1 1 14.14 -14.14" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M19.2 -5.6 L8.6 -12.1 L18.5 -18.6 Z"/>
+      </g>
+      <text class="st2-loop-id" text-anchor="middle" font-size="${basic ? 36 : l.compact ? 14 : 16}" font-weight="800" y="${basic ? 12 : 5.5}" fill="${color}">${escapeXml(l.id)}</text>
+      ${blank ? `<path d="M-27 ${nameY}h54" stroke="var(--st2-muted)" stroke-dasharray="3 3" fill="none"/>` :
+        name ? `<text class="st2-loop-name" text-anchor="middle" y="${nameY}" font-size="${basic ? 21 : l.compact ? 13 : 14}" font-weight="650" fill="${color}"${fit}>${escapeXml(name)}</text>` : ""}
     </g>`;
   }
 
@@ -335,16 +398,19 @@
       ...e, sign: ["+", "−"].includes(answers.signs[i]) ? answers.signs[i] : "?",
       delay: !!answers.delays[i], tone: options.highlight?.includes(i) ? "b" : "k"
     })) : graph.edges;
-    const loops = answers ? graph.loops.map((l, i) => ({
-      ...l, id: ["R", "B"].includes(answers.loops[i]) ? answers.loops[i] : "?"
-    })) : graph.loops;
     const st = options.blank ? Infinity : options.step ?? Infinity;
     const basic = !!graph.width;
     const active = graph.steps[st - 1];
+    const loops = options.hideLoops ? [] : graph.loops.map((l, i) => ({
+      ...l,
+      id: options.blank ? "?" : answers ? (answers.loops[i] || "?") : l.id,
+      name: options.blank ? "" : answers ? (answers.loopNames?.[i]?.trim() || "") : (options.loopNames?.[i] || l.name)
+    })).filter(l => l.step <= st);
     const linkText = edges.filter(e => e.step <= st).map(e =>
       [nodes[e.from].label, e.sign, nodes[e.to].label, e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
     const shown = nodes.filter(n => n.step <= st).map(n => n.label);
-    const alt = options.description || (options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · "));
+    const description = options.description || (options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · "));
+    const alt = [description, ...loops.map(l => [l.id, l.name, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" "))].join(" · ");
     const guides = basic ? edges.filter(e => e.step > st).map(e =>
       `<path d="${arc(nodes[e.from], nodes[e.to], e.bend, 52).d}" stroke="var(--st2-border-strong)"
         stroke-width="2" fill="none" stroke-dasharray="5 7"/>`).join("") : "";
@@ -353,7 +419,7 @@
       ${guides}
       ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, active?.edge === e, options)).join("")}
       ${nodes.map((n, i) => n.step <= st ? renderVariable(n, i, options, active?.node === n, basic) : "").join("")}
-      ${loops.filter(l => !options.hideLoops && l.step <= st).map(l => renderBadge(l, basic, options.blank, l.step === st)).join("")}
+      ${loops.map(l => renderBadge(l, basic, options.blank, l.step === st, !!answers)).join("")}
     </svg>`;
   }
 

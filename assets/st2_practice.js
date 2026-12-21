@@ -8,7 +8,7 @@
   function empty({ edges, loops }) {
     return {
       index: 0, signs: edges.map(() => null), delays: edges.map(() => false),
-      loops: loops.map(() => null)
+      loops: loops.map(() => null), loopNames: loops.map(() => "")
     };
   }
 
@@ -24,18 +24,32 @@
       graph.edges.findIndex(e => e.from === from && e.to === route[(i + 1) % route.length]));
   }
 
+  const directionOf = loop => loop.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา";
+
+  // Keep the full student names readable even if an SVG label is abbreviated.
+  function namedLoops(graph, answers) {
+    const rows = graph.loops.map((loop, i) => {
+      const name = answers.loopNames?.[i]?.trim();
+      if (!name) return "";
+      return `<div><dt>วงที่ ${i + 1} · ${escape(answers.loops[i] || "?")}</dt>
+        <dd>${escape(name)} <small>${directionOf(loop)}</small></dd></div>`;
+    }).join("");
+    return rows ? `<dl class="sw-cld-names" aria-label="ชื่อวงจรของคุณ">${rows}</dl>` : "";
+  }
+
   function draw(kind, labels, answers, highlight = []) {
     const description = svg.graphs[kind].edges.map(({from, to}, i) => {
       const sign = answers.signs[i];
       const direction = sign === "+" ? "ทิศเดียวกัน" : sign === "−" ? "สวนทางกัน" : "ยังไม่ระบุทิศ";
       return `${labels[from]} ไปยัง ${labels[to]} ${direction}${answers.delays[i] ? " มีผลล่าช้า" : ""}`;
     });
-    answers.loops.forEach((choice, i) => description.push(`วงที่ ${i + 1} ${choice || "ยังไม่ระบุ"}`));
     return svg.renderCLD(kind, { labels, annotations: answers, highlight, description: description.join(" · ") });
   }
 
   function preview(draft, kind, labels) {
-    return `<div class="sw-cld-view">${draw(kind, labels, draft.cld || empty(svg.graphs[kind]))}</div>`;
+    const graph = svg.graphs[kind];
+    const answers = draft.cld || empty(graph);
+    return `<div class="sw-cld-view">${draw(kind, labels, answers)}</div>${namedLoops(graph, answers)}`;
   }
 
   function feedback(draft, kind) {
@@ -69,6 +83,7 @@
   function mount(container, draft, kind, labels) {
     const graph = svg.graphs[kind], {edges, loops} = graph;
     const answers = draft.cld || (draft.cld = empty(graph));
+    answers.loopNames ??= loops.map(() => "");
     const total = edges.length + loops.length;
     const names = labels.map(escape);
     const editor = document.createElement("div");
@@ -87,7 +102,8 @@
           <button type="button" data-cld-prev>‹ ย้อน</button>
           <button type="button" data-cld-next></button>
         </div>
-      </div>`;
+      </div>
+      <div class="sw-cld-key"></div>`;
     container.replaceChildren(editor);
     const find = selector => editor.querySelector(selector);
     const view = find(".sw-cld-view");
@@ -110,6 +126,7 @@
       const {index, signs, delays} = answers;
       const highlight = isLink() ? [index] : routeEdges(graph, loops[loopIndex()]);
       view.innerHTML = draw(kind, labels, answers, highlight);
+      find(".sw-cld-key").innerHTML = namedLoops(graph, answers);
       view.querySelectorAll(".st2-link, .st2-loop").forEach((node, i) => {
         node.dataset.cldPick = i;
         if (i === index || highlight.includes(i)) node.classList.add("is-focused");
@@ -145,8 +162,13 @@
         const path = routeEdges(graph, loop).map(i =>
           `${names[edges[i].from]} <b>(${escape(answers.signs[i] || "?")}) →</b>`).join(" ");
         prompt.innerHTML = `<div class="sw-cld-route">${path} ${names[loop.route[0]]}</div>
-          <p>ตามลูกศรจนครบวง ผลที่ย้อนกลับมาเสริมหรือต้านการเปลี่ยนแปลงแรก?</p>
-          ${options("R","เสริมแรง","B","ปรับสมดุล")}`;
+          <p>ไล่ลูกศร${directionOf(loop)}จนครบวง ผลที่ย้อนกลับมาเสริมหรือต้านการเปลี่ยนแปลงแรก?</p>
+          ${options("R","เสริมแรง","B","ปรับสมดุล")}
+          <label class="sw-field">คุณจะตั้งชื่อวงที่ ${loopIndex() + 1} ว่าอะไร?
+            <input type="text" data-cld-name maxlength="64" autocomplete="off"
+              placeholder="ตั้งชื่อสั้น ๆ ให้เห็นว่าอะไรเกิดซ้ำ" value="${escape(answers.loopNames[loopIndex()])}">
+          </label>
+          <small>ลูกศรวงกลมบอกทิศทางที่ไล่อ่าน ส่วน R/B ดูจากผลที่ย้อนกลับมา</small>`;
       }
       update();
     }
@@ -173,9 +195,9 @@
       }
     }
 
-    function record() {
+    function record(keepVisible = true) {
       update();
-      keepControlsVisible();
+      if (keepVisible) keepControlsVisible();
       container.dispatchEvent(new CustomEvent("st2cldchange", {bubbles:true}));
     }
 
@@ -200,6 +222,11 @@
         record();
       }
     });
+    editor.addEventListener("input", e => {
+      if (!e.target.matches("[data-cld-name]")) return;
+      answers.loopNames[loopIndex()] = e.target.value;
+      record(false);
+    });
     editor.addEventListener("change", e => {
       if (e.target === select) show(Number(select.value));
       if (e.target.matches("[data-cld-delay]")) {
@@ -208,7 +235,7 @@
       }
     });
     editor.addEventListener("keydown", e => {
-      if (e.target === select || e.target === view || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.target === select || e.target === view || e.target.matches("[data-cld-name]") || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       advance(e.key === "ArrowRight" ? 1 : -1);

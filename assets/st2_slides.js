@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v4";
+  const ASSET_VER = "20261222st2v5";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -210,7 +210,7 @@
       ${c.k ? `<div class="st2-card-k">${c.k}</div>` : ""}
       <h3>${c.h || ""}</h3>
       ${body}
-      ${c.foot ? `<div style="margin-top:auto;padding-top:6px;font-family:var(--st2-font-mono);font-size:10.5px;color:var(--st2-muted);">${c.foot}</div>` : ""}
+      ${c.foot ? `<div class="st2-card-foot">${c.foot}</div>` : ""}
     </div>`;
   }
 
@@ -319,8 +319,9 @@
         <h3>วิธีอ่านแผนภาพ</h3>
         <p>ตั้งชื่อตัวแปรด้วยคำนามที่เพิ่มหรือลดได้ อ่านลูกศรจากเหตุไปหาผลทีละเส้น โดยให้ปัจจัยอื่นคงที่</p>
         <p>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดจะลดลง (−) แต่อาจใช้เวลา (||)</p>
-        <p><strong>B · ปรับสมดุล</strong> มีลบจำนวนคี่ ผลย้อนกลับมาต้านการเปลี่ยนแปลงแรก ดังภาพ</p>
+        <p><strong>B · ปรับสมดุล</strong> มีลบจำนวนคี่ ผลย้อนกลับมาต้านการเปลี่ยนแปลงแรก</p>
         <p><strong>R · เสริมแรง</strong> มีลบจำนวนคู่รวมถึงศูนย์ เช่น ยิ่งเครียด ยิ่งคิดวน (+) ยิ่งคิดวน ยิ่งเครียด (+)</p>
+        <p class="st2-lesson-tip">ลูกศรวงกลมบอกทิศทางที่อ่านตามเข็มหรือทวนเข็ม ลองตั้งชื่อวงตามสิ่งที่เกิดซ้ำ</p>
       </div>` : `<div class="st2-lesson" aria-live="polite">
         <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${lesson.tag}</span>
         <h3>${lesson.title}</h3><p>${lesson.body}</p>
@@ -350,7 +351,7 @@
         detail = "จะวัดตัวแปรนี้จากอะไรในเรื่อง?";
       } else {
         const closed = graph.loops.filter(l => l.step === step)
-          .map(l => `${l.id} (ลบ ${l.negatives} เส้น)`).join(" และ ");
+          .map(l => `${l.id} · ${esc(l.name)} (${l.clockwise ? "ตามเข็ม" : "ทวนเข็ม"} ลบ ${l.negatives} เส้น)`).join(" และ ");
         title = `${name(graph.nodes[edge.from])} → (${edge.sign}) ${name(graph.nodes[edge.to])}`;
         detail = (edge.sign === "+" ? "เหตุเพิ่ม ผลมีแนวโน้มเพิ่ม" : "เหตุเพิ่ม ผลมีแนวโน้มลด")
           + (edge.delay ? " · || เห็นผลล่าช้า" : "") + (closed ? " · ปิดวง " + closed : "");
@@ -510,10 +511,10 @@
       return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%;">
         ${renderTimerWidget(slide.timerPresetSec || 900, "พักเบรก 15 นาที · กลับมาเวลา 14.20 น.")}
         <div class="st2-div-chips">
-          <span class="st2-chip is-v">Act III ถัดไป: Escalation</span>
-          <span class="st2-chip is-d">Success to the Successful</span>
-          <span class="st2-chip is-b">Tragedy of the Commons + Ostrom</span>
-          <span class="st2-chip is-e">Accidental Adversaries</span>
+          <span class="st2-chip is-v">${esc(DATA.TERMS.escalation.title)}</span>
+          <span class="st2-chip is-d">${esc(DATA.TERMS.successToSuccessful.title)}</span>
+          <span class="st2-chip is-b">${esc(DATA.TERMS.tragedyOfCommons.title)}</span>
+          <span class="st2-chip is-e">${esc(DATA.TERMS.accidentalAdversaries.title)}</span>
         </div>
       </div>`;
     }
@@ -525,7 +526,7 @@
       const verdict = isWin
         ? `<strong style="color:var(--st2-exit);">✓ หลุดพ้นกับดัก!</strong> ผลงานช่วงแรกชะลอตัวลงเหลือ <strong>${res.minEarlyPerf}</strong> (Worse-Before-Better) แต่ Capability ไต่ถึง <strong>${res.finalCap}</strong> และผลงานพุ่งแตะ <strong>${res.finalPerf}</strong>!`
         : isTrap
-        ? `<strong style="color:var(--st2-r);">⚠ ติด Capability Trap!</strong> การเร่งงานระยะสั้นกัดกิน Capability ดิ่งเหลือ <strong>${res.finalCap}</strong> จนผลงานตกลงถาวรเหลือ <strong>${res.finalPerf}</strong>`
+        ? `<strong style="color:var(--st2-r);">⚠ ${esc(DATA.TERMS.capabilityTrap.title)}</strong> การเร่งงานระยะสั้นกัดกิน Capability ดิ่งเหลือ <strong>${res.finalCap}</strong> จนผลงานตกลงถาวรเหลือ <strong>${res.finalPerf}</strong>`
         : `<strong style="color:var(--st2-delay);">◐ ปริ่มขอบเหว:</strong> ระบบประคองตัวได้แต่ยังไม่สร้างขีดความสามารถก้าวกระโดด (Capability = ${res.finalCap}, Performance = ${res.finalPerf}) — ลองลด Work Harder!`;
       return `<div class="st2-sim-grid">
         <div class="st2-sim-controls">
@@ -599,7 +600,7 @@
               }).join("")}
             </div>
             ${isAnswered ? `<div class="st2-quiz-fb ${chosen === q.correct ? "" : "is-wrong"}">
-              <strong>${chosen === q.correct ? "✓ ถูกต้อง!" : "ลองดูโครงสร้างอีกครั้ง:"} ${esc(q.archetype)}</strong><br>${esc(q.explanation)}
+              <strong>${chosen === q.correct ? "✓ ถูกต้อง!" : "ลองดูโครงสร้างอีกครั้ง:"} ${esc(q.archetype)}</strong><br>${esc(q.micro)}<br>${esc(q.explanation)}
             </div>` : `<div class="st2-info-card" style="text-align:center;color:var(--st2-muted);">ให้นักศึกษายกมือโหวต (A / B / C / D) ก่อนกดคลิกเพื่อเปิดเฉลยครับ</div>`}
           </div>
         </div>
@@ -809,7 +810,7 @@
           ${slide.durationMin > 0 ? `<span class="st2-time-badge">⏱ ${slide.durationMin} น.</span>` : `<span class="st2-time-badge">REF / BONUS</span>`}
         </div>
         <h2 class="st2-title">${esc(heading)}</h2>
-        ${!inquiry && slide.subtitle ? `<p class="st2-subtitle">${slide.subtitle}</p>` : ""}
+        ${!inquiry && slide.subtitle ? `<p class="st2-subtitle">${slide.theme ? `<strong>${esc(slide.theme)}</strong> · ` : ""}${slide.subtitle}</p>` : ""}
       </header>`}
       <div class="st2-content">${renderSlideBody(slide, idx)}</div>
       <footer class="st2-ftr">

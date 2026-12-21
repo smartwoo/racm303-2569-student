@@ -1742,3 +1742,19 @@ body.st2-deck-open {
 }
 
 .st2-content > .st2-field-btn { margin-top: 18px; align-self: center; }
+
+.st2-card-foot { margin-top: auto; padding-top: 6px; font: 10.5px var(--st2-font-mono); color: var(--st2-muted); }
+[data-slide-id="s06-atlas-11"] .st2-card-k { font: 600 15px var(--st2-font-display); letter-spacing: normal; }
+[data-slide-id="s06-atlas-11"] .st2-card ul { padding: 0; list-style: none; gap: 9px; }
+[data-slide-id="s06-atlas-11"] .st2-card li { font-size: 14.5px; }
+[data-slide-id="s06-atlas-11"] .st2-card-foot {
+  font: 500 14px/1.5 var(--st2-font-body); color: var(--st2-ink); border-top: 1px solid var(--st2-border-strong);
+}
+.st2-subtitle strong { color: var(--st2-ink); }
+[data-slide-id="s29-at-a-glance"] .st2-table { table-layout: fixed; }
+[data-slide-id="s29-at-a-glance"] th:first-child { width: 3%; }
+[data-slide-id="s29-at-a-glance"] th:nth-child(2) { width: 22%; }
+[data-slide-id="s29-at-a-glance"] th:nth-child(3) { width: 20%; }
+[data-slide-id="s29-at-a-glance"] th:nth-child(4) { width: 34%; }
+[data-slide-id="s29-at-a-glance"] .st2-table td { vertical-align: middle; padding: 3px 8px; line-height: 1.28; font-size: 12px; }
+[data-slide-id="s29-at-a-glance"] .st2-table td:nth-child(4) { color: var(--st2-ink); background: var(--st2-surface); }

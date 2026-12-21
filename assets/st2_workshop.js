@@ -60,9 +60,9 @@
 
     const labels = () => current.items.map((item, i) =>
       draft.names[i]?.trim() || current.items[draft.slots[i]]?.example || item.role);
-    const nameOf = key => slides.find(s => s.svgKind === key)?.title.split(" (")[0] || "ยังไม่แน่ใจ";
+    const nameOf = key => slides.find(s => s.svgKind === key)?.title || "ยังไม่แน่ใจ";
     const options = (key, empty, exclude) => `<option value="">${empty}</option>` +
-      slides.filter(s => s.svgKind !== exclude).sort((a, b) => a.title.localeCompare(b.title)).map(s =>
+      slides.filter(s => s.svgKind !== exclude).sort((a, b) => a.title.localeCompare(b.title, "th")).map(s =>
         `<option value="${s.svgKind}" ${s.svgKind === key ? "selected" : ""}>${escape(nameOf(s.svgKind))}</option>`).join("");
     const answer = (key, label) => draft.notes[key]?.trim()
       ? `<p class="sw-observation"><strong>${label}</strong> · ${escape(draft.notes[key])}</p>` : "";
@@ -237,11 +237,12 @@
       find('[data-action="compare"]').hidden = draft.revealed;
       if (!draft.revealed) return;
       const sample = window.RACM_ST2_SVG.renderCLD(kind, {
-        uid: "sw-example", labels: current.items.map(item => item.example)
+        uid: "sw-example", loopNames: current.loopNames, labels: current.items.map(item => item.example)
       });
       feedback.innerHTML = `<div>
         <span class="sw-kicker">${draft.guess === kind ? "มองเห็นแม่แบบเดียวกัน" : "ลองพิจารณาอีกคำอธิบาย"}</span>
-        <h3>${escape(slides[kinds.indexOf(kind)].title)}</h3>
+        <h3>${escape(nameOf(kind))}</h3>
+        <p><strong>${escape(window.RACM_ST2_DATA.TERMS[kind].micro)}</strong></p>
         <p>${escape(current.reason)}</p>
         <p>นี่เป็นวิธีหนึ่งในการอธิบายเหตุการณ์บนป้าย ถ้าใช้เรื่องจากพื้นที่ ลองตรวจสมมติฐานของคุณกับคนที่เกี่ยวข้อง</p>
         ${source()}
