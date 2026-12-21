@@ -4939,6 +4939,7 @@
       const isHol = s.category === "HOLIDAY";
       const tStatus = getSessionTemporalStatus(s, eff, nowInfo);
       const trEl = document.createElement("tr");
+      trEl.dataset.calSessionId = s.id;
       trEl.className = `sched-tbl-row cat-row-${s.category}${tStatus === "past" ? " is-past-event" : tStatus === "live" ? " is-live-event" : ""}`;
 
       // 1. Date & Time
@@ -5415,7 +5416,7 @@
 
   function buildIcsCalendarString(sessions, calName) {
     const ctx = getActivePersonalContext();
-    const stamp = "20261221T062500Z";
+    const stamp = "20261221T073000Z";
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -5446,7 +5447,7 @@
       lines.push(`UID:${s.id}@racm303-2569.mahidol.ac.th`);
       lines.push(`DTSTAMP:${stamp}`);
       if (s.id === "w5-d2-hs-exam" || s.id === "w5-d3-panel-homeless" || s.id === "w5-d4-policy") lines.push("SEQUENCE:2");
-      else if (s.id === "w3-d3-dhs-panel") lines.push("SEQUENCE:1");
+      else if (s.id === "w3-d3-dhs-panel" || s.id === "w6-d2-pres-hs-am" || s.id === "w6-d2-pres-hs-pm" || s.id === "w6-d2-sg13" || s.id === "w6-d3-pres-ep") lines.push("SEQUENCE:1");
 
       if (eff.isAllDay) {
         const dStart = eff.startISO.replace(/-/g, "");
@@ -40752,7 +40753,7 @@
         isBuiltInOrientation: true,
         fileName: `Slide ปฐมนิเทศรายวิชา (${orCount} สไลด์ · 16:9)`,
         pptxHref: "exports/pptx/RACM303_2569_Orientation_Slides.pptx",
-        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf",
+        pdfHref: "exports/pdf/RACM303_2569_Orientation_Slides.pdf?v=20261221phc5",
         uploadedBy: "อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์",
         uploadedAt: "ประจำรายวิชา 2569"
       };
