@@ -394,14 +394,14 @@
     const {nodes} = graph;
     const answers = options.annotations;
     // A draft must not inherit the example's colors, delays, signs or loop types.
-    const edges = answers ? graph.edges.map((e, i) => ({
+    const edges = answers ? graph.edges.slice(0, options.edgeLimit).map((e, i) => ({
       ...e, sign: ["+", "−"].includes(answers.signs[i]) ? answers.signs[i] : "?",
       delay: !!answers.delays[i], tone: options.highlight?.includes(i) ? "b" : "k"
     })) : graph.edges;
     const st = options.blank ? Infinity : options.step ?? Infinity;
     const basic = !!graph.width;
     const active = graph.steps[st - 1];
-    const loops = options.hideLoops ? [] : graph.loops.map((l, i) => ({
+    const loops = options.hideLoops ? [] : graph.loops.slice(0, options.loopLimit).map((l, i) => ({
       ...l,
       id: options.blank ? "?" : answers ? (answers.loops[i] || "?") : l.id,
       name: options.blank ? "" : answers ? (answers.loopNames?.[i]?.trim() || "") : (options.loopNames?.[i] || l.name)
@@ -418,7 +418,7 @@
       xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(alt)}">${defs(uid)}
       ${guides}
       ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, active?.edge === e, options)).join("")}
-      ${nodes.map((n, i) => n.step <= st ? renderVariable(n, i, options, active?.node === n, basic) : "").join("")}
+      ${nodes.map((n, i) => n.step <= st ? renderVariable(n, i, options, active?.node === n || options.focusNode === i, basic) : "").join("")}
       ${loops.map(l => renderBadge(l, basic, options.blank, l.step === st, !!answers)).join("")}
     </svg>`;
   }

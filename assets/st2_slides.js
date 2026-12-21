@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v5";
+  const ASSET_VER = "20261222st2v6";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -234,6 +234,12 @@
   const investigating = slide => isCase(slide) && !state.exportMode && state.subStep < slide.maxSteps;
   const storyGraph = slide => window.RACM_ST2_TRENDS.storyGraph(slide.svgKind);
 
+  const archetypes = DATA.SLIDES.filter(isCase);
+  const reflection = slide => window.RACM_ST2_REFLECTION?.[slide.svgKind];
+  const worksheetPage = slide => 8 + archetypes.indexOf(slide);
+  const writerButton = (kind = "") => state.exportMode ? "" :
+    `<button type="button" class="st2-btn st2-field-btn" data-st2-write="${kind}">ฝึกเขียน CLD ทีละคำถาม</button>`;
+
   function renderInquiry(slide, step) {
     const first = step === 1;
     return `<div class="st2-arch-grid st2-inquiry">
@@ -241,7 +247,7 @@
         <span class="st2-lesson-count">เหตุการณ์สมมติ · ชวนคุยจากภาคสนาม</span>
         <p>${esc(slide.openingStory)}</p>
         <div class="st2-scene-foot">${first ? "เล่าใจความให้เพื่อนฟังใน 2–3 ประโยค แล้วลองตั้งสมมติฐานแรก" :
-          "ลองร่างกราฟลงกระดาษ บนแกนเวลาเดียวกัน ทำเครื่องหมายตรงช่วงที่แนวโน้มเปลี่ยน"}</div>
+          "ก่อนตั้งชื่อตัวแปรแรก · " + esc(reflection(slide).nodes[0])}</div>
       </div>
       <div class="st2-lesson" aria-live="polite">
         <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${first ? "จับใจความและหาตัวแปร" : "Behavior Over Time"}</span>
@@ -253,13 +259,14 @@
     </div>`;
   }
 
-  function nextQuestion(graph, step) {
+  function nextQuestion(slide, graph, step) {
+    const guide = reflection(slide);
     const next = graph.steps[step];
-    if (!next) return "วงจรไหนอธิบายจุดเปลี่ยนของกราฟได้ ลองเสนอแม่แบบที่เป็นไปได้และวิธีเข้าไปแก้ปัญหา";
-    if (next.node) return "ถ้าจะเล่าเรื่องให้ครบ ยังขาดตัวแปรใดอีก ตัวแปรนั้นเปลี่ยนตามอะไร?";
+    if (!next) return esc(guide.beliefs[0]) + " " + esc(guide.beliefs[1]);
+    if (next.node) return esc(guide.nodes[graph.nodes.indexOf(next.node)]);
     const {from, to} = next.edge;
     const name = i => esc(graph.nodes[i].label.replace(/\n/g, " "));
-    return `ถ้า “${name(from)}” เพิ่ม โดยที่อย่างอื่นคงเดิม “${name(to)}” จะเพิ่มหรือลด และจะเห็นผลเมื่อไร?`;
+    return `<strong>${name(from)} → ${name(to)}</strong><br>${esc(guide.edges[graph.edges.indexOf(next.edge)])} ถ้าเหตุเพิ่ม ผลจะเปลี่ยนทางใดและเมื่อไร?`;
   }
 
   function renderWalkthrough(slide, step) {
@@ -270,12 +277,12 @@
       <div class="st2-arch-rail">
         <div class="st2-plot">${storyGraph(slide)}</div>
         <div class="st2-info-card is-case">
-          <strong class="st2-ic-lbl">ทวนเรื่องจากพื้นที่</strong>
-          <p>${esc(slide.openingStory)}</p>
+          <strong class="st2-ic-lbl">${graph.loops.some(l => l.step === step) ? "ปิดวงแล้ว ลองอธิบาย" : "ทวนเรื่องจากพื้นที่"}</strong>
+          <p>${esc(graph.loops.map((loop,i) => loop.step === step ? reflection(slide).loops[i] : "").filter(Boolean).join(" ") || slide.openingStory)}</p>
         </div>
         <div class="st2-info-card is-exit">
-          <strong class="st2-ic-lbl">${last ? "เล่าตามลูกศรกลับไปที่จุดเริ่ม" : "ลองทำนายก่อนเปิดขั้นต่อไป"}</strong>
-          <p>${nextQuestion(graph, step)}</p>
+          <strong class="st2-ic-lbl">${last ? "เบื้องหลังการตัดสินใจ" : "ชวนคิดก่อนวาดขั้นต่อไป"}</strong>
+          <p>${nextQuestion(slide, graph, step)}</p>
         </div>
         <button type="button" class="st2-btn is-active" data-st2-step="${state.subStep + 1}">
           ${last ? "เปิดชื่อแม่แบบและแนวทางแก้" : graph.steps[step].edge ? "เปิดลูกศรถัดไป" : "เปิดตัวแปรถัดไป"} →</button>
@@ -286,7 +293,23 @@
   for (const slide of DATA.SLIDES) {
     if (slide.lessons) slide.maxSteps = slide.lessons.length;
     if (SVG.graphs[slide.svgKind]) {
-      slide.maxSteps = SVG.graphs[slide.svgKind].steps.length + (isCase(slide) ? caseSteps + 1 : 0);
+      const graph = SVG.graphs[slide.svgKind];
+      slide.maxSteps = graph.steps.length + (isCase(slide) ? caseSteps + 1 : 0);
+      const guide = reflection(slide);
+      if (guide) {
+        // Use the same prompt sequence in the notes drawer and offline presenter notes.
+        const list = rows => rows.map((q,i) => `${i+1}. ${q}`).join("\n");
+        slide.notes.prompt += [
+          "", `ฝึกเขียน CLD · ใบงานหน้า ${worksheetPage(slide)}`,
+          "1 · เรื่องใดเกิดซ้ำแม้เราพยายามแก้แล้ว แนวโน้มเปลี่ยนไปอย่างไร?",
+          "2 · ตั้งชื่อตัวแปรที่วัดได้", list(guide.nodes),
+          "3 · ถ้าเหตุเพิ่ม ผลจะเปลี่ยนทางใด เมื่อไร? ใส่ + หรือ − และ || ตรงที่รอผล",
+          list(guide.edges.map((q,i) => `ตัวแปร ${graph.edges[i].from+1} → ${graph.edges[i].to+1} · ${q}`)),
+          "4 · ตามลูกศรกลับมาที่จุดเริ่ม ระบุ R/B และตั้งชื่อวง", list(guide.loops),
+          "5 · ทบทวนความเชื่อ", ...guide.beliefs, "6 · " + guide.goal, "7 · " + guide.change,
+          "ดัดแปลงจาก Stroh & Paul (2025), Systems Thinking for Climate Action, หน้า 33–44"
+        ].join("\n");
+      }
     }
   }
 
@@ -344,11 +367,11 @@
       const {node, edge} = active || {};
       let title, detail;
       if (debrief) {
-        title = "ถ้าลองปรับตรงนี้ อีกหกเดือนจะเกิดอะไรขึ้น?";
+        title = esc(reflection(slide).change);
         detail = "เราจะดูอะไรเพื่อรู้ว่าดีขึ้น และต้องระวังผลข้างเคียงใด?";
       } else if (node) {
         title = `ตัวแปร · ${name(node)}`;
-        detail = "จะวัดตัวแปรนี้จากอะไรในเรื่อง?";
+        detail = "เขียนเป็นคำนามที่เพิ่มหรือลดได้ แล้วระบุว่าจะวัดจากอะไร";
       } else {
         const closed = graph.loops.filter(l => l.step === step)
           .map(l => `${l.id} · ${esc(l.name)} (${l.clockwise ? "ตามเข็ม" : "ทวนเข็ม"} ลบ ${l.negatives} เส้น)`).join(" และ ");
@@ -393,6 +416,7 @@
           ${state.exportMode ? "" : `<div class="st2-actions">
             <button type="button" class="st2-btn is-active" data-st2-go="1">เริ่มจากพื้นฐาน CLD →</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
+            ${writerButton()}
           </div>`}
           <div class="st2-cover-meta">
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
@@ -443,7 +467,7 @@
         ${renderMap(slide, step)}
         <div class="st2-arch-rail">
           <div class="st2-bot-box">
-            <div class="st2-bot-title"><span>Behavior Over Time (BOT)</span><span>พลวัตตามเวลา</span></div>
+            <div class="st2-bot-title"><span>Behavior Over Time (BOT)</span><span>${state.exportMode ? `ฝึกวาด CLD · ใบงานหน้า ${worksheetPage(slide)}` : "พลวัตตามเวลา"}</span></div>
             ${SVG.renderBOT(slide.botKind)}
           </div>
           <div class="st2-info-card is-case">
@@ -458,7 +482,9 @@
             <strong class="st2-ic-lbl">★ จุดคานงัด / ทางออก</strong>
             <p>${slide.leverage}</p>
           </div>
-          ${fieldButton(slide.svgKind, "ลองฝึกกับป้ายภาคสนาม")}
+          ${state.exportMode ? "" : `<div class="st2-actions st2-case-actions">
+            ${writerButton(slide.svgKind)}${fieldButton(slide.svgKind, "ฝึกกับป้าย")}
+          </div>`}
         </div>
       </div>`;
     }
@@ -827,7 +853,7 @@
       <a href="${PDF_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์การสอน (16:9)</span><span class="st2-dd-tag">PDF</span></a>
       <a href="${PPTX_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์พร้อม Notes</span><span class="st2-dd-tag">PPTX</span></a>
       <a href="${PDF_SUMMARY_HREF}" target="_blank" rel="noopener"><span>ใบสรุปผู้เรียน (11 แม่แบบ)</span><span class="st2-dd-tag">PDF</span></a>
-      <a href="${PDF_WORKSHEET_HREF}" target="_blank" rel="noopener"><span>ใบงาน Ex. A–C (Kim &amp; Anderson)</span><span class="st2-dd-tag">PDF</span></a>
+      <a href="${PDF_WORKSHEET_HREF}" target="_blank" rel="noopener"><span>ใบงาน A–C และฝึกวาด CLD 11 แม่แบบ</span><span class="st2-dd-tag">PDF</span></a>
       ${ROLE === "faculty" ? `<a href="${PDF_FACKEY_HREF}" target="_blank" rel="noopener" style="color:#dc2626;font-weight:700;"><span>🔒 คู่มืออาจารย์ &amp; เฉลย</span><span class="st2-dd-tag">FAC</span></a>` : ""}
     `;
 
@@ -948,6 +974,9 @@
       if (state.subStep === 1) state.mapZoom = false;
       render();
     }));
+
+    modal.querySelectorAll("[data-st2-write]").forEach(b => b.addEventListener("click", () =>
+      window.RACM_ST2_WRITER.open(modal, b.dataset.st2Write)));
 
     modal.querySelectorAll("[data-st2-field]").forEach(b => b.addEventListener("click", () => {
       window.RACM_ST2_WORKSHOP.open(modal, b.dataset.st2Field, kind => {
@@ -1116,7 +1145,7 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h === "st2-field" || h === "st2-cld" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
@@ -1181,6 +1210,14 @@
     if (params.get("st2_export") === "1") {
       const idx = Number(params.get("slide") || 0);
       open(idx, { exportMode: true, theme: params.get("theme") || "light" });
+      return;
+    }
+    const writing = h.match(/^st2-reflection(?:-([1-9]|1[01]))?$/);
+    if (writing) {
+      setTimeout(() => {
+        open(0);
+        window.RACM_ST2_WRITER.open(document.getElementById("st2DeckModal"), archetypes[Number(writing[1])-1]?.svgKind);
+      }, 60);
       return;
     }
     if (h === "st2-field" || h === "st2-cld") {

@@ -31,6 +31,21 @@
 .sw-cld-view svg { width: 100%; height: auto; display: block; }
 .sw-cld-view.is-large svg { min-width: 760px; }
 .sw-cld-view:focus-visible { outline: 2px solid var(--st2-b); }
+.sw-cld-reflection {
+  border-top: 1px solid var(--st2-border);
+  padding: 10px 4px 2px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sw-cld-reflection strong { color: var(--st2-b); font-size: 14px; }
+.sw-cld-map .sw-cld-reflection details { margin-top: 6px; font-size: 15px; }
+.sw-cld-reflection .sw-field { margin-top: 8px; }
+.sw-cld-reasons { text-align: left; overflow-wrap: anywhere; font-size: 15px; }
+.sw-cld-reasons dl { margin: 6px 0; }
+.sw-cld-reasons dl > div { border-top: 1px solid var(--st2-border); padding: 8px 0; }
+.sw-cld-reasons dt { color: var(--st2-ink-2); }
+.sw-cld-reasons strong { display: block; color: var(--st2-ink); }
+.sw-cld-reasons dd { margin: 6px 0 0; white-space: pre-wrap; }
 .sw-cld-view .st2-loop-id { fill: var(--st2-ink); }
 .sw-cld-editor :is(.st2-link, .st2-loop) { cursor: pointer; }
 .sw-cld-editor .st2-link:not(.is-focused) { opacity: .58; }

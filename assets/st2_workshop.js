@@ -45,6 +45,7 @@
         <small>ถ้าฝึกครั้งแรก ลองป้าย 01 คิวรับยา คู่กับ
           <a href="${window.RACM_ST2_DECK.worksheetHref}#page=6" target="_blank" rel="noopener">ใบงานหน้า 6–7 ↗</a>
         </small>
+        ${button("writer", "มีเรื่องของตัวเองแล้ว? เลือกแม่แบบเพื่อฝึกเขียน CLD ›")}
         <div class="sw-tiles">
           ${kinds.map((key, i) => `
             <button type="button" class="sw-tile" data-kind="${key}">
@@ -74,7 +75,8 @@
     </details>`;
     const source = () => `<small class="sw-source">ดัดแปลงคำถามจาก
       <a href="https://thesystemsthinker.com/wp-content/uploads/2016/03/Systems-Archetypes-Basics-WB002E.pdf" target="_blank" rel="noopener">Kim &amp; Anderson (1998) · Systems Archetype Basics ↗</a>
-      ${current.section ? `บทที่ ${current.section} และ 10–11` : "บทที่ 10–11 · ใช้กับแม่แบบเสริมของ ST2"}</small>`;
+      ${current.section ? `บทที่ ${current.section} และ 10–11` : "บทที่ 10–11 · ใช้กับแม่แบบเสริมของ ST2"}
+      · คำถามสะท้อนคิดประยุกต์จาก Stroh &amp; Paul (2025) หน้า 33–44</small>`;
 
     function reflect() {
       return `<div class="sw-reflect">
@@ -253,11 +255,14 @@
     }
 
     function forecast() {
+      const guide = window.RACM_ST2_REFLECTION[kind];
       return `<h2 id="st2WorkTitle">ถ้ายังทำแบบเดิมต่อไป จะเกิดอะไรขึ้น?</h2>
         ${story()}
         <div class="sw-reflect sw-section">
           <div>${window.RACM_ST2_TRENDS.preview(draft, labels())}${answer("pattern", "สิ่งที่เห็น")}${otherLens()}${answer("other", "อีกมุมที่เสนอ")}</div>
           <div class="sw-infer">
+            ${note("because", guide.beliefs[0], "เราเลือกทำแบบนี้เพราะเชื่อว่า…")}
+            ${note("avoid", guide.beliefs[1], "เรายังไม่เลือกอีกทางเพราะเชื่อว่า…")}
             ${note("future", current.future, "ในอีก… ถ้ายัง… ตัวแปรที่น่าจะเปลี่ยนก่อนคือ… เพราะ…", 3)}
             ${note("nextPattern", "แม่แบบใดอาจเกิดตามมา หรือวงเดิมจะยังคงอยู่?", "สิ่งที่จะช่วยแยกสองความเป็นไปได้นี้คือ…", 3)}
           </div>
@@ -270,6 +275,7 @@
         <div class="sw-reflect sw-section">
           <div>${myMap()}${answer("future", "สิ่งที่คาดว่าจะเกิด")}${answer("observation", "สิ่งที่คุณพบ")}</div>
           <div class="sw-infer">
+            ${note("goal", window.RACM_ST2_REFLECTION[kind].goal, "สิ่งที่อยากเห็นคือ… เพื่อให้เกิดขึ้น เรายอม…")}
             ${note("leverage", current.leverage, "ชวน… ลองปรับ… เพราะจะเปลี่ยนผลของ… ต่อ…")}
             ${note("test", "คุณจะรู้ได้อย่างไรว่าวิธีนี้ได้ผล หรือมีผลข้างเคียง?", "ติดตาม… หลังจาก… แล้วเทียบกับ…")}
             ${note("transfer", current.transfer, "เหตุการณ์ที่คล้ายกันคือ… สิ่งที่ต่างคือ… ฉันจะกลับไปถาม…")}
@@ -288,6 +294,7 @@
         ${answer("evidence", "หลักฐาน")}
         ${otherLens()}
         ${answer("other", "หลักฐานที่ต้องตรวจเพิ่ม")}${answer("future", "สิ่งที่อาจเกิด")}${answer("nextPattern", "แม่แบบถัดไป")}
+        ${answer("because", "ความเชื่อที่ทำให้เราเลือกทำ")}${answer("avoid", "ความเชื่อที่ทำให้ลังเล")}${answer("goal", "ผลที่อยากเห็นและสิ่งที่ยอมแลก")}
         ${answer("leverage", "จุดที่อยากเปลี่ยน")}${answer("test", "วิธีติดตาม")}${answer("transfer", "นำกลับไปใช้ในพื้นที่")}
         <small>ลองผลัดกันเล่าจากกราฟและวงจร แล้วให้เพื่อนชี้ลูกศรที่อยากตรวจสอบ คำตอบจะหายเมื่อรีเฟรชหรือปิดหน้าเว็บ</small>
         ${source()}`;
@@ -357,6 +364,9 @@
       if (slot !== undefined) return place(Number(slot), selected);
       switch (action) {
         case "close": return dialog.close();
+        case "writer":
+          dialog.close();
+          return window.RACM_ST2_WRITER.open(modal);
         case "pick": draft = null; break;
         case "random": return choose(kinds[Math.floor(Math.random() * kinds.length)]);
         case "reset":

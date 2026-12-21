@@ -1,0 +1,85 @@
+.st2-note-block p { white-space: pre-line; }
+.st2-workshop [data-action="writer"] { margin-top: 9px; text-align: left; background: var(--st2-b-bg); }
+/* The writer reuses the fieldwork dialog and the same CLD controls. */
+.st2-slide .st2-case-actions { gap: 8px; flex-wrap: nowrap; }
+.st2-slide .st2-case-actions .st2-btn { flex: 1 1 auto; padding-inline: 8px; }
+.st2-slide .st2-case-actions .st2-btn[data-st2-write] { background: #1d4ed8; color: white; }
+.st2-case-actions .st2-btn:hover { filter: brightness(1.12); }
+.st2-writer .sw-body { overflow-wrap: anywhere; }
+.st2-writer .wr-families {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.wr-families section { --family: var(--st2-b); }
+.wr-families section:nth-child(2) { --family: var(--st2-r); }
+.wr-families section:nth-child(3) { --family: var(--st2-vio); }
+.st2-writer .wr-families h3 {
+  font-size: 17px;
+  color: var(--family);
+  padding: 6px 0 12px;
+  border-bottom: 2px solid;
+}
+.st2-writer .wr-families button {
+  border-bottom: 1px solid var(--st2-border);
+  padding: 14px 4px;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px 1fr auto;
+  gap: 6px;
+}
+.st2-writer .wr-families button:hover { background: var(--st2-surface-2); }
+.wr-families button span { color: var(--family); font: 600 14px var(--st2-font-mono); }
+.st2-writer .wr-families button small { margin: 0; font: 400 14px/1.4 var(--st2-font-body); }
+.wr-families button em { color: var(--family); font-style: normal; font-weight: 600; }
+.wr-split { display: grid; gap: var(--pad); grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); align-items: start; }
+.st2-writer .wr-split h2 { font-size: 23px; }
+.wr-board {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--st2-border);
+  border-radius: 16px;
+  background: var(--st2-surface);
+}
+.wr-map svg, .wr-reference svg { width: 100%; max-width: 760px; display: block; margin-inline: auto; }
+.wr-map .st2-variable { animation: none; }
+.wr-slots { display: flex; justify-content: center; gap: 7px; margin-top: 14px; }
+.st2-writer .wr-slots button {
+  font: 600 14px/1.3 var(--st2-font-mono);
+  flex: 1; max-width: 72px;
+  padding-block: 9px;
+  border: 1px solid var(--st2-border-strong);
+  border-radius: 8px;
+  color: var(--st2-b);
+}
+.st2-writer .wr-slots button[aria-current] { color: white; background: #1d4ed8; }
+.st2-writer .sw-infer .sw-recall { margin: 0; }
+.st2-writer .sw-scene p { font-size: 17px; }
+.st2-writer summary { cursor: pointer; color: var(--st2-b); font-weight: 600; }
+.st2-writer .wr-selected .st2-link:not(.wr-focus) { opacity: .48; }
+.wr-selected .wr-focus .st2-arc { stroke: var(--st2-b); stroke-width: 4px; }
+.wr-selected .wr-focus text { fill: var(--st2-b); }
+.wr-results p { margin-bottom: 12px; }
+.st2-writer .sw-body:has(.sw-practice) h2 { font-size: 21px; }
+.st2-writer .sw-body:has(.sw-practice) .sw-cld-editor { margin-bottom: 0; }
+.st2-writer .sw-source { font-size: 13px; }
+.st2-writer footer span { flex: 1; }
+.st2-writer .sw-infer .sw-observation { font-size: 15px; }
+@media (max-width: 860px) {
+  .st2-writer .wr-families { grid-template-columns: 1fr; }
+  .st2-writer .wr-families button { padding-block: 10px; }
+  .st2-writer .wr-split { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .st2-writer .wr-split h2 { font-size: 20px; }
+  .st2-writer .wr-board { padding: 8px; }
+  .st2-writer .wr-map svg { max-height: 215px; }
+  .st2-writer .wr-slots { margin-top: 4px; }
+  .st2-writer .sw-body:has(.sw-practice) h2 { font-size: 18px; }
+  .st2-writer .sw-infer { gap: 9px; }
+}
+@media (max-width: 460px) {
+  .st2-slide .st2-case-actions { flex-wrap: wrap; }
+  .st2-writer .sw-button { padding-inline: 8px; }
+}
