@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v11";
+  const ASSET_VER = "20261222st2v12";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -287,8 +287,8 @@
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
     const labels = {
-      stories: ["ชวนคิด"], orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
-      tension: ["ความจริงวันนี้", "ช่องว่าง"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
+      orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
+      tension: ["ความจริงวันนี้", "ช่องว่าง", "เปลี่ยนมุมมอง"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
       quote: ["ชวนคิด"]
     };
     if (labels[slide.layout]?.[state.subStep - 1]) return labels[slide.layout][state.subStep - 1];
@@ -452,7 +452,7 @@
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote"];
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic"];
 
   function orientationGraphic(outward) {
     // Inward pressure and outward initiative. These arrows are not CLD links.
@@ -483,7 +483,7 @@
     const stage = Math.min(step, slide.maxSteps || 1);
     const prompt = flow.prompts?.[stage - 1];
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
-    if (layout === "stories") return renderOpening(stage === 2);
+    if (layout === "stories") return renderOpening();
     if (layout === "agenda") return `<section class="st2-plan">
       <h2>${esc(title)}</h2>
       <div class="st2-plan-list">${agenda.map((a,i) => `<button type="button" data-st2-go="${a.index}">
@@ -512,14 +512,29 @@
       content = `<div class="st2-tension"><div class="st2-gap">
         ${endpoint(0,"Vision, Mission, Values")}
         <div class="st2-range" ${hidden(3)}>
-          <svg width="36" height="140" viewBox="0 0 36 140" aria-hidden="true">
+          <svg width="36" height="168" viewBox="0 0 36 140" aria-hidden="true">
             <path fill="currentColor" d="M18 0L32 24H21V116H32L18 140L4 116H15V24H4Z"/>
           </svg>
-          <b>แรงตึงเชิงสร้างสรรค์ <span lang="en">(Creative Tension)</span></b>
+          <div class="st2-reframe">
+            <div><b>ช่องว่าง <span lang="en">(Gap)</span></b>${esc(slide.rows[2][1])}</div>
+            <div ${hidden(4)}><b>โอกาสในการพัฒนา <span lang="en">(Opportunity for Improvement: OFI)</span></b>${esc(slide.rows[3][1])}</div>
+          </div>
         </div>
         ${endpoint(1,"Current Reality")}
       </div><div class="st2-gap-questions">${slide.rows.map(([t,,q],i) =>
         `<div ${hidden(i+1)}><strong>${t}</strong><p>${q}</p></div>`).join("")}</div></div>`;
+    } else if (layout === "fixesComic") {
+      content = `<div class="st2-fixes-review">
+        <figure>
+          <div class="st2-net-art">
+            <img src="${slide.captionImage}" width="700" height="533" alt="${esc(slide.alt)}">
+            <img src="${slide.image}" width="700" height="533" alt="">
+          </div>
+          <figcaption><a href="${slide.url}" target="_blank" rel="noopener">${esc(slide.credit)}</a></figcaption>
+        </figure>
+        <div class="st2-fixes-questions">${slide.questions.map(([label,q]) =>
+          `<div><h3>${esc(label)}</h3><p>${esc(q)}</p></div>`).join("")}</div>
+      </div>`;
     } else if (layout === "iceberg") {
       content = `<div class="st2-ice">
         <figure><img src="${flow.image}" width="560" height="480" alt="ยอดภูเขาน้ำแข็งอยู่เหนือผิวน้ำ ส่วนรูปแบบและโครงสร้างอยู่ลึกลงไป">
@@ -547,33 +562,20 @@
     return `<section class="st2-study is-${layout}">
       <header><div lang="en">${partNumber(part)} &nbsp; / &nbsp; ${esc(subtitle)}</div><h2>${esc(title)}</h2></header>
       <div class="st2-study-figure">${content}</div>
-      <div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "จุดคานงัด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>
+      ${prompt ? `<div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "จุดคานงัด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>` : ""}
     </section>`;
   }
 
 
-  function renderOpening(reveal) {
+  function renderOpening() {
     const o = DATA.OPENING;
     return `<div class="st2-opening">
       <h2>${esc(o.title)} <span lang="en">${esc(o.subtitle)}</span></h2>
-      <div class="st2-opening-pair">
-        <div>
-          <div class="st2-headlines">
-            <div class="st2-news-logo" lang="en" aria-hidden="true"><b>BREAKING</b><b>NEWS</b></div>
-            ${o.headlines.map(h => `<p>${esc(h)}</p>`).join("")}
-          </div>
-          <small>${esc(o.source)}</small>
-        </div>
-        <figure>
-          <img src="${o.image}" width="700" height="533" alt="${esc(o.alt)}">
-          <figcaption>${esc(o.caption)}</figcaption>
-          <small><a href="${o.url}" target="_blank" rel="noopener">${esc(o.credit)}</a></small>
-        </figure>
+      <div class="st2-headlines">
+        <div class="st2-news-logo" lang="en" aria-hidden="true"><b>BREAKING</b><b>NEWS</b></div>
+        ${o.headlines.map(h => `<p>${esc(h)}</p>`).join("")}
       </div>
-      <div class="st2-story-prompt" aria-live="polite">
-        <strong>${reveal ? "ผลย้อนกลับ" : "ชวนคุย"}</strong>
-        <span>${esc(reveal ? o.bridge : o.prompt)}</span>
-      </div>
+      <small>${esc(o.source)}</small>
     </div>`;
   }
 
@@ -599,10 +601,7 @@
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
           </div>
         </div>
-        ${state.exportMode ? `<div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>` : `<div class="st2-cover-art">
-          <img class="st2-news-cover" width="700" height="533" src="${DATA.OPENING.image}" alt="${esc(DATA.OPENING.alt)}">
-          <a class="st2-news-source" href="${DATA.OPENING.url}" target="_blank" rel="noopener">${esc(DATA.OPENING.credit)}</a>
-        </div>`}
+        <div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>
       </div>`;
     }
 
