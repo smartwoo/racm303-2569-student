@@ -40,7 +40,8 @@
   const hospital = "bg_01_bedside_horizon.jpg";
   const sessionMeta = "วันพุธที่ 23 ธันวาคม 2569  ·  09.00–12.00 น.";
   const enTitle = "Beyond Health System Silos: Redesigning Health Systems for Equity";
-  const title = "ทลายกรอบระบบสุขภาพแยกส่วนเพื่อความเป็นธรรม";
+  const titleLines = ["ทลายกรอบต่างคนต่างทำ", "เพื่อความเป็นธรรมทางสุขภาพ"];
+  const title = titleLines.join(" ");
   const team = "ผ่านบทเรียนคนไร้บ้านโดยทีม “สุขภาวะข้างถนน”";
   const details = "ห้อง 2C2-03 ชั้น 2 อาคารพรีคลินิก";
   const dialogue = "วิทยากรทั้ง 4 ท่านร่วมเล่าประสบการณ์จริง เสริมมุมมองและแลกเปลี่ยนกันได้ทุกประเด็น";
@@ -167,7 +168,7 @@
     const body = () => {
       switch (slide.layout) {
         case "cover":
-          return `<h2>ทลายกรอบระบบสุขภาพ<br>แยกส่วน<wbr><span>เพื่อความเป็นธรรม</span></h2>
+          return `<h2>${esc(titleLines[0])}<br><span>${esc(titleLines[1])}</span></h2>
             ${lead(team)}
             <p class="pe-en">Beyond Health System Silos:<br>Redesigning Health Systems for Equity</p>
             <div class="pe-meta">${sessionMeta}<br>${details} · เช็กชื่อ</div>`;
@@ -210,7 +211,7 @@
     sessionLimitMin: 180, sessionMeta, shortTitle: "สุขภาวะข้างถนน", seriesTag: "RACM 303 · HEALTH EQUITY",
     title: `${enTitle} — ${title} ${team}`, moderator, slides, render,
     qaTargets: ["วิทยากรทุกท่าน", "นพ.อานนท์", "อ.อนรรฆ", "รศ. ภญ. ดร.ยุพดี", "คุณเกตุแก้ว"],
-    pdfHref: "exports/pdf/RACM303_2569_Panel_Health_Equity.pdf?v=20261223panel1",
-    pptxHref: "exports/pptx/RACM303_2569_Panel_Health_Equity.pptx?v=20261223panel1"
+    pdfHref: "exports/pdf/RACM303_2569_Panel_Health_Equity.pdf?v=20261223panel2",
+    pptxHref: "exports/pptx/RACM303_2569_Panel_Health_Equity.pptx?v=20261223panel2"
   };
 })();
