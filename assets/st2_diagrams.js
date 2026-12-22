@@ -691,6 +691,130 @@
     </svg>`;
   }
 
+  const conversationIcons = {
+    words: `<circle r="43" fill="#ffebd3"/>
+      <g stroke="#183348" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+        <path d="M-25 32V19Q-25 5-9 5Q6 5 6 20V32Z"/>
+        <circle cx="-10" cy="-9" r="18"/>
+        <path d="M-16-2Q-11-13-4-2Z" fill="#f59174"/>
+        <path d="M-16-12v1m12-1v1" stroke-width="4"/>
+        <path d="M3 14Q13 27 20 6L29 9Q20 42 1 26"/>
+        <path d="M18 8L16-1Q18-5 22 0L25-8Q30-11 30-4L32 5Q29 15 18 8Z"/>
+        <path d="M8-44H38Q44-44 44-38V-24Q44-18 38-18H21L10-11L12-18H8Q3-18 3-23V-38Q3-44 8-44Z"/>
+        <path d="M11-31H21M16-36V-26M28-36v6m8-6v6M28-25v.2M36-25v.2" stroke="#bb4236"/>
+      </g>`,
+    anger: `<circle r="43" fill="#ffe2dd"/>
+      <g stroke="#183348" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+        <path d="M-15 33V19Q-15 5 0 5Q15 5 15 19V33Z"/>
+        <path d="M-11 12Q-27 18-31-3H-41Q-37 31-12 24M12 12Q34 15 20 29L13 24"/>
+        <rect x="-42" y="-12" width="13" height="13" rx="5"/>
+        <circle cy="-5" r="19"/>
+        <path d="M-11-12l7 5m15-5-7 5M-7 4q7-8 14 0" fill="none"/>
+        <path d="M-7-6v1M7-6v1" stroke-width="4"/>
+        <path d="M-21-22l-10-3q-9-9 1-10q2-12 11-4q10-2 6 7Z
+          M21-22l10-3q9-9-1-10q-2-12-11-4q-10-2-6 7Z" stroke-width="2.8"/>
+        <path d="M0-32v-9M-6-28l-2-5m14 5 2-5" stroke="#ca4236"/>
+      </g>`
+  };
+
+  function illustratedLoop(slide, step) {
+    const uid = slide.id;
+    const graph = { width: 800, nodes: [variable(136,179,"",144), variable(664,179,"",144)] };
+    const links = [edge(0,1,slide.signs[0],69,"r",{ports:[.8,-1.88,-.8,-1.88],step:2,polarityStep:3}),
+      edge(1,0,slide.signs[1],69,"r",{ports:[-.9,2.67,.9,2.67],step:4,polarityStep:5})];
+    const badge = loop("R",400,149,[0,1],slide.loopName,false,"Reinforcing Loop");
+    badge.clockwise = true;
+    const description = [slide.variables[0][1],step>=3?slide.signs[0]:"",slide.variables[1][1],
+      step>=4?"ย้อนกลับ":"",step>=5?slide.signs[1]:""].join(" ");
+    return `<svg viewBox="0 0 800 363" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(description)}" class="st2-map" text-anchor="middle">
+      ${defs(uid)}
+      ${slide.variables.map(([id,th,en],i)=>`
+        <g class="st2-variable" data-node="${i}" transform="translate(${graph.nodes[i].x} 133)">
+          <g transform="scale(1.46)">${conversationIcons[id]}</g>
+          <text font-size="23" font-weight="700" fill="var(--st2-ink)" y="86">${escapeXml(th)}</text>
+          <text font-size="17" fill="var(--st2-ink-2)" y="109">${escapeXml(en)}</text>
+        </g>`).join("")}
+      ${links.filter(l=>step>=l.step).map(l=>renderEdge(graph,l,uid,step,{neutral:step<6})).join("")}
+      ${step>=6?renderBadge(badge,true,false,step===6,false):""}
+    </svg>`;
+  }
+
+  const intakeIcons = {
+    eating: `<g stroke="#183348" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle r="43" fill="#fff0d6" stroke="none"/><path fill="#fff" d="M-18 31v-9q0-15 12-15H6q12 0 12 15v9Z"/>
+      <circle cy="-11" r="17" fill="#fff"/>
+      <g fill="#183348" stroke="none"><circle cx="-6" cy="-12" r="2.1"/><circle cx="6" cy="-12" r="2.1"/></g>
+      <path d="M-5-5q5 6 10 0" fill="none" stroke-width="2.6"/><g transform="scale(1 1)">
+      <path d="M13 10Q19 11 22 20L27 8Q31 5 36 11Q34 34 22 32Q18 32 14 27" fill="#fff"/>
+      <circle cx="32" cy="7" r="6" fill="#fff"/></g><g transform="scale(-1 1)">
+      <path d="M13 10Q19 11 22 20L27 8Q31 5 36 11Q34 34 22 32Q18 32 14 27" fill="#fff"/>
+      <circle cx="32" cy="7" r="6" fill="#fff"/></g><path d="M-32 2v-15M-38-21v8q0 4 6 4t6-4v-8m-6 0v10 M32 2V-9" fill="none"/>
+      <ellipse cx="32" cy="-16" rx="5.5" ry="8" fill="#fff"/><path d="M-20 22Q-19 13-11 14Q-5 7 1 12Q10 9 13 16Q19 15 20 22" fill="#fff"/>
+      <path d="M-23 21H23Q20 37 0 37Q-20 37-23 21Z" fill="#f8ad42"/>
+      <path d="M-9 37H9" stroke-width="4"/></g>`,
+    weight: `<g stroke="#183348" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle r="43" fill="#e4eeff" stroke="none"/><path d="M-22-28H22Q29-28 30-20L34 20Q35 31 25 31H-25Q-35 31-34 20L-30-20Q-29-28-22-28Z" fill="#fff"/>
+      <path d="M-22-13Q0-30 22-13L13 3H-13Z" fill="#ffe5a3"/>
+      <path d="M-15-12l2 3M0-17v4M15-12l-2 3" stroke-width="2.5"/>
+      <path d="M0 0L8-12" stroke="#db4d42" stroke-width="3.6"/>
+      <circle r="3.7" fill="#183348" stroke="none"/>
+      <path d="M-22 11H-7Q-5 11-5 13V23H-25V14Q-25 11-22 11ZM22 11H7Q5 11 5 13V23H25V14Q25 11 22 11Z" stroke="none" fill="#a6e2db"/></g>`,
+    exercise: `<g stroke="#183348" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle r="43" fill="#d9f5de" stroke="none"/><path fill="#fff" d="M-18 31v-9q0-15 12-15H6q12 0 12 15v9Z"/>
+      <circle cy="-11" r="17" fill="#fff"/>
+      <g fill="#183348" stroke="none"><circle cx="-6" cy="-12" r="2.1"/><circle cx="6" cy="-12" r="2.1"/></g>
+      <path d="M-5-5q5 6 10 0" fill="none" stroke-width="2.6"/><g transform="scale(1 1)">
+      <path d="M13 10Q18 11 22 18L26-7H37L35 19Q34 31 25 31Q18 31 14 25" fill="#fff"/>
+      <g transform="translate(34.55 -10) rotate(11)"><path d="M-12 0H12" stroke-width="4"/>
+      <g fill="#38c4b1"><rect x="-13" y="-8" width="7" height="16" rx="2.8"/><rect x="6" y="-8" width="7" height="16" rx="2.8"/></g>
+      <rect x="-5" y="-4" width="10" height="10" rx="4" fill="#fff"/></g></g><g transform="scale(-1 1)">
+      <path d="M13 10Q18 11 22 18L26-7H37L35 19Q34 31 25 31Q18 31 14 25" fill="#fff"/>
+      <g transform="translate(34.55 -10) rotate(11)"><path d="M-12 0H12" stroke-width="4"/>
+      <g fill="#38c4b1"><rect x="-13" y="-8" width="7" height="16" rx="2.8"/><rect x="6" y="-8" width="7" height="16" rx="2.8"/></g>
+      <rect x="-5" y="-4" width="10" height="10" rx="4" fill="#fff"/></g></g></g>`
+  };
+  // Keep weight on the right as the second cause is introduced.
+  function renderIntake(step = 8) {
+    const two = step >= 5;
+    const visual = (id, x, y, scale, labelY, label, unit) => `
+      <g class="st2-variable" data-node="${id}" transform="translate(${x} ${y})">
+        <g transform="scale(${scale})">${intakeIcons[id]}</g>
+        <text y="${labelY}" font-size="25" font-weight="700" fill="var(--st2-ink)">${label}</text>
+        <text y="${labelY+25}" font-size="17" fill="var(--st2-ink-2)">${unit}</text>
+      </g>`;
+    const nodes = two ? [variable(200,62,"",176), variable(805,157,"",146), variable(200,250,"",196)]
+                      : [variable(210,152,"",194), variable(790,152,"",194)];
+    const graph = { nodes, width: 1000 };
+    const link = (from, sign, bend, reveal, ports) => step < reveal ? "" :
+      renderEdge(graph, edge(from, 1, sign, bend, "b", {
+        ports, step:reveal, polarityStep:reveal+1
+      }), "intake", step, {});
+    const key = (x,y,th,en) => `
+      <g transform="translate(${x} ${y})">
+        <text fill="var(--st2-b)" font-weight="700" font-size="22">${th}</text>
+        <text fill="var(--st2-ink-2)" y="24" font-size="17">${en}</text>
+      </g>`;
+    const cause = step === 1 ? "การกิน" : "พลังงานจากอาหารต่อวัน";
+    const effect = "น้ำหนักตัว";
+    const exercise = "พลังงานที่ใช้ในการออกกำลังกายต่อวัน";
+    const parts = [cause, step >= 3 ? "ส่งผลต่อ" : "และ", effect];
+    if (step >= 4) parts.push("ทิศเดียวกัน (+)");
+    if (two) parts.push(exercise);
+    if (step >= 6) parts.push("ส่งผลต่อ", effect);
+    if (step >= 7) parts.push("ทิศตรงข้าม (−)");
+    return `<svg class="st2-map" viewBox="0 0 1000 368" role="img" aria-label="${parts.join(" ")}"
+      xmlns="http://www.w3.org/2000/svg" text-anchor="middle">${defs("intake")}
+      ${visual("eating",nodes[0].x,nodes[0].y,two?1.28:1.88,two?83:116,cause,
+        step===1 ? "Eating" : "Energy intake · กิโลแคลอรี/วัน")}
+      ${visual("weight",nodes[1].x,nodes[1].y,two?1.7:1.88,two?104:116,effect,
+        step===1 ? "Body weight" : "Body weight · กิโลกรัม")}
+      ${two ? visual("exercise",200,250,1.28,82,exercise,"Exercise energy expenditure · กิโลแคลอรี/วัน") : ""}
+      ${two ? link(0,"+",55,3,[1,0,-1,-1.3]) : link(0,"+",86,3,[1,-.76,-1,-.76])}
+      ${link(2,"−",-55,6,[1,0,-1,1.35])}
+      ${step === 3 ? key(374,164,"หางลูกศร · เหตุ","Cause") + key(627,164,"หัวลูกศร · ผล","Effect") : ""}
+      ${step >= 4 ? key(505,two?103:153,"แปรผันตรง · ทิศเดียวกัน","Same direction") : ""}
+      ${step >= 7 ? key(505,211,"แปรผกผัน · ทิศตรงข้าม","Opposite direction") : ""}
+    </svg>`;
+  }
+
+
   function renderCLD(kind, opts = {}) {
     if (kind === "stress" && !opts.blank && opts.step <= graphs.rumination.steps.length) kind = "rumination";
     if (kind === "rumination" && opts.step === 0 && !opts.blank) {
@@ -925,6 +1049,8 @@
     graphs,
     sequenceDiagram,
     renderCLD,
+    renderIntake,
+    illustratedLoop,
     renderBOT,
     LOOP_CHECKS
   };

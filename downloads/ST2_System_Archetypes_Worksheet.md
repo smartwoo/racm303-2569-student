@@ -116,7 +116,7 @@ ________________________________________________________________________
 
 ### 01 · ขีดจำกัดของความสำเร็จ (Limits to Success)
 
-สไลด์ 9 · [ใบงานหน้า 8](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=8) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-1)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-limits-to-growth) · [ใบงานหน้า 8](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=8) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-1)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -166,7 +166,7 @@ ________________________________________________________________________
 
 ### 02 · โตแต่ไม่ลงทุนขยายฐาน (Growth & Underinvestment)
 
-สไลด์ 10 · [ใบงานหน้า 9](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=9) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-2)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-growth-underinvestment) · [ใบงานหน้า 9](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=9) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-2)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -226,7 +226,7 @@ ________________________________________________________________________
 
 ### 03 · ข้อจำกัดหลายด้านพร้อมกัน (Attractiveness Principle)
 
-สไลด์ 11 · [ใบงานหน้า 10](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=10) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-3)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-attractiveness-principle) · [ใบงานหน้า 10](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=10) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-3)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -278,7 +278,7 @@ ________________________________________________________________________
 
 ### 04 · แก้ปัญหาแบบลิงแก้แห (Fixes That Fail)
 
-สไลด์ 12 · [ใบงานหน้า 11](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=11) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-4)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-fixes-that-fail) · [ใบงานหน้า 11](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=11) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-4)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -326,7 +326,7 @@ ________________________________________________________________________
 
 ### 05 · ผลักภาระ / เสพติดทางลัด (Shifting the Burden)
 
-สไลด์ 13 · [ใบงานหน้า 12](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=12) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-5)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-shifting-the-burden) · [ใบงานหน้า 12](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=12) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-5)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -378,7 +378,7 @@ ________________________________________________________________________
 
 ### 06 · มาตรฐานที่ค่อย ๆ กร่อนลง (Drifting / Eroding Goals)
 
-สไลด์ 15 · [ใบงานหน้า 13](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=13) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-6)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-eroding-goals) · [ใบงานหน้า 13](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=13) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-6)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -430,7 +430,7 @@ ________________________________________________________________________
 
 ### 07 · กับดักขีดความสามารถเสื่อมถอย (Capability Trap)
 
-สไลด์ 17 · [ใบงานหน้า 14](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=14) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-7)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-capability-trap) · [ใบงานหน้า 14](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=14) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-7)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -484,7 +484,7 @@ ________________________________________________________________________
 
 ### 08 · การตอบโต้บานปลาย (Escalation)
 
-สไลด์ 24 · [ใบงานหน้า 15](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=15) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-8)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-escalation) · [ใบงานหน้า 15](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=15) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-8)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -536,7 +536,7 @@ ________________________________________________________________________
 
 ### 09 · ผู้ชนะกินรวบ (Success to the Successful)
 
-สไลด์ 25 · [ใบงานหน้า 16](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=16) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-9)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-success-to-successful) · [ใบงานหน้า 16](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=16) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-9)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -584,7 +584,7 @@ ________________________________________________________________________
 
 ### 10 · โศกนาฏกรรมทรัพยากรส่วนรวม (Tragedy of the Commons)
 
-สไลด์ 26 · [ใบงานหน้า 17](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=17) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-10)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-tragedy-of-commons) · [ใบงานหน้า 17](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=17) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-10)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -642,7 +642,7 @@ ________________________________________________________________________
 
 ### 11 · พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ (Accidental Adversaries)
 
-สไลด์ 28 · [ใบงานหน้า 18](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=18) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-11)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-accidental-adversaries) · [ใบงานหน้า 18](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf#page=18) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-11)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 

@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v21";
+  const ASSET_VER = "20261222st2v22";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -289,12 +289,19 @@
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
     if (slide.id === "stories" || (slide.id === "shared" && state.subStep === slide.maxSteps)) return "ชมคลิป";
     if (slide.layout === "video") return "ชวนคิด";
+    if (slide.layout === "illustratedLoop") {
+      return ["ลูกศรไป", "เฉลยเครื่องหมาย", "ลูกศรกลับ", "เฉลยเครื่องหมาย", "เปิดชนิดวง", "ดูกราฟ BOT", "เรื่องความเครียด"][state.subStep - 1];
+    }
+    if (slide.layout === "cldIntro") {
+      if (state.subStep === slide.maxSteps) return "จากเส้นสู่วง";
+      if (state.subStep === 3 || state.subStep === 6) return "เฉลยเครื่องหมาย";
+    }
     if (slide.layout === "farm") return "เริ่มเฉลย";
-    if (slide.layout === "farmSolution" && state.subStep === slide.maxSteps) return "สู่ภาคสนาม";
+    if (slide.layout === "farmSolution" && state.subStep === slide.maxSteps) return "CLD เมือง B";
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "ดูผลย้อนกลับ";
     if (slide.id === "circular" && state.subStep === slide.maxSteps) return "เมือง A";
-    if (slide.layout === "cityConcept" && state.subStep === slide.maxSteps) return slide.id === "city-a" ? "เมือง B" : "ดู CLD";
-    if (slide.layout === "cityMap" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
+    if (slide.layout === "cityConcept" && state.subStep === slide.maxSteps) return slide.id === "city-a" ? "เมือง B" : "พื้นฐาน CLD";
+    if (slide.layout === "cityMap" && state.subStep === slide.maxSteps) return "สู่ภาคสนาม";
     const labels = {
       orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
       tension: ["ความจริงวันนี้", "แรงตึง", "มุมมอง Gap", "มุมมอง OFI"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
@@ -464,12 +471,12 @@
   const slideHashes = new Set([
     ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
     "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
-    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
+    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["fieldTask", "bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
+  const workshopLayouts = ["fieldTask", "bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap", "cldIntro", "illustratedLoop"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -589,13 +596,48 @@
     </div>`;
   }
 
-  function renderFarm(slide, part) {
+  function angerPlot() {
+    return `<svg viewBox="0 0 420 308" role="img" aria-label="กราฟตัวอย่างความโกรธสองกรณี เมื่อโต้ตอบรุนแรงขึ้นและเมื่อใช้คำพูดอ่อนลง"
+      xmlns="http://www.w3.org/2000/svg" fill="var(--st2-ink-2)" font-size="17" font-weight="600">
+      <text x="20" y="29">ระดับความโกรธ</text>
+      <path d="M31 47V260H391" fill="none" stroke="var(--st2-muted)" stroke-width="2"/>
+      <path d="M26 51L31 40 36 51ZM387 255L398 260 387 265Z" fill="var(--st2-muted)"/>
+      <text x="390" y="288" text-anchor="end">เวลา</text>
+      <g fill="none" stroke-width="4.2" stroke-linecap="round">
+        <path class="st2-bot-curve" pathLength="1" stroke="var(--st2-r)" d="M33 145C194 145 300 124 378 44"/>
+        <path class="st2-bot-curve" pathLength="1" stroke="var(--st2-b)" d="M33 145C194 145 300 166 378 239"/>
+      </g>
+      <circle cx="33" cy="145" r="5"/>
+      <text x="219" y="79" text-anchor="middle" fill="var(--st2-r)" font-size="20">ยิ่งแรง ยิ่งโกรธ</text>
+      <text x="219" y="220" text-anchor="middle" fill="var(--st2-b)" font-size="20">ยิ่งเบา ยิ่งสงบ</text>
+    </svg>`;
+  }
+
+  function renderIllustratedLoop(slide, part) {
+    const step = Math.min(state.subStep,slide.maxSteps);
+    const lesson = slide.lessons[step - 1];
+    const paired = step === slide.maxSteps;
+    return `<section class="st2-study is-illustrated">
+      <header><div>${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div><h2>${esc(slide.title)}</h2></header>
+      <div class="st2-basic-panels${paired ? " paired" : ""}">
+        <figure>${paired ? "<figcaption>วงจรเหตุและผล (CLD)</figcaption>" : ""}${SVG.illustratedLoop(slide,step)}</figure>
+        ${paired ? `<figure class="st2-basic-plot"><figcaption>แนวโน้มตามเวลา (BOT)</figcaption>${angerPlot()}</figure>` : ""}
+      </div>
+      <div class="st2-farm-coach" aria-live="polite">
+        <strong>ขั้น ${step} / ${slide.maxSteps} · ${esc(lesson.tag)}</strong>
+        <div><h3>${esc(lesson.body)}</h3><p>${esc(lesson.ask)}</p></div>
+      </div>
+    </section>`;
+  }
+
+
+  function renderPracticeCase(slide, part) {
     const heading = `<header><div>${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div>
       <h2>${esc(slide.title)}</h2></header>`;
     if (slide.layout === "farm") {
       return `<section class="st2-study is-farm">${heading}
         ${state.exportMode ? "" : `<div class="st2-farm-tools">
-          <a class="st2-btn" href="${PDF_ALMA_HREF}#page=17" target="_blank" rel="noopener">ใบงานวาด CLD ↗</a>
+          <a class="st2-btn" href="${PDF_ALMA_HREF}#page=19" target="_blank" rel="noopener">ใบงานวาด CLD ↗</a>
         </div>`}
         <div class="st2-farm-story">
           <img src="assets/st2_farm.svg" width="560" height="440" alt="สุนัขจิ้งจอกอยู่ใกล้ฝูงไก่และรังไข่ข้างเล้า">
@@ -609,15 +651,16 @@
 
     const step = Math.min(state.subStep, slide.maxSteps);
     const lesson = slide.lessons[step - 1];
+    const intro = slide.layout === "cldIntro";
     // Start with just the chicken and egg. Widen the frame as the fox enters.
     const viewBox = step <= 8 ? "332 97 468 289" : step <= 15 ? "0 93 800 292" : null;
-    const map = SVG.renderCLD(slide.svgKind, {
+    const map = intro ? SVG.renderIntake(step) : SVG.renderCLD(slide.svgKind, {
       uid: "st2-farm", step, neutral: step < 7,
       frame: viewBox
     });
-    return `<section class="st2-study is-farm-solution">${heading}
+    return `<section class="st2-study ${intro ? "is-cld-intro" : "is-farm-solution"}">${heading}
       ${state.exportMode ? "" : `<div class="st2-farm-tools">
-        <button type="button" class="st2-btn" data-st2-go="${slideIndex("farm")}">อ่านโจทย์</button>
+        ${intro ? "" : `<button type="button" class="st2-btn" data-st2-go="${slideIndex("farm")}">อ่านโจทย์</button>`}
         <button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>
       </div>`}
       <div class="st2-farm-map${state.mapZoom ? " is-large" : ""}">${map}</div>
@@ -702,7 +745,8 @@
     const prompt = flow.prompts?.[stage - 1];
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
     if (layout === "cityConcept" || layout === "cityMap") return renderCity(slide, part);
-    if (layout === "farm" || layout === "farmSolution") return renderFarm(slide, part);
+    if (layout === "illustratedLoop") return renderIllustratedLoop(slide, part);
+    if (["cldIntro", "farm", "farmSolution"].includes(layout)) return renderPracticeCase(slide, part);
     if (layout === "fieldTask") return fieldTask(slide,part);
     if (layout === "stories") return renderOpening();
     if (layout === "video") return renderVideo(slide, part);
@@ -1703,7 +1747,7 @@
     }
     if (h === "st2-field" || h === "st2-cld") {
       setTimeout(() => {
-        open(slideIndex(h === "st2-field" ? "s07-warmup" : "s02-cld-basics"));
+        open(slideIndex(h === "st2-field" ? "s07-warmup" : "cld-intro"));
         if (h === "st2-field") document.querySelector("#st2DeckModal [data-st2-field]").click();
       }, 60);
       return;
