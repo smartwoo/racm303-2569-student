@@ -400,7 +400,7 @@
         case "continue": move(1); break;
         case "field": case "compare":
           dialog.close();
-          root.RACM_ST2_DECK.goToId("s03-roadmap");
+          root.RACM_ST2_DECK.goToId("s07-warmup");
           if (btn.dataset.alma === "field") parent.querySelector("[data-st2-field]").click();
           else root.RACM_ST2_WRITER.open(parent);
           break;

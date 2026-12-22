@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v26";
+  const ASSET_VER = "20261222st2v27";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -304,7 +304,7 @@
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "ดูผลย้อนกลับ";
     if (slide.id === "circular" && state.subStep === slide.maxSteps) return "เมือง A";
     if (slide.layout === "cityConcept" && state.subStep === slide.maxSteps) return slide.id === "city-a" ? "เมือง B" : "พื้นฐาน CLD";
-    if (slide.layout === "cityMap" && state.subStep === slide.maxSteps) return "สู่ภาคสนาม";
+    if (slide.layout === "cityMap" && state.subStep === slide.maxSteps) return "ทบทวนภูเขาน้ำแข็ง";
     const labels = {
       orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
       tension: ["ความจริงวันนี้", "แรงตึง", "มุมมอง Gap", "มุมมอง OFI"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
@@ -474,7 +474,7 @@
   const isBookPage = s => ["patternIntro", "bookPattern", "patternReview", "theory"].includes(s.layout);
   const slideHashes = new Set([
     ...DATA.SLIDES.filter(isBookPage).map(s=>"st2-"+s.id),
-    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s04-st1-bridge", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-cld-hunger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
