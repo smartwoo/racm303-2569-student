@@ -16809,15 +16809,15 @@
         if (window.RACM_ST2_DECK) window.RACM_ST2_DECK.open(0, { jumpQuiz: true });
       });
       const bSt2Sum = make("a", "⬇ ใบสรุป (PDF)", "tv-hero-btn is-glass");
-      bSt2Sum.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=20261222st2v16";
+      bSt2Sum.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=20261222st2v17";
       bSt2Sum.target = "_blank";
       const bSt2Ws = make("a", "⬇ ใบงาน Kim & Anderson (PDF)", "tv-hero-btn is-glass");
-      bSt2Ws.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v16";
+      bSt2Ws.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v17";
       bSt2Ws.target = "_blank";
       heroActions.append(bSt2, bSt2Quiz, bSt2Sum, bSt2Ws);
       if (ROLE === "faculty") {
         const bSt2Key = make("a", "🔒 คู่มืออาจารย์ (PDF)", "tv-hero-btn is-glass");
-        bSt2Key.href = "exports/pdf/RACM303_2569_ST2_Facilitator_Key.pdf?v=20261222st2v16";
+        bSt2Key.href = "exports/pdf/RACM303_2569_ST2_Facilitator_Key.pdf?v=20261222st2v17";
         bSt2Key.target = "_blank";
         heroActions.appendChild(bSt2Key);
       }
@@ -17019,24 +17019,24 @@
         bs2.addEventListener("click", () => { if (window.RACM_ST2_DECK) window.RACM_ST2_DECK.open(0); });
         docBtnRow.appendChild(bs2);
         const s2Pdf = make("a", "⬇ Slide ST2 (PDF)", "btn sm pdf-red");
-        s2Pdf.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=20261222st2v16";
+        s2Pdf.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=20261222st2v17";
         s2Pdf.setAttribute("download", "RACM303_2569_ST2_System_Archetypes_Slides.pdf");
         docBtnRow.appendChild(s2Pdf);
         const s2Pptx = make("a", "⬇ Slide ST2 (.pptx)", "btn sm");
-        s2Pptx.href = "exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=20261222st2v16";
+        s2Pptx.href = "exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=20261222st2v17";
         s2Pptx.setAttribute("download", "RACM303_2569_ST2_System_Archetypes_Slides.pptx");
         docBtnRow.appendChild(s2Pptx);
         const s2Sum = make("a", "⬇ ใบสรุป 11 แม่แบบ (PDF)", "btn sm");
-        s2Sum.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=20261222st2v16";
+        s2Sum.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=20261222st2v17";
         s2Sum.setAttribute("download", "RACM303_2569_ST2_System_Archetypes_Summary.pdf");
         docBtnRow.appendChild(s2Sum);
         const s2Ws = make("a", "⬇ ใบงาน Ex. A–C (PDF)", "btn sm");
-        s2Ws.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v16";
+        s2Ws.href = "exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v17";
         s2Ws.setAttribute("download", "RACM303_2569_ST2_System_Archetypes_Worksheet.pdf");
         docBtnRow.appendChild(s2Ws);
         if (ROLE === "faculty") {
           const s2Key = make("a", "🔒 คู่มืออาจารย์ & เฉลย (PDF)", "btn sm pdf-red");
-          s2Key.href = "exports/pdf/RACM303_2569_ST2_Facilitator_Key.pdf?v=20261222st2v16";
+          s2Key.href = "exports/pdf/RACM303_2569_ST2_Facilitator_Key.pdf?v=20261222st2v17";
           s2Key.setAttribute("download", "RACM303_2569_ST2_Facilitator_Key.pdf");
           docBtnRow.appendChild(s2Key);
         }

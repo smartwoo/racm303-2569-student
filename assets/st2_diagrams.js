@@ -51,6 +51,46 @@
         loop("R1", 340, 227, [0,1,3,2], names[2])]
   });
   const graphs = {
+    traffic: {
+      viewBox: "1400 554",
+      nodes: [
+        variable(402, 306, "เวลาเดินทาง", 132),
+        variable(232, 174, "แรงกดดันให้\nลดรถติด", 176),
+        variable(88, 306, "การสร้างถนน", 152),
+        variable(232, 462, "ความจุของถนน", 160),
+        variable(612, 199, "ความน่าดึงดูด\nของการขับรถ", 184),
+        variable(795, 317, "จำนวนเที่ยวต่อวัน", 154),
+        variable(609, 469, "ปริมาณการจราจร", 166),
+        variable(991, 317, "ระยะทางเฉลี่ย\nต่อเที่ยว", 164),
+        variable(1088, 120, "จำนวนผู้ใช้\nขนส่งสาธารณะ", 170),
+        variable(1301, 314, "จำนวนรถต่อคน", 154),
+        variable(1062, 509, "จำนวนรถในพื้นที่", 168),
+        variable(1300, 460, "ประชากรและ\nเศรษฐกิจในพื้นที่", 180),
+        variable(220, 42, "เวลาเดินทางเป้าหมาย", 186),
+        variable(459, 58, "ค่าโดยสารสาธารณะ", 174),
+        variable(770, 49, "ความเพียงพอของ\nขนส่งสาธารณะ", 194)
+      ],
+      edges: [
+        edge(0, 1, "+", -45, "b"), edge(1, 2, "+", -39, "b"),
+        edge(2, 3, "+", -48, "b", { delay: true }), edge(3, 0, "−", -46, "b", { inside: true }),
+        edge(0, 4, "−", 49, "k", { inside: true }), edge(4, 5, "+", 41, "k", { inside: true }),
+        edge(5, 6, "+", 44, "k", { inside: true }), edge(6, 0, "+", 50, "k"),
+        edge(4, 7, "+", 73, "k"), edge(7, 6, "+", 75, "k", { inside: true }),
+        edge(4, 8, "−", 51, "k", { delay: true, ports: [.86,-1,-1,0] }),
+        edge(8, 9, "−", 54, "k"), edge(9, 10, "+", -14, "k", { inside: true }),
+        edge(10, 6, "+", 29, "k", { ports: [-1,0,1,.74] }),
+        edge(12, 1, "−", -26, "k", { signDistance: 21 }),
+        edge(11, 9, "+", 19, "k", { signDistance: 20, ports: [.48,-1,.44,1] }),
+        edge(13, 4, "+", -28, "d", { ports: [.18,1,-.64,-1], signDistance: 26, inside: true }),
+        edge(14, 4, "−", -24, "d", { ports: [-.28,1,.2,-1], signDistance: 22 })
+      ],
+      loops: [
+        loop("B1", 235, 290, [0,1,2,3], "ขยายถนน"),
+        loop("B2", 607, 309, [0,4,5,6], "ขับบ่อยขึ้น"),
+        loop("B3", 965, 155, [0,4,7,6], "ขับไกลขึ้น"),
+        loop("B4", 1151, 302, [0,4,8,9,10,6], "เลือกใช้รถสาธารณะ")
+      ]
+    },
     farm: {
       viewBox: "800 380",
       nodes: [
@@ -239,8 +279,7 @@
     districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน", ["เพิ่มเวร", "ดูแลชุมชน", "พึ่งโอที"])
   };
 
-  // Keep the original eight steps intact. Extend the picture to the left
-  // from job stress (node 0) with the two counterclockwise links.
+  // Read the left loop first, then extend the same stress variable to the right.
   const coping = graphs.coping;
   const spacing = coping.nodes[1].x - coping.nodes[0].x;
   graphs.stress = {
@@ -250,18 +289,32 @@
     ],
     edges: [
       // The two return arrows converge. Keep their signs inside their own loops.
-      ...coping.edges.map(e => ({ ...e, inside: e.to === 0 })),
-      edge(0, 2, "+", -172, "r"), edge(2, 0, "+", -172, "r", {inside: true})
+      edge(0, 2, "+", -172, "r"), edge(2, 0, "+", -172, "r", {inside: true}),
+      ...coping.edges.map(e => ({ ...e, inside: e.to === 0 }))
     ],
     loops: [
-      { ...coping.loops[0], x: coping.loops[0].x + spacing },
-      loop("R", 300, 187, [0,2], "ยิ่งคิดยิ่งเครียด")
+      loop("R", 300, 187, [0,2], "ยิ่งคิดยิ่งเครียด"),
+      { ...coping.loops[0], x: coping.loops[0].x + spacing }
     ],
     width: coping.width + spacing, height: coping.height
+  };
+  // Keep node IDs stable. Node 1 has no links or reveal step in the isolated view.
+  graphs.rumination = {
+    nodes: graphs.stress.nodes.map(n => ({ ...n })),
+    edges: graphs.stress.edges.slice(0, 2).map(e => ({ ...e })),
+    loops: [{ ...graphs.stress.loops[0] }],
+    width: coping.width, height: coping.height
   };
 
   // English captions follow the node and loop order of each diagram.
   const english = {
+    traffic: {
+      nodes: ["Travel time", "Pressure to reduce congestion", "Road construction", "Road capacity",
+        "Attractiveness of driving", "Trips per day", "Traffic volume", "Average trip length",
+        "Transit ridership", "Cars per person", "Cars in the region", "Population & economy",
+        "Desired travel time", "Transit fare", "Transit adequacy"],
+      loops: ["Capacity Expansion", "Discretionary Trips", "Extra Miles", "Take the Bus"]
+    },
     farm: {
       nodes: ["Chickens", "Eggs", "Foxes"],
       loops: ["Chicken–Egg Reproduction", "Fox Predation", "Egg Predation"]
@@ -272,7 +325,7 @@
     },
     stress: {
       nodes: ["Job stress level", "Coping strategy use", "Time spent ruminating"],
-      loops: ["Stress relief", "Stress spiral"]
+      loops: ["Stress spiral", "Stress relief"]
     },
     limitsToGrowth: {
       nodes: ["Expansion effort", "Service performance", "Capacity pressure", "Resource shortage"],
@@ -327,6 +380,7 @@
       loops: ["Extra shifts", "Community care", "Reliance on OT"]
     }
   };
+  english.rumination = english.stress;
   for (const [kind, graph] of Object.entries(graphs)) {
     graph.nodes.forEach((node, i) => { node.en = english[kind].nodes[i]; });
     graph.loops.forEach((loop, i) => { loop.en = english[kind].loops[i]; });
@@ -620,6 +674,14 @@
   }
 
   function renderCLD(kind, opts = {}) {
+    if (kind === "stress" && !opts.blank && opts.step <= graphs.rumination.steps.length) kind = "rumination";
+    if (kind === "rumination" && opts.step === 0 && !opts.blank) {
+      return `<svg viewBox="0 0 600 400" class="st2-map" xmlns="http://www.w3.org/2000/svg"
+        role="img" aria-label="วงกลมเส้นประสำหรับเริ่มวาดวงจรเหตุและผล">
+        <circle cx="300" cy="200" r="179" fill="none" stroke="var(--st2-border-strong)"
+          stroke-width="3" stroke-linecap="round" stroke-dasharray="4 8"/>
+      </svg>`;
+    }
     const uid = (opts.uid || `cld-${kind}-${Math.random().toString(36).slice(2, 8)}`).replace(/[^a-zA-Z0-9_-]/g, "");
     if (graphs[kind]) return renderGraph(graphs[kind], uid, opts);
     switch (kind) {

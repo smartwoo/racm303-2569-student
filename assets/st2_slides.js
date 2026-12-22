@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v16";
+  const ASSET_VER = "20261222st2v17";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -286,12 +286,14 @@
   function nextAction(slide) {
     if (slide.layout === "cover") return "ดูวาระ";
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
-    if (slide.id === "stories" || (slide.id === "intentions" && state.subStep === slide.maxSteps)) return "ชมคลิป";
+    if (slide.id === "stories" || (slide.id === "shared" && state.subStep === slide.maxSteps)) return "ชมคลิป";
     if (slide.layout === "video") return "ชวนคิด";
     if (slide.layout === "farm") return "เริ่มเฉลย";
     if (slide.layout === "farmSolution" && state.subStep === slide.maxSteps) return "สู่ภาคสนาม";
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "ดูผลย้อนกลับ";
-    if (slide.id === "circular" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
+    if (slide.id === "circular" && state.subStep === slide.maxSteps) return "เมือง A";
+    if (slide.layout === "cityConcept" && state.subStep === slide.maxSteps) return slide.id === "city-a" ? "เมือง B" : "ดู CLD";
+    if (slide.layout === "cityMap" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
     const labels = {
       orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
       tension: ["ความจริงวันนี้", "แรงตึง", "มุมมอง Gap", "มุมมอง OFI"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
@@ -370,36 +372,38 @@
   }
 
   function renderBasics(slide, step) {
+    const summary = state.exportMode && state.subStep === 99;
+    if (state.exportMode) step = summary ? slide.maxSteps : state.subStep;
     const lesson = slide.lessons[step - 1];
-    // Widen the view after naming B. The next seven steps add R around the same stress variable.
-    const firstEnd = SVG.graphs.coping.steps.length;
+    // Web step 1 is the empty guide, before the first variable appears.
+    const firstEnd = SVG.graphs.rumination.steps.length + 1;
     const paired = step > firstEnd;
     const last = step === slide.maxSteps;
-    const map = SVG.renderCLD(paired ? "stress" : "coping", {uid: "st2-basics", step});
+    const map = SVG.renderCLD("stress", {uid: "st2-basics", step: step - 1});
     return `<div class="st2-arch-grid st2-basics${paired ? " is-paired" : ""}">
       <div class="st2-cld-card">
         <div class="st2-cld-card-head">
-          <span class="st2-cld-card-label">${paired ? "การคิดวนและการรับมือความเครียด" : "การรับมือความเครียด"}</span>
+          <span class="st2-cld-card-label">${paired ? "การคิดวนและการรับมือความเครียด" : "จากเรื่องเล่าสู่วงจรเหตุและผล"}</span>
           ${paired && !state.exportMode ? `<button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>` : ""}
-          ${last ? `<button type="button" class="st2-btn" data-st2-step="${firstEnd}">ดูเฉพาะวง B</button>` : ""}
+          ${last && !state.exportMode ? `<button type="button" class="st2-btn" data-st2-step="${firstEnd}">ดูเฉพาะวง R</button>` : ""}
         </div>
         <div class="st2-svg-wrap${paired && state.mapZoom ? " is-large" : ""}">${map}</div>
         <div class="st2-basics-key"><span><b>+</b> ทิศเดียวกัน</span><span><b>−</b> ทิศตรงข้าม</span><span><b>||</b> ผลล่าช้า</span></div>
       </div>
-      ${state.exportMode ? `<div class="st2-lesson">
+      ${summary ? `<div class="st2-lesson">
         <h3>เริ่มอ่านจากตรงกลาง</h3>
         <p>ใช้ระดับความเครียดจากงานเป็นจุดเริ่มต้น อ่านตามลูกศรทีละเส้นโดยให้ปัจจัยอื่นคงที่</p>
-        <p><strong>ขวา · B ปรับสมดุล</strong><br>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดลดลง (−) แต่อาจต้องรอ (||)</p>
         <p><strong>ซ้าย · R เสริมแรง</strong><br>ยิ่งเครียด ยิ่งคิดวน (+) ยิ่งคิดวน ความเครียดก็ยิ่งเพิ่ม (+)</p>
+        <p><strong>ขวา · B ปรับสมดุล</strong><br>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดลดลง (−) แต่อาจต้องรอ (||)</p>
         <p class="st2-lesson-tip">ลูกศรวงกลมบอกทิศที่อ่าน ลองนับเครื่องหมายลบในแต่ละวง จำนวนคี่คือ B จำนวนคู่รวมศูนย์คือ R</p>
       </div>` : `<div class="st2-lesson" aria-live="polite">
         <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${lesson.tag}</span>
         <h3>${lesson.title}</h3><p>${lesson.body}</p>
         <div class="st2-lesson-tip">${lesson.tip}</div>
-        <div class="st2-actions">
+        ${state.exportMode ? "" : `<div class="st2-actions">
           <button type="button" class="st2-btn" data-st2-step="${Math.max(1, step - 1)}" ${step === 1 ? "disabled" : ""}>‹ ย้อน</button>
           ${last ? `<button type="button" class="st2-btn is-active" data-st2-alma>${state.almaPresented ? "ทบทวน Alma" : "ชม Alma · 02:20"} →</button>` : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${nextAction(slide)} →</button>`}
-        </div>
+        </div>`}
       </div>`}
     </div>`;
   }
@@ -458,12 +462,12 @@
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
     "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
-    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
+    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution"];
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -565,19 +569,19 @@
       </g>`;
     };
     return `<div class="st2-feedback-story">
-      <div><h3>คิดเป็นเส้นตรง <span lang="en">(Linear Thinking)</span></h3>
+      <div><h3>เมือง A คิดเป็นเส้นตรง <span lang="en">(Linear Thinking)</span></h3>
         <div class="st2-story-line">${slide.linear.map(([title,body]) =>
           `<div><b>${title}</b>${body}</div>`).join("")}</div>
         <p>${esc(slide.shortTerm)}</p>
       </div>
-      <div><h3>มองทั้งระบบ <span lang="en">(Systems Reality)</span></h3>
+      <div><h3>เมือง B มองทั้งระบบ <span lang="en">(Systems Reality)</span></h3>
         <svg viewBox="0 0 576 380" role="img" aria-label="${events.map(e=>e.join(" ")).join(" → ")}${closed ? " → " + esc(slide.stages[0].join(" ")) : ""}">
           <defs><marker id="st2-event-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10L2 5Z" fill="var(--st2-b)"/></marker></defs>
           ${arcs.slice(0,stage-1).map(arc).join("")}
           ${events.map((lines,i) => `<text text-anchor="middle" fill="var(--st2-ink)" font-size="21" font-weight="650">${lines.map((line,n) =>
             `<tspan x="${positions[i][0]}" y="${positions[i][1]+7+(n-(lines.length-1)/2)*28}">${line}</tspan>`).join("")}</text>`).join("")}
           <text text-anchor="middle" fill="currentColor" font-size="21" font-weight="700" x="288" y="184">${closed ? "ผลย้อนกลับ" : "แล้วเกิดอะไรต่อ?"}</text>
-          <text text-anchor="middle" fill="currentColor" font-size="17" x="288" y="210">${closed ? "(Feedback)" : "ในเมือง A"}</text>
+          <text text-anchor="middle" fill="currentColor" font-size="17" x="288" y="210">${closed ? "(Feedback)" : "ในเมือง B"}</text>
         </svg>
       </div>
     </div>`;
@@ -623,6 +627,38 @@
   }
 
 
+  function trafficQuestion(slide, graph, stage) {
+    const { node, edge, polarity, loop, loopName } = graph.steps[stage - 1];
+    const name = n => n.label.replace(/\n/g, "");
+    if (node) return ["ตัวแปร", name(node) + " วัดได้อย่างไร? ตัวแปรนี้เชื่อมกับอะไรในภาพ?"];
+    if (edge) return ["ทายเครื่องหมาย", "ถ้า" + name(graph.nodes[edge.from]) + "เพิ่มขึ้น " + name(graph.nodes[edge.to]) + "จะเพิ่มหรือลด เมื่อปัจจัยอื่นคงเดิม?"];
+    if (polarity) return ["ผลของลูกศร " + polarity.sign, slide.effects[graph.edges.indexOf(polarity)]];
+    if (loop) return [loop.id + " · ปรับสมดุล", "วงนี้มีเครื่องหมายลบ " + loop.negatives + " ตัว ผลย้อนกลับจึงถ่วงการเปลี่ยนแปลงเดิม ลองตั้งชื่อวงนี้"];
+    return [loopName.id + " · " + loopName.name, slide.readLoops[graph.loops.indexOf(loopName)]];
+  }
+
+  function renderCity(slide, part) {
+    const stage = Math.min(state.subStep, slide.maxSteps);
+    const graph = SVG.graphs[slide.svgKind];
+    const [tag, question] = graph ? trafficQuestion(slide, graph, stage) : ["ชวนคิด", slide.prompts[stage - 1]];
+    const frame = stage <= 14 ? "0 110 493 415" : stage <= 27 ? "0 110 890 415" :
+      stage <= 34 ? "0 99 1090 446" : null;
+    const illustration = graph ? SVG.renderCLD(slide.svgKind, { uid: "st2-city", step: stage, frame })
+      : window.RACM_ST2_CITY_CONCEPTS.render(slide.id, stage);
+    const targets = graph ? [[1, "เริ่มใหม่"], ...graph.loops.map(l => [l.nameStep, l.id]), [slide.maxSteps,"ทั้งภาพ"]] : [];
+    return `<section class="st2-study is-${slide.layout}">
+      <header><div>${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div><h2>${esc(slide.title)}</h2></header>
+      ${!state.exportMode ? `<div class="st2-city-jumps">
+        ${targets.map(([n, label]) => `<button type="button" class="st2-btn${stage === n ? " is-active" : ""}" data-st2-step="${n}">${esc(label)}</button>`).join("")}
+        <button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>
+      </div>` : ""}
+      ${graph ? `<div class="st2-city-key"><span>ผลที่ตั้งใจ</span><span>ผลที่ตามมา</span><span>จุดคานงัด</span><span>มาตรการที่ลองได้</span></div>` : ""}
+      <div class="st2-city-figure st2-city-${graph ? "map" : "concept"}${state.mapZoom ? " is-large" : ""}">${illustration}</div>
+      <div class="st2-city-prompt st2-story-prompt" aria-live="polite"><strong>${esc(tag)}</strong><span>${esc(question)}</span></div>
+    </section>`;
+  }
+
+
   function renderWorkshop(slide, step) {
     const { layout, title, subtitle } = slide;
     const part = partAt(slideIndex(slide.id));
@@ -630,6 +666,7 @@
     const stage = Math.min(step, slide.maxSteps || 1);
     const prompt = flow.prompts?.[stage - 1];
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
+    if (layout === "cityConcept" || layout === "cityMap") return renderCity(slide, part);
     if (layout === "farm" || layout === "farmSolution") return renderFarm(slide, part);
     if (layout === "stories") return renderOpening();
     if (layout === "video") return renderVideo(slide, part);
@@ -1120,7 +1157,7 @@
     }
     if (frame.closest(".st2-reading") && window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches) {
       frame.style.transform = "none";
-      const panel = frame.querySelector(".st2-svg-wrap.is-large, .st2-farm-map.is-large");
+      const panel = frame.querySelector(".st2-svg-wrap.is-large, .st2-farm-map.is-large, .st2-city-figure.is-large");
       const active = panel?.querySelector(".st2-farm-map .st2-delay, .st2-link.is-new .st2-polarity") || panel?.querySelector(".st2-map .is-new");
       if (active) {
         const target = active.getBoundingClientRect();
@@ -1203,7 +1240,8 @@
           <span>·</span>
           <span>อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์</span>
           ${["problemTypes","whenSystems","circular"].includes(slide.layout) ? `<span>· ${esc(slide.credit)}</span>` :
-            workshop && slide.layout !== "video" && idx < agenda[4].index && partAt(idx) !== 3 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
+            ["cityConcept", "cityMap"].includes(slide.layout) ? "<span>· ดัดแปลงจาก Morecroft, System Dynamics (2020), หน้า 25–88</span>" :
+            workshop && slide.layout !== "video" && idx < agenda[4].index && partAt(idx) !== 2 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
         </div>
         <span>${String(idx + 1).padStart(2, "0")} / ${slides.length}</span>
       </footer>
