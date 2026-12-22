@@ -21,7 +21,7 @@
     if (modal.querySelector(".st2-workshop[open]")) return;
     const cases = window.RACM_ST2_CASES;
     const lenses = window.RACM_ST2_LENSES;
-    const slides = window.RACM_ST2_DATA.SLIDES.filter((s) => s.layout === "archetype" && cases[s.svgKind])
+    const slides = window.RACM_ST2_DATA.FIELD_CASES.filter(s => cases[s.svgKind])
       .sort((a, b) => (cases[a.svgKind].section || 99) - (cases[b.svgKind].section || 99));
     const kinds = slides.map((s) => s.svgKind);
     const dialog = document.createElement("dialog");

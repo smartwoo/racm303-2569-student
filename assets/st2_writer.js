@@ -1,10 +1,10 @@
 /* Guided reflection for an issue chosen by the student. No draft leaves the tab. */
 (function () {
   "use strict";
-  const { SLIDES, TERMS } = window.RACM_ST2_DATA;
+  const { FIELD_CASES, TERMS } = window.RACM_ST2_DATA;
   const svg = window.RACM_ST2_SVG;
   const practice = window.RACM_ST2_PRACTICE;
-  const kinds = SLIDES.filter(s => s.layout === "archetype").map(s => s.svgKind);
+  const kinds = FIELD_CASES.map(s => s.svgKind);
   const stages = ["เหตุการณ์", "ตัวแปร", "ลูกศร", "วงจร", "ความเชื่อ", "ภาพที่หวัง", "ลองเปลี่ยน"];
   const drafts = new Map();
   const esc = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")

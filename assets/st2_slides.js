@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v24";
+  const ASSET_VER = "20261222st2v25";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -237,7 +237,7 @@
   const investigating = slide => isCase(slide) && !state.exportMode && state.subStep < slide.maxSteps;
   const storyGraph = slide => window.RACM_ST2_TRENDS.storyGraph(slide.svgKind);
 
-  const archetypes = DATA.SLIDES.filter(isCase);
+  const archetypes = DATA.FIELD_CASES;
   const reflection = slide => window.RACM_ST2_REFLECTION?.[slide.svgKind];
   const worksheetPage = slide => 8 + archetypes.indexOf(slide);
   const writerButton = (kind = "") => state.exportMode ? "" :
@@ -471,7 +471,7 @@
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
     ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
-    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-cld-hunger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
@@ -1003,6 +1003,8 @@
       </div>`;
     }
 
+    if (slide.layout === "definition") return renderCard(slide.definition);
+
     if (slide.layout === "twoCol") {
       return `<div style="display:flex;flex-direction:column;gap:16px;">
         <div class="st2-grid-2">${renderCard(slide.left)}${renderCard(slide.right)}</div>
@@ -1301,7 +1303,7 @@
     const workshop = workshopLayouts.includes(slide.layout);
     const isFullStage = workshop || slide.layout === "cover" || slide.layout === "divider";
 
-    modal.classList.toggle("st2-reading", workshop || ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
+    modal.classList.toggle("st2-reading", workshop || ["cover", "definition", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
     const inquiry = investigating(slide);
     const term = !inquiry && isCase(slide) ? DATA.TERMS[slide.svgKind] : null;
     const heading = term ? term.names[0]+" ("+term.english+")" : !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
@@ -1408,7 +1410,7 @@
           <span class="st2-counter">${idx + 1} / ${slides.length}</span>
           <button type="button" class="st2-btn is-active" id="st2NextBtn" ${idx === slides.length - 1 ? "disabled" : ""}>${nextAction(slide)} ›</button>
           ${stepDots}
-          ${slide.maxSteps ? `<span class="st2-mobile-counter">ขั้น ${state.subStep}/${slide.maxSteps}</span>` : ""}
+          ${slide.maxSteps > 1 ? `<span class="st2-mobile-counter">ขั้น ${state.subStep}/${slide.maxSteps}</span>` : ""}
         </div>
         <div class="st2-act-pills">${actPills}</div>
         <div class="st2-nav-group st2-advance-hint" title="O ภาพรวม · N บทบรรยาย · T ธีม · F เต็มจอ">
@@ -1498,7 +1500,7 @@
 
     modal.querySelectorAll("[data-st2-field]").forEach(b => b.addEventListener("click", () => {
       window.RACM_ST2_WORKSHOP.open(modal, b.dataset.st2Field, kind => {
-        goTo(DATA.SLIDES.findIndex(s => isCase(s) && s.svgKind === kind));
+        goTo(DATA.SLIDES.findIndex(s => s.patternKind === kind && s.example === 0));
         state.subStep = DATA.SLIDES[state.slideIdx].maxSteps;
         render();
       });

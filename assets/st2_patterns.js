@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  const { SLIDES, TERMS } = root.RACM_ST2_DATA;
+  const { SLIDES, FIELD_CASES, TERMS } = root.RACM_ST2_DATA;
   const SVG = root.RACM_ST2_SVG;
   const models = root.RACM_ST2_PATTERNS;
   const reference = "Kim & Anderson (1998) หน้า 136–137 · Stroh (2015) ตาราง 4.1";
@@ -53,34 +53,39 @@
           }
         }))];
       }
-      if (s.layout !== "archetype") return [s];
-      const kind = s.svgKind;
-      const chapter = models[kind];
-      const slug = kind.replace(/[A-Z]/g, c=>"-"+c.toLowerCase());
-      const title = name(kind);
-      const label = "ตัวอย่างจากหนังสือ";
-      const pages = chapter.map((pattern, i) => {
-        const id = slug + (i ? "-example" + (i>1 ? "-"+i : "") : "");
-        const diagram = SVG.bookDiagram(pattern, id);
-        const {graph} = diagram;
-        const lines = graph.edges.map(e => [graph.nodes[e.from].label.replace(/\n/g,""), e.sign,
-          graph.nodes[e.to].label.replace(/\n/g,""), e.delay ? "(มีระยะหน่วง)" : ""].join(" "));
-        const heading = i ? (pattern.url ? "ตัวอย่างจากบทความ" : label) + (chapter.length>2 ? " "+i : "") : "โครงสร้างระบบ";
-        const segue = i+1 < chapter.length ? chapter[i+1].title : s.storyQuestion;
-        return { id, layout:"bookPattern", patternKind: kind, pattern, diagram, example: i, heading,
-          title: pattern.title, kicker: title, accent:s.accent, credit: pattern.source,
-          maxSteps:graph.steps.length+1, follow: i+1<chapter.length ? "ดูตัวอย่าง" : "ลองใช้กับงานจริง",
-          notes:{
-            keyMessage: pattern.takeaway,
-            script: [names(kind).join(" · "), pattern.intro, pattern.notes || "", "s หมายถึงทิศเดียวกัน (+) และ o หมายถึงทิศตรงข้าม (−)", "ให้ผู้เรียนออกเสียงความสัมพันธ์ทีละเส้น โดยถือว่าปัจจัยอื่นคงที่", ...lines,
-              "เมื่อครบวง ให้ทายแนวโน้มก่อนเปิดกราฟ เส้นแสดงสมมติฐานเชิงคุณภาพ", pattern.source].join("\n"),
-            prompt:pattern.ask, transition:segue
-          }
-        };
-      });
-      return [...pages,s];
+      if (s.id !== "s08-act2-div") return [s];
+      return [s, ...FIELD_CASES.flatMap(chapterSlides)];
     });
     SLIDES.splice(0,SLIDES.length,...lessons);
+  }
+
+  function chapterSlides(field, index) {
+    const kind = field.svgKind;
+    const nextKind = FIELD_CASES[index+1]?.svgKind;
+    const [structure, example] = models[kind];
+    const slug = kind.replace(/[A-Z]/g, c=>"-"+c.toLowerCase());
+    const title = name(kind);
+    const label = "ตัวอย่างจากหนังสือ";
+    return [structure, example].map((pattern, i) => {
+      const id = slug + (i ? "-example" : "");
+      const diagram = SVG.bookDiagram(pattern, id);
+      const {graph} = diagram;
+      const lines = graph.edges.map(e => [graph.nodes[e.from].label.replace(/\n/g,""), e.sign,
+        graph.nodes[e.to].label.replace(/\n/g,""), e.delay ? "(มีระยะหน่วง)" : ""].join(" "));
+      const heading = i ? (pattern.url ? "ตัวอย่างจากบทความ" : label) : "โครงสร้างระบบ";
+      const segue = !i ? example.title : nextKind ? models[nextKind][0].title : "ทบทวนทั้ง 11 แม่แบบ แล้วเลือกเรื่องที่พบในพื้นที่มาวาด CLD";
+      return { id, layout:"bookPattern", patternKind: kind, pattern, diagram, example: i, heading,
+        title: pattern.title, kicker: title, accent:field.accent, credit: pattern.source,
+        maxSteps: i ? 1 : graph.steps.length+1, follow: !i ? "ดูตัวอย่าง" : nextKind ? "แม่แบบถัดไป" : "สรุป 11 แม่แบบ",
+        notes:{
+          keyMessage: pattern.takeaway,
+          script: [names(kind).join(" · "), pattern.intro, pattern.notes || "", "s หมายถึงทิศเดียวกัน (+) และ o หมายถึงทิศตรงข้าม (−)",
+            i ? "ชวนดู CLD คู่กับกราฟ BOT แล้วหาว่าวงจรไหนอธิบายแนวโน้มแต่ละช่วง" : "ให้ผู้เรียนออกเสียงความสัมพันธ์ทีละเส้น โดยถือว่าปัจจัยอื่นคงที่", ...lines,
+            i ? "เส้นกราฟแสดงแนวโน้มที่คาดจากโครงสร้างนี้ ลองถามว่าจะใช้ข้อมูลอะไรตรวจสอบ" : "เมื่อครบวง ให้ทายแนวโน้มก่อนเปิดกราฟ เส้นแสดงสมมติฐานเชิงคุณภาพ", pattern.source].join("\n"),
+          prompt:pattern.ask, transition:segue
+        }
+      };
+    });
   }
 
   function theorySlide(s,exporting) {
@@ -176,22 +181,25 @@
   function lesson(s,state) {
     if (s.layout==="theory") return theorySlide(s,state.exportMode);
     const step=Math.min(state.subStep,s.maxSteps), complete=step===s.maxSteps;
-    const [tag,message]=guidance(s,step);
+    // Examples have one navigable step, mapped to the fully drawn CLD and BOT.
+    const frame = complete ? s.diagram.graph.steps.length + 1 : step;
+    const [tag,message]=guidance(s,frame);
     const button=(n,text)=>`<button class="st2-btn${step===n?" is-active":""}" type="button" data-st2-step="${n}">${text}</button>`;
+    const controls = s.example ? "" : button(1,"เริ่มใหม่")+button(s.maxSteps-1,"ครบวง")+button(s.maxSteps,"ดู BOT");
     const heading=s.example?s.heading:"The Systemic Structure Behind";
-    return `<section class="st2-study st2-book">
+    return `<section class="st2-study st2-book${s.example?" st2-book-example":""}">
       <header><div>${esc(heading)} · ${esc(s.kicker)}<span class="st2-thai-names">${esc(names(s.patternKind).join(" · "))}</span></div><h2>${esc(s.title)}</h2><p>${esc(s.pattern.intro)}</p></header>
       <div class="st2-book-pair">
         <section class="st2-book-cld">
           <div class="st2-book-label"><strong>วงจรเหตุและผล <span>CLD</span></strong>
-            ${state.exportMode?"":`<div>${button(1,"เริ่มใหม่")}${button(s.maxSteps-1,"ครบวง")}${button(s.maxSteps,"ดู BOT")}<button id="st2ZoomMap" aria-pressed="${state.mapZoom}" class="st2-btn">${state.mapZoom?"ย่อภาพ":"ขยายภาพ"}</button></div>`}
+            ${state.exportMode?"":`<div>${controls}<button id="st2ZoomMap" aria-pressed="${state.mapZoom}" class="st2-btn">${state.mapZoom?"ย่อภาพ":"ขยายภาพ"}</button></div>`}
           </div>
-          <div class="st2-book-graph${state.mapZoom?" is-large":""}">${s.diagram.render(step)}</div>
+          <div class="st2-book-graph${state.mapZoom?" is-large":""}">${s.diagram.render(frame)}</div>
           <div class="st2-book-signs"><span>+ ทิศเดียวกัน</span><span>− ทิศตรงข้าม</span><span>|| ผลล่าช้า</span></div>
         </section>
         <section class="st2-book-bot">
           <div class="st2-book-label"><strong>พฤติกรรมตามเวลา <span>BOT</span></strong></div>
-          ${plot(s.pattern.bot,complete,complete&&!state.exportMode,s.id==="fixes-that-fail")}
+          ${plot(s.pattern.bot,complete,complete&&!s.example&&!state.exportMode,s.id==="fixes-that-fail")}
         </section>
       </div>
       <div class="st2-book-tip" aria-live="polite"><strong>${esc(tag)}</strong><span>${esc(message)}</span></div>

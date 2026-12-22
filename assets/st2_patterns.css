@@ -33,8 +33,8 @@
 @keyframes st2-trace-bot {from{clip-path:inset(-5% 100% -5% -5%)} to{clip-path:inset(-5% -5% -5% -5%)}}
 @keyframes st2-trace-marker {from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:no-preference) {
-  #st2DeckModal:not(.is-export-mode) .st2-bot-curve {animation:st2-trace-bot 1.8s linear both}
-  #st2DeckModal:not(.is-export-mode) .st2-bot-mark {animation:st2-trace-marker .2s ease-out var(--at) both}
+  #st2DeckModal:not(.is-export-mode) .st2-bot-curve:not(.st2-book-example *) {animation:st2-trace-bot 1.8s linear both}
+  #st2DeckModal:not(.is-export-mode) .st2-bot-mark:not(.st2-book-example *) {animation:st2-trace-marker .2s ease-out var(--at) both}
 }
 @media (max-width:760px) and (orientation:portrait) {
   .st2-study.st2-book h2,.st2-study.st2-theory h2 {font-size:23px}
