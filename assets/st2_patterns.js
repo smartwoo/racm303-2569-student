@@ -40,7 +40,7 @@
 
   function addLessons() {
     const lessons = SLIDES.flatMap(s => {
-      if (s.id === "s07-warmup") {
+      if (s.layout === "fieldVoices" && !s.matching && s.offset + s.keys.length === FIELD_CASES.length) {
         return [s, ...theoryPages.map(([id,title,intro,keys],i)=>({
           id, layout: "theory", title, intro, keys, accent:"b",
           kicker: "Archetypes as Dynamic Theories · " + (i+1) + "/2",

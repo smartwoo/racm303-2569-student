@@ -15,7 +15,7 @@
   const source = `<small class="sw-source">ดัดแปลงจาก Stroh &amp; Paul (2025) · <i>Systems Thinking for Climate Action</i>
     หน้า 33–44 และขยายแนวคำถามให้ครบ 11 แม่แบบ</small>`;
 
-  function open(parent, initial) {
+  function open(parent, initial, asTable = false) {
     if (parent.querySelector("dialog[open]")) return;
     const dialog = document.createElement("dialog");
     dialog.className = "st2-workshop st2-writer";
@@ -39,8 +39,13 @@
       target="_blank" rel="noopener">ใบงานหน้า ${8+index()} ↗</a>`;
 
     function picker() {
+      if (asTable) return `<h2 id="writerTitle">${esc(window.RACM_ST2_DATA.matchingQuestion)}</h2>
+        <p>เลือกแถวที่ตรงที่สุดเพื่อเริ่มเขียน CLD จากเรื่องจริงของกลุ่ม</p>
+        ${button("voices","เลือกจากชื่อแม่แบบ")}
+        ${window.RACM_ST2_WORKSHOP.voiceTable(null, "data-writer-kind")}`;
       return `<h2 id="writerTitle">อยากใช้แม่แบบไหนเล่าเรื่องจากพื้นที่?</h2>
         <p>เลือก 1 แม่แบบ แล้วตอบทีละคำถามเพื่อวาดวงจรของคุณเอง</p>
+        ${button("voices","เทียบเรื่องกับตารางเสียงสะท้อนทั้ง 11 แบบ")}
         <div class="wr-families">${["A","B","C"].map((family,i) => `
           <section><h3>${family} · ${esc(TERMS[family].theme)}</h3>
           ${kinds.slice([0,3,7][i],[3,7,11][i]).map(key => {
@@ -269,6 +274,7 @@
       if (writerStage) return go(Number(writerStage), true);
       switch (action) {
         case "close": dialog.close(); break;
+        case "voices": asTable = !asTable; render(); break;
         case "pick": go(0); break;
         case "reset":
           if (window.confirm("ลบคำตอบของแม่แบบนี้แล้วเริ่มใหม่หรือไม่?")) {

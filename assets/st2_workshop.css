@@ -347,3 +347,83 @@
 .st2-workshop .sw-aliases {font-size:16px;line-height:1.5;margin:10px 0}
 .st2-workshop .sw-aliases div {display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px}
 .st2-workshop .sw-aliases div span {color:var(--st2-b);min-width:85px}
+
+/* Shared by the warm-up, story matching and the full eleven-row view. */
+.st2-field-voices > header { position: relative; }
+.st2-field-voices > header > div {
+  font: 700 16px/1.4 var(--st2-font-mono);
+  letter-spacing: .055em;
+}
+.st2-field-voices > header span {
+  font: 650 17px/1.3 var(--st2-font-display);
+  letter-spacing: normal;
+  margin-left: 14px;
+  border-left: 1px solid var(--st2-border-strong);
+  padding-left: 16px;
+}
+.st2-field-voices h2 { font-size: 37px; }
+.st2-field-voices > header p { font-size: 20px; }
+.st2-field-voices [data-voice-table] { position: absolute; right: 0; top: 0; }
+.st2-voice-table {
+  margin-top: 17px;
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  border-collapse: collapse;
+  color: var(--st2-ink);
+  font: 450 22px/1.43 var(--st2-font-body);
+}
+.st2-field-voices .st2-voice-table { height: 100%; flex: 1; }
+.st2-voice-table :is(th,td) {
+  padding: 8px 14px;
+  vertical-align: middle;
+  text-align: left;
+  border-bottom: 1px solid var(--st2-border-strong);
+}
+.st2-voice-table thead th {
+  font: 700 19px/1.45 var(--st2-font-display);
+  background: var(--st2-b-bg);
+  color: var(--st2-b);
+}
+.st2-voice-table thead span { font-size: .86em; font-weight: 550; }
+.st2-voice-table thead th:last-child { width: 37%; }
+.st2-voice-table th:first-child { width: 5.5%; text-align: center; }
+.st2-voice-table tbody tr { position: relative; }
+.st2-voice-table tbody th { color: var(--st2-b); font: 700 21px/1.4 var(--st2-font-mono); }
+.st2-voice-table td:last-child { font: 700 22px/1.35 var(--st2-font-display); }
+.st2-voice-table td:nth-child(2), .st2-voice-table td strong { text-wrap: balance; }
+.st2-voice-table td strong { display: block; font-weight: 700; }
+.st2-voice-table td em { display: block; margin-top: 3px; color: var(--st2-b); font-size: .85em; font-weight: 550; }
+.st2-voice-table td button {
+  border: 0;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+}
+.st2-voice-table td button::after { content: ""; position: absolute; inset: 0; }
+.st2-voice-table tr:has(button):is(:hover,:focus-within) { background: var(--st2-b-bg); }
+.st2-voice-table button:focus-visible::after { outline: 2px solid var(--st2-b); outline-offset: -2px; }
+.st2-workshop .st2-voice-table { font-size: 18px; margin-top: 8px; }
+.st2-workshop .st2-voice-table th { font-size: 16px; }
+.st2-workshop .st2-voice-table td { padding-block: 15px; }
+.st2-workshop .st2-voice-table td:last-child { font-size: 18px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .st2-field-voices { flex: none; }
+  .st2-field-voices > header span { display: block; border: 0; margin: 6px 0 0; padding: 0; font-size: 15px; }
+  .st2-field-voices > header p { font-size: 17px; }
+  .st2-field-voices [data-voice-table] { position: static; margin-top: 10px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .st2-field-voices .st2-voice-table, .st2-workshop .st2-voice-table { display: block; height: auto; font-size: 17px; }
+  .st2-voice-table thead { display: none; }
+  .st2-voice-table tbody { display: block; }
+  .st2-voice-table tbody tr { display: grid; grid-template-columns: 38px minmax(0,1fr); border-top: 2px solid var(--st2-b); padding: 15px 0; }
+  .st2-voice-table tbody tr > :is(td,th) { border: 0; padding: 0; }
+  .st2-voice-table tbody tr th:first-child { width: auto; text-align: left; font-size: 17px; }
+  .st2-voice-table tbody tr td:last-child { grid-column: 2; font-size: 18px; margin-top: 9px; }
+  .st2-voice-table td em { margin-top: 1px; }
+}

@@ -7,6 +7,31 @@
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const number = (i) => String(i + 1).padStart(2, "0");
 
+  // The same table opens a practice case in the warm-up and the group's own
+  // diagram in the matching activity. Use the kind, not the tile number.
+  function voiceTable(keys, control) {
+    const { FIELD_CASES, TERMS, FIELD_VOICES } = window.RACM_ST2_DATA;
+    const order = FIELD_CASES.map(s => s.svgKind);
+    const rows = (keys || order).map(key => {
+      const { thai, english } = TERMS[key];
+      const label = `<strong>${escape(thai)}</strong><em lang="en">(${escape(english)})</em>`;
+      const action = control?.includes("write") ? "เขียน CLD" : "เปิดป้าย";
+      const name = control
+        ? `<button type="button" ${control}="${key}" aria-label="${action} · ${escape(thai)} (${escape(english)})">${label}</button>`
+        : label;
+      return `<tr>
+        <th scope="row">${number(order.indexOf(key))}</th>
+        <td>“${escape(FIELD_VOICES[key])}”</td>
+        <td>${name}</td>
+      </tr>`;
+    });
+    return `<table class="st2-voice-table">
+      <thead><tr><th scope="col">#</th><th scope="col">เสียงสะท้อนที่มักได้ยิน</th>
+        <th scope="col">รูปแบบของสถานการณ์ <span lang="en">(Systems Archetype)</span></th></tr></thead>
+      <tbody>${rows.join("")}</tbody></table>`;
+  }
+
+
   function newDraft(items) {
     const order = items.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) {
@@ -17,7 +42,7 @@
     return { order, stage: 1, visited: 1, review: false, slots: items.map(() => null), names: [], notes: {}, guess: "", revealed: false };
   }
 
-  function open(modal, initialKind, onStudy) {
+  function open(modal, initialKind, onStudy, asTable = false) {
     if (modal.querySelector(".st2-workshop[open]")) return;
     const cases = window.RACM_ST2_CASES;
     const lenses = window.RACM_ST2_LENSES;
@@ -68,11 +93,17 @@
     }
 
     function picker() {
-      return `<h2 id="st2WorkTitle">ตอนลงภาคสนาม เคยเจอเหตุการณ์แบบนี้ไหม?</h2>
+      const title = `<h2 id="st2WorkTitle">${escape(window.RACM_ST2_DATA.fieldQuestion)}</h2>`;
+      if (asTable) return `${title}
+        <p>เลือกแถวที่ใกล้กับเรื่องของคุณเพื่อเปิดป้ายตัวอย่าง แล้วผลัดกันเล่าโดยเว้นข้อมูลที่ระบุตัวบุคคลได้</p>
+        ${button("voices", "เลือกจากป้ายเหตุการณ์")}
+        ${voiceTable(null, "data-kind")}`;
+      return `${title}
         <p>เลือกเปิด 1 ป้ายที่ชวนให้นึกถึงพื้นที่ของคุณ แล้วลองเล่าเรื่อง วาดกราฟ และเขียนวงจร</p>
         <small>ถ้าฝึกครั้งแรก ลองป้าย 01 คิวรับยา คู่กับ
           <a href="${window.RACM_ST2_DECK.worksheetHref}#page=6" target="_blank" rel="noopener">ใบงานหน้า 6–7 ↗</a>
         </small>
+        ${button("voices", "ดูตารางเสียงสะท้อนทั้ง 11 แบบ")}
         ${button("writer", "มีเรื่องของตัวเองแล้ว? เลือกแม่แบบเพื่อฝึกเขียน CLD ›")}
         ${theoryGuide()}
         <div class="sw-tiles">
@@ -110,7 +141,7 @@
     function reflect() {
       return `<div class="sw-reflect">
         <div class="sw-scene">
-          <span class="sw-kicker">ป้าย ${number(kinds.indexOf(kind))} · เหตุการณ์สมมติ</span>
+          <span class="sw-kicker">${asTable ? "ป้ายตัวอย่าง" : "ป้าย " + number(kinds.indexOf(kind))} · เหตุการณ์สมมติ</span>
           <h2 id="st2WorkTitle">${escape(current.title)}</h2>
           <p>${escape(current.scene)}</p>
           ${hypothesis()}
@@ -401,6 +432,7 @@
         case "writer":
           dialog.close();
           return window.RACM_ST2_WRITER.open(modal);
+        case "voices": asTable = !asTable; break;
         case "pick": draft = null; break;
         case "random": return choose(kinds[Math.floor(Math.random() * kinds.length)]);
         case "reset":
@@ -500,5 +532,5 @@
     find("h2").focus({ preventScroll: true });
   }
 
-  window.RACM_ST2_WORKSHOP = { open };
+  window.RACM_ST2_WORKSHOP = { open, voiceTable };
 })();

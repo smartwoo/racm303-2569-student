@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v27";
+  const ASSET_VER = "20261222st2v28";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -284,6 +284,12 @@
   }
 
   function nextAction(slide) {
+    if (slide.layout === "fieldVoices") {
+      if (slide.offset + slide.keys.length < archetypes.length) return "เทียบแม่แบบต่อ";
+      return slide.matching ? "สังเคราะห์ CLD" : "ดูวงจรที่ซ่อนอยู่";
+    }
+    if (slide.id === "field-guide") return "จับคู่เรื่องกับแม่แบบ";
+    if (slide.id === "field-synthesis") return "ส่งภาพ CLD";
     if (slide.layout === "patternIntro") return "ดูโครงสร้าง";
     if (slide.layout === "patternReview") return slide.offset + slide.keys.length === archetypes.length ? "กิจกรรมกลุ่ม" : "ทบทวนต่อ";
     if (slide.layout === "bookPattern") return window.RACM_ST2_BOOK.next(slide, state.subStep);
@@ -473,14 +479,14 @@
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const isBookPage = s => ["patternIntro", "bookPattern", "patternReview", "theory"].includes(s.layout);
   const slideHashes = new Set([
-    ...DATA.SLIDES.filter(isBookPage).map(s=>"st2-"+s.id),
-    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s04-st1-bridge", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    ...DATA.SLIDES.filter(s => isBookPage(s) || s.layout === "fieldVoices").map(s=>"st2-"+s.id),
+    "st2-field-guide", "st2-field-synthesis", "st2-field-submit", "st2-field-present", "st2-s04-st1-bridge", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-cld-hunger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["fieldTask", "patternIntro", "bookPattern", "patternReview", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap", "cldIntro", "illustratedLoop"];
+  const workshopLayouts = ["fieldVoices", "fieldTask", "patternIntro", "bookPattern", "patternReview", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap", "cldIntro", "illustratedLoop"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -728,25 +734,44 @@
   }
 
 
+  function fieldVoices(slide) {
+    const control = slide.matching ? "data-st2-write" : "data-st2-field";
+    const exportMode = state.exportMode;
+    const instruction = !slide.matching && exportMode
+      ? slide.subtitle.replace("เลือกเปิดหนึ่งป้าย", "เลือกหนึ่งข้อความ")
+      : slide.subtitle;
+    return `<section class="st2-study st2-field-voices">
+      <header>
+        <div>${esc(slide.kicker)} <span>${esc(slide.range)}</span></div>
+        <h2>${esc(slide.title)}</h2>
+        <p>${esc(instruction)}</p>
+        ${exportMode ? "" : `<button type="button" class="st2-btn st2-field-btn" ${control}="" data-voice-table>ดูตารางครบ 11 แบบ</button>`}
+      </header>
+      ${window.RACM_ST2_WORKSHOP.voiceTable(slide.keys, exportMode ? null : control)}
+    </section>`;
+  }
+
+
   function fieldTask(slide, part) {
     const guide = slide.task === 1;
     const qr = guide ? "guide" : "submit";
     const folder = guide ? "1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI" : "1G97yUwAYyoez93_hmaRKufer-GLp7lkU";
     const href = "https://drive.google.com/drive/folders/" + folder + "?usp=sharing";
-    const phase = ["วาดวงจร", "ส่งภาพ", "นำเสนอ"][slide.task-1];
+    const overview = slide.id === "field-guide";
+    const phase = overview ? "1/4 · จับคู่เรื่องกับแม่แบบ" : ["2/4 · สังเคราะห์ CLD", "3/4 · ส่งภาพ", "4/4 · นำเสนอ"][slide.task-1];
     return `<section class="st2-study st2-task task-${slide.task}">
       <header>
-        <div>${partNumber(part)} &nbsp; / &nbsp; FIELDWORK &nbsp; · &nbsp; ${slide.task}/3 &nbsp; ${phase}</div>
+        <div>${partNumber(part)} &nbsp; / &nbsp; FIELDWORK &nbsp; · &nbsp; ${phase}</div>
         <h2>${esc(slide.title)}</h2>
         <p>${esc(slide.subtitle)}</p>
       </header>
       <div class="st2-task-main">
         <div class="st2-task-info">
           <ol>${slide.rows.map(([n,title,description])=>`<li>
-            <b>${n}${guide?"<small>นาที</small>":""}</b>
+            <b>${n}${overview?"<small>นาที</small>":""}</b>
             <div><h3>${esc(title)}</h3><p>${esc(description)}</p></div>
           </li>`).join("")}</ol>
-          ${state.exportMode ? `<strong class="st2-task-time">${esc(slide.label)}</strong>` :
+          ${state.exportMode ? `<strong class="st2-task-time">${esc(slide.printLabel || slide.label)}</strong>` :
             renderTimerWidget(slide.timerPresetSec, slide.label)}
         </div>
         <div class="st2-task-code">
@@ -771,6 +796,7 @@
     if (layout === "cityConcept" || layout === "cityMap") return renderCity(slide, part);
     if (layout === "illustratedLoop") return renderIllustratedLoop(slide, part);
     if (["cldIntro", "farm", "farmSolution"].includes(layout)) return renderPracticeCase(slide, part);
+    if (layout === "fieldVoices") return fieldVoices(slide);
     if (layout === "fieldTask") return fieldTask(slide,part);
     if (layout === "stories") return renderOpening();
     if (layout === "video") return renderVideo(slide, part);
@@ -1027,7 +1053,6 @@
       return `<div class="st2-grid-2" style="align-items:center;gap:26px;">
         <div style="display:flex;flex-direction:column;gap:14px;">
           ${slide.questions.map((q) => `<div class="st2-callout" style="font-size:18px;line-height:1.58;padding:18px 22px;">${q}</div>`).join("")}
-          ${slide.id === "s07-warmup" ? fieldButton("", "เลือกเปิด 1 ป้ายจาก 11 เหตุการณ์") : ""}
         </div>
         ${renderTimerWidget(slide.timerPresetSec || 120, "DISCUSSION TIMER")}
       </div>`;
@@ -1291,7 +1316,7 @@
     const idx = Math.max(0, Math.min(slides.length - 1, state.slideIdx));
     const slide = slides[idx];
     const pct = ((idx + 1) / slides.length) * 100;
-    // The guide and upload screen share the same hour. Start a new clock for presenting.
+    // The group work, drawing and upload screens share one clock. Start a new clock for presenting.
     if (slide.timerPresetSec && slide.timerPresetSec !== state.timer.presetSec) {
       clearInterval(state.timer.intervalId);
       Object.assign(state.timer, {presetSec:slide.timerPresetSec, remainingSec:slide.timerPresetSec, running:false, intervalId:null});
@@ -1306,7 +1331,7 @@
     const workshop = workshopLayouts.includes(slide.layout);
     const isFullStage = workshop || slide.layout === "cover" || slide.layout === "divider";
 
-    modal.classList.toggle("st2-reading", workshop || ["cover", "definition", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
+    modal.classList.toggle("st2-reading", workshop || ["cover", "definition", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout));
     const inquiry = investigating(slide);
     const term = !inquiry && isCase(slide) ? DATA.TERMS[slide.svgKind] : null;
     const heading = term ? term.names[0]+" ("+term.english+")" : !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
@@ -1400,7 +1425,7 @@
           <div class="st2-ov-grid">
             ${slides.map((s, si) => `<button type="button" class="st2-ov-card ${si === idx ? "is-current" : ""}" data-st2-go="${si}">
               <span class="st2-ov-num"><span>${String(si + 1).padStart(2, "0")}</span><span>${partAt(si) ? "ช่วง " + partNumber(partAt(si)) : "ST2"}</span></span>
-              <span class="st2-ov-title">${esc(s.title)}</span>
+              <span class="st2-ov-title">${esc(s.range ? s.range + " · " + s.title : s.title)}</span>
             </button>`).join("")}
           </div>
         </div>` : ""}
@@ -1421,7 +1446,7 @@
         </div>
       </div>
 
-      ${state.timer.running && !slide.timerPresetSec ? `<div class="st2-timer-float">⏱ ${formatTime(state.timer.remainingSec)}</div>` : ""}
+      ${state.timer.running && !slide.timerPresetSec && slide.layout !== "fieldVoices" ? `<div class="st2-timer-float">⏱ ${formatTime(state.timer.remainingSec)}</div>` : ""}
       ${state.blackoutActive ? `<div class="st2-blackout" id="st2Blackout">กด K หรือ Esc เพื่อกลับสู่สไลด์</div>` : ""}
       ${state.laserActive ? `<div class="st2-laser" id="st2LaserDot" style="left:-40px;top:-40px;"></div>` : ""}
     `;
@@ -1499,14 +1524,14 @@
     }));
 
     modal.querySelectorAll("[data-st2-write]").forEach(b => b.addEventListener("click", () =>
-      window.RACM_ST2_WRITER.open(modal, b.dataset.st2Write)));
+      window.RACM_ST2_WRITER.open(modal, b.dataset.st2Write, !!b.closest(".st2-field-voices"))));
 
     modal.querySelectorAll("[data-st2-field]").forEach(b => b.addEventListener("click", () => {
       window.RACM_ST2_WORKSHOP.open(modal, b.dataset.st2Field, kind => {
         goTo(DATA.SLIDES.findIndex(s => s.patternKind === kind && s.example === 0));
         state.subStep = DATA.SLIDES[state.slideIdx].maxSteps;
         render();
-      });
+      }, !!b.closest(".st2-field-voices"));
     }));
 
     // Quiz handlers
