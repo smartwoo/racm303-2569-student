@@ -45,12 +45,13 @@
         <summary>เทียบแม่แบบและสมมติฐาน · Archetypes as Dynamic Theories</summary>
         <p>ลองอธิบายเหตุการณ์เดียวกันด้วยสองแม่แบบ แล้วดูว่าคำอธิบายไหนตรงกับสิ่งที่เกิดขึ้นตามเวลา</p>
         <dl>${Object.entries(book.theories).map(([key,[,mechanism]])=>
-          `<div><dt>${escape(book.name(key))}${["capabilityTrap","attractivenessPrinciple"].includes(key)?" *":""}</dt><dd><strong>${escape(book.names(key).join(" · "))}</strong><br>${escape(mechanism)}</dd></div>`).join("")}</dl>
+          `<div><dt>${escape(book.name(key))}${window.RACM_ST2_DATA.TERMS[key] ? " · " + escape(window.RACM_ST2_DATA.TERMS[key].thai) : ""}${["capabilityTrap","attractivenessPrinciple"].includes(key)?" *":""}</dt><dd><strong>${escape(book.names(key).join(" · "))}</strong><br>${escape(mechanism)}</dd></div>`).join("")}</dl>
         <small>${escape(book.reference)} · * แม่แบบเสริม ST2</small>
       </details>`;
     }
     function hypothesis(showName = false) {
-      const [idea, mechanism, challenge] = book.theories[kind];
+      const { thai:idea, micro:mechanism, start } = window.RACM_ST2_DATA.TERMS[kind];
+      const challenge = book.theories[kind][2];
       const slide = window.RACM_ST2_DATA.SLIDES.find(s=>s.patternKind===kind);
       const aliases = `<div class="sw-aliases"><strong>${escape(book.name(kind))}</strong>
         ${book.names(kind).map((word,i) => `<div><span>${["ชื่อวิชาการ","ภาษาพูด","สำนวน"][i]}</span>${escape(word)}</div>`).join("")}</div>`;
@@ -58,6 +59,7 @@
         <span class="sw-kicker">สมมติฐานที่ลองตรวจสอบได้</span>
         <h3>${escape(idea)}</h3>
         <p>${escape(mechanism)}</p>
+        <p><b>จุดเริ่มต้นของการคลี่คลาย</b> · ${escape(start)}</p>
         <p><strong>${escape(challenge)}</strong></p>
         ${showName ? aliases : `<details><summary>ดูชื่อไทย 3 แบบของแม่แบบนี้</summary>${aliases}</details>`}
         ${showName ? `<small>${escape(slide.credit)}</small>

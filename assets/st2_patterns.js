@@ -66,14 +66,23 @@
     const slug = kind.replace(/[A-Z]/g, c=>"-"+c.toLowerCase());
     const title = name(kind);
     const label = "ตัวอย่างจากหนังสือ";
-    return [structure, example].map((pattern, i) => {
+    const t = TERMS[kind];
+    const intro = {
+      id: slug+"-intro", layout:"patternIntro", key:kind, number:index+1, title:t.title, accent:"b",
+      notes: {
+        keyMessage:t.micro,
+        script:[t.title, "“"+t.voice+"”", t.micro, t.start].join("\n"),
+        prompt:theories[kind][2], transition:structure.title
+      }
+    };
+    const pair = [structure, example].map((pattern, i) => {
       const id = slug + (i ? "-example" : "");
       const diagram = SVG.bookDiagram(pattern, id);
       const {graph} = diagram;
       const lines = graph.edges.map(e => [graph.nodes[e.from].label.replace(/\n/g,""), e.sign,
         graph.nodes[e.to].label.replace(/\n/g,""), e.delay ? "(มีระยะหน่วง)" : ""].join(" "));
       const heading = i ? (pattern.url ? "ตัวอย่างจากบทความ" : label) : "โครงสร้างระบบ";
-      const segue = !i ? example.title : nextKind ? models[nextKind][0].title : "ทบทวนทั้ง 11 แม่แบบ แล้วเลือกเรื่องที่พบในพื้นที่มาวาด CLD";
+      const segue = !i ? example.title : nextKind ? TERMS[nextKind].title : "ทบทวนทั้ง 11 แม่แบบ แล้วเลือกเรื่องที่พบในพื้นที่มาวาด CLD";
       return { id, layout:"bookPattern", patternKind: kind, pattern, diagram, example: i, heading,
         title: pattern.title, kicker: title, accent:field.accent, credit: pattern.source,
         maxSteps: i ? 1 : graph.steps.length+1, follow: !i ? "ดูตัวอย่าง" : nextKind ? "แม่แบบถัดไป" : "สรุป 11 แม่แบบ",
@@ -86,14 +95,48 @@
         }
       };
     });
+    return [intro, ...pair];
   }
+
+  function introSlide(s) {
+    const t = TERMS[s.key];
+    return `<section class="st2-study st2-pattern-intro">
+      <header>
+        <div>System Archetypes <span>${String(s.number).padStart(2,"0")} / ${FIELD_CASES.length}</span></div>
+        <h2 lang="en">${esc(t.english)}</h2>
+        <h3>${esc(t.thai)}</h3>
+      </header>
+      <blockquote><span aria-hidden="true">“</span><div><strong>เสียงสะท้อนที่มักได้ยิน</strong>${esc(t.voice)}</div></blockquote>
+      <div class="st2-pattern-reading">
+        <div><h4>ภาพรวมของสิ่งที่เกิดขึ้น</h4><p>${esc(t.micro)}</p></div>
+        <div><h4>จุดเริ่มต้นของการคลี่คลาย</h4><p>${esc(t.start)}</p></div>
+      </div>
+    </section>`;
+  }
+
+  function reviewSlide(s) {
+    const labels = ["รูปแบบของสถานการณ์","เสียงสะท้อนที่มักได้ยิน","ภาพรวมของสิ่งที่เกิดขึ้น (ประโยคจำสั้น)","จุดเริ่มต้นของการคลี่คลาย"];
+    const rows = s.keys.map((key, i) => {
+      const t = TERMS[key];
+      const values = [`<span>${String(s.offset+i+1).padStart(2,"0")}</span><strong>${esc(t.thai)}</strong><small lang="en">${esc(t.english)}</small>`,
+        `“${esc(t.voice)}”`, esc(t.micro), esc(t.start)];
+      return `<tr>${values.map((v,n) => `<td data-label="${labels[n]}">${v}</td>`).join("")}</tr>`;
+    });
+    return `<section class="st2-study st2-pattern-review">
+      <header><div>System Archetypes · ทบทวนภาพรวม</div><h2>${esc(s.title)}</h2></header>
+      <table><thead><tr>${labels.map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+    </section>`;
+  }
+
 
   function theorySlide(s,exporting) {
     return `<section class="st2-study st2-theory">
       <header><div>${esc(s.kicker)}</div><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p></header>
       <div class="st2-theory-list">${s.keys.map(key => {
-        const target = SLIDES.findIndex(p=>p.patternKind===key);
-        const row = `<strong>${esc(name(key))}${extra(key)?" *":""}</strong><span><b>${esc(names(key).join(" · "))}</b>${esc(theories[key][1])}</span>`;
+        const target = SLIDES.findIndex(p=>p.layout==="patternIntro" && p.key===key);
+        const row = `<strong>${esc(name(key))}${extra(key)?" *":""}${TERMS[key] ? `<small>${esc(TERMS[key].thai)}</small>` : ""}</strong><span><b>${esc(names(key).join(" · "))}</b>${esc(theories[key][1])}</span>`;
         return !exporting && target>=0 ? `<button type="button" data-st2-go="${target}">${row}</button>` : `<div>${row}</div>`;
       }).join("")}</div>
     </section>`;
@@ -179,6 +222,8 @@
     return upcoming.loop ? "เปิด R/B" : "เปิดชื่อวง";
   }
   function lesson(s,state) {
+    if (s.layout==="patternIntro") return introSlide(s);
+    if (s.layout==="patternReview") return reviewSlide(s);
     if (s.layout==="theory") return theorySlide(s,state.exportMode);
     const step=Math.min(state.subStep,s.maxSteps), complete=step===s.maxSteps;
     // Examples have one navigable step, mapped to the fully drawn CLD and BOT.

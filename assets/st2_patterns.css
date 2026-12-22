@@ -62,3 +62,52 @@
 
 
 [data-slide-id="s06-atlas-11"] .st2-card ul {gap:6px}
+
+/* Each archetype opens with a familiar situation before the diagram lesson. */
+.st2-pattern-intro {justify-content:space-evenly;gap:18px;padding:0 18px}
+.st2-pattern-intro>header>div {display:flex;align-items:center;gap:16px;text-transform:uppercase;font:700 17px/1.4 var(--st2-font-mono);letter-spacing:.07em}
+.st2-pattern-intro>header>div span {border-left:2px solid var(--st2-border-strong);padding-left:16px;letter-spacing:.01em}
+.st2-pattern-intro h2 {font-size:58px;line-height:1.2;font-weight:800}
+.st2-pattern-intro h3 {font-size:41px;color:var(--st2-b);line-height:1.35}
+.st2-pattern-intro blockquote {display:flex;gap:22px;align-items:flex-start;margin:0;padding:20px 28px;background:var(--st2-b-bg);border-radius:14px;font:600 29px/1.38 var(--st2-font-display);color:var(--st2-ink);text-wrap:pretty}
+.st2-pattern-intro blockquote strong {display:block;color:var(--st2-b);font-size:19px;margin-bottom:4px}
+.st2-pattern-intro blockquote>span {color:var(--st2-b);font:bold 89px/.96 Georgia,serif}
+.st2-pattern-reading {display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.st2-pattern-reading>div {border-top:3px solid var(--st2-border-strong);padding-top:14px}
+.st2-pattern-reading>div+div {border-color:var(--st2-exit)}
+.st2-pattern-reading h4 {margin:0;font:700 25px/1.4 var(--st2-font-display)}
+.st2-pattern-reading p {margin-top:6px;font:400 23px/1.45 var(--st2-font-body);text-wrap:pretty}
+.st2-theory-list small {display:block;font-size:15px;line-height:1.35;color:var(--st2-ink-2);font-weight:550}
+.st2-pattern-review table {width:100%;height:100%;border-collapse:collapse;table-layout:fixed;margin:19px 0 4px;text-align:left;font:400 19px/1.43 var(--st2-font-body);color:var(--st2-ink-2)}
+.st2-pattern-review th,.st2-pattern-review td {border-bottom:1px solid var(--st2-border-strong);padding:10px 13px;vertical-align:middle;text-wrap:pretty}
+.st2-pattern-review th {color:var(--st2-b);background:var(--st2-b-bg);font:700 18px/1.32 var(--st2-font-display)}
+.st2-pattern-review th:first-child {width:21%}
+.st2-pattern-review th:nth-child(2) {width:23%}
+.st2-pattern-review th:nth-child(3) {width:29%}
+.st2-pattern-review td:first-child {font:700 19px/1.34 var(--st2-font-display);color:var(--st2-ink)}
+.st2-pattern-review td span {font:700 16px var(--st2-font-mono);color:var(--st2-b);display:block;margin-bottom:5px}
+.st2-pattern-review td small {display:block;font-size:16px;color:var(--st2-b);margin-top:5px;font-weight:600}
+.st2-pattern-review td:nth-child(2) {font-weight:500;color:var(--st2-ink)}
+.st2-pattern-review td:last-child {background:var(--st2-surface)}
+@media (max-width:760px) and (orientation:portrait) {
+  .st2-pattern-intro {padding:0;gap:20px;justify-content:flex-start}
+  .st2-pattern-intro>header>div {gap:10px;font-size:13px;letter-spacing:0}
+  .st2-pattern-intro>header>div span {padding-left:10px}
+  .st2-pattern-intro h2 {font-size:clamp(29px,7.8vw,41px);overflow-wrap:anywhere}
+  .st2-pattern-intro h3 {font-size:clamp(22px,6.1vw,32px);margin-top:6px}
+  .st2-pattern-intro blockquote {font-size:19px;gap:8px;padding:16px 12px;line-height:1.5}
+  .st2-pattern-intro blockquote strong {font-size:15px}
+  .st2-pattern-intro blockquote>span {font-size:44px}
+  .st2-pattern-reading {grid-template-columns:1fr;gap:16px}
+  .st2-pattern-reading h4 {font-size:19px}
+  .st2-pattern-reading p {font-size:17px;line-height:1.55}
+  .st2-pattern-review h2 {font-size:24px}
+  .st2-pattern-review table,.st2-pattern-review tbody,.st2-pattern-review tr,.st2-pattern-review td {display:block;height:auto;width:100%}
+  .st2-pattern-review thead {display:none}
+  .st2-pattern-review td {border:0;font-size:17px;padding:8px 0}
+  .st2-pattern-review tr {border-top:2px solid var(--st2-b);padding-bottom:20px}
+  .st2-pattern-review td:last-child {background:transparent}
+  .st2-pattern-review td:not(:first-child):before {display:block;content:attr(data-label);font:700 16px/1.4 var(--st2-font-display);color:var(--st2-b);margin-bottom:4px}
+  .st2-pattern-review td:first-child {font-size:21px}
+  .st2-pattern-review td span {display:inline;margin-right:9px}
+}

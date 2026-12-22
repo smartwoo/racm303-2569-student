@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v25";
+  const ASSET_VER = "20261222st2v26";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -284,6 +284,8 @@
   }
 
   function nextAction(slide) {
+    if (slide.layout === "patternIntro") return "ดูโครงสร้าง";
+    if (slide.layout === "patternReview") return slide.offset + slide.keys.length === archetypes.length ? "กิจกรรมกลุ่ม" : "ทบทวนต่อ";
     if (slide.layout === "bookPattern") return window.RACM_ST2_BOOK.next(slide, state.subStep);
     if (slide.layout === "cover") return "ดูวาระ";
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
@@ -469,15 +471,16 @@
   }
 
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
+  const isBookPage = s => ["patternIntro", "bookPattern", "patternReview", "theory"].includes(s.layout);
   const slideHashes = new Set([
-    ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
+    ...DATA.SLIDES.filter(isBookPage).map(s=>"st2-"+s.id),
     "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s05-what-are-archetypes", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-cld-hunger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["fieldTask", "bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap", "cldIntro", "illustratedLoop"];
+  const workshopLayouts = ["fieldTask", "patternIntro", "bookPattern", "patternReview", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap", "cldIntro", "illustratedLoop"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -902,7 +905,7 @@
 
   function renderSlideBody(slide, idx) {
     const step = state.exportMode ? 99 : state.subStep;
-    if (slide.layout === "bookPattern" || slide.layout === "theory") return window.RACM_ST2_BOOK.lesson(slide, state);
+    if (isBookPage(slide)) return window.RACM_ST2_BOOK.lesson(slide, state);
     if (workshopLayouts.includes(slide.layout)) return renderWorkshop(slide, step);
     const isCover = slide.layout === "cover";
     const isDiv = slide.layout === "divider";
@@ -1047,20 +1050,20 @@
       const isTrap = res.finalPerf < 88;
       const isWin = res.finalPerf >= 106;
       const verdict = isWin
-        ? `<strong style="color:var(--st2-exit);">✓ หลุดพ้นกับดัก!</strong> ผลงานช่วงแรกชะลอตัวลงเหลือ <strong>${res.minEarlyPerf}</strong> (Worse-Before-Better) แต่ Capability ไต่ถึง <strong>${res.finalCap}</strong> และผลงานพุ่งแตะ <strong>${res.finalPerf}</strong>!`
+        ? `<strong style="color:var(--st2-exit);">ผลระยะยาวดีขึ้น</strong> ช่วงแรกผลงานอยู่ที่ <strong>${res.minEarlyPerf}</strong> เมื่อทีมมีเวลาพัฒนา ความพร้อมเพิ่มเป็น <strong>${res.finalCap}</strong> และผลงานปลายช่วงอยู่ที่ <strong>${res.finalPerf}</strong>`
         : isTrap
-        ? `<strong style="color:var(--st2-r);">⚠ ${esc(DATA.TERMS.capabilityTrap.title)}</strong> การเร่งงานระยะสั้นกัดกิน Capability ดิ่งเหลือ <strong>${res.finalCap}</strong> จนผลงานตกลงถาวรเหลือ <strong>${res.finalPerf}</strong>`
-        : `<strong style="color:var(--st2-delay);">◐ ปริ่มขอบเหว:</strong> ระบบประคองตัวได้แต่ยังไม่สร้างขีดความสามารถก้าวกระโดด (Capability = ${res.finalCap}, Performance = ${res.finalPerf}) — ลองลด Work Harder!`;
+        ? `<strong style="color:var(--st2-r);">งานเร่งด่วนเบียดเวลาพัฒนา</strong> ความพร้อมของทีมลดลงเหลือ <strong>${res.finalCap}</strong> และผลงานปลายช่วงอยู่ที่ <strong>${res.finalPerf}</strong> ลองกันเวลาพัฒนาเพิ่มขึ้นแล้วดูผลอีกครั้ง`
+        : `<strong>ผลงานค่อนข้างคงที่</strong> ความพร้อมของทีมอยู่ที่ ${res.finalCap} และผลงานอยู่ที่ ${res.finalPerf} ลองปรับเวลาให้งานพัฒนามากขึ้นแล้วเทียบผล`;
       return `<div class="st2-sim-grid">
         <div class="st2-sim-controls">
-          <div style="font-family:var(--st2-font-mono);font-size:10.5px;font-weight:700;color:var(--st2-muted);text-transform:uppercase;">เลือกสถานการณ์สำเร็จรูป (PRESETS)</div>
+          <div style="font-family:var(--st2-font-mono);font-size:10.5px;font-weight:700;color:var(--st2-muted);text-transform:uppercase;">ลองเปรียบเทียบสามวิธีแบ่งเวลา</div>
           <div class="st2-preset-row">
-            <button type="button" class="st2-preset-btn is-r ${state.sim.preset === "harder" ? "is-active" : ""}" data-st2-preset="harder">🔥 Fire-Fighting (Work Harder 90%)</button>
-            <button type="button" class="st2-preset-btn ${state.sim.preset === "balanced" ? "is-active" : ""}" data-st2-preset="balanced">⚖️ ครึ่งๆ กลางๆ (Balanced 55%)</button>
-            <button type="button" class="st2-preset-btn is-e ${state.sim.preset === "smarter" ? "is-active" : ""}" data-st2-preset="smarter">🛡️ Protected Work Smarter (22%)</button>
+            <button type="button" class="st2-preset-btn is-r ${state.sim.preset === "harder" ? "is-active" : ""}" data-st2-preset="harder">เน้นงานตรงหน้า 90%</button>
+            <button type="button" class="st2-preset-btn ${state.sim.preset === "balanced" ? "is-active" : ""}" data-st2-preset="balanced">แบ่งเวลางานตรงหน้า 55%</button>
+            <button type="button" class="st2-preset-btn is-e ${state.sim.preset === "smarter" ? "is-active" : ""}" data-st2-preset="smarter">กันเวลาพัฒนา เหลืองานตรงหน้า 22%</button>
           </div>
           <div class="st2-slider-row">
-            <label>สัดส่วน Work Harder (เร่งงาน) <span class="val">${Math.round(state.sim.harderBias * 100)}%</span></label>
+            <label>สัดส่วนเวลาสำหรับงานตรงหน้า <span class="val">${Math.round(state.sim.harderBias * 100)}%</span></label>
             <input type="range" min="15" max="92" value="${Math.round(state.sim.harderBias * 100)}" id="st2SimHarder" />
           </div>
           <div class="st2-slider-row">
