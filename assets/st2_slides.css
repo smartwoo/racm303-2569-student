@@ -2187,3 +2187,40 @@ body.st2-deck-open {
   .st2-thinking p, [data-slide-id="failed"] .st2-thinking p { font-size: 16px; }
   .st2-thinking p::before { display: block; content: attr(data-col); font-size: 13px; font-weight: 650; color: var(--st2-muted); margin-top: 9px; }
 }
+
+/* Basic CLD exercise following the Alma case discussion. */
+.st2-farm-story {
+  display: grid; flex: 1; grid-template-columns: 43% 1fr; align-items: center;
+  gap: 46px; font-size: 21px; line-height: 1.5;
+}
+.st2-farm-story img { width: 100%; height: auto; border-radius: 18px; }
+.st2-farm-story h3 { font-size: 25px; text-wrap: balance; }
+.st2-farm-story ol { list-style: none; margin: 20px 0 0; padding: 0; }
+.st2-farm-story li { display: flex; gap: 20px; border-top: 1px solid var(--st2-border); padding: 14px 0; }
+.st2-farm-story b { color: var(--st2-b); font-family: var(--st2-font-mono); }
+.is-farm, .is-farm-solution { position: relative; }
+.st2-farm-tools { position: absolute; top: 18px; right: 0; display: flex; gap: 10px; }
+.st2-farm-tools #st2ZoomMap { display: none; }
+.st2-farm-map { flex: 1; min-height: 0; position: relative; margin-block: 8px 12px; }
+.st2-farm-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st2-farm-coach {
+  display: grid; grid-template-columns: 222px 1fr; gap: 20px; min-height: 112px; align-items: center;
+  padding: 12px 24px; background: var(--st2-b-bg); border-radius: 14px; font-size: 19px;
+}
+.st2-farm-coach strong { color: var(--st2-b); font-size: 18px; }
+.st2-farm-coach h3 { font-size: 21px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .st2-farm-story { display: flex; flex-direction: column; gap: 14px; font-size: 16px; }
+  .st2-farm-story img { width: min(100%,340px); margin-top: 14px; }
+  .st2-farm-story h3 { font-size: 18px; }
+  .st2-farm-story ol { margin-top: 10px; }
+  .st2-farm-story li { padding: 10px 0; gap: 10px; }
+  .st2-farm-tools { position: static; margin-block: 10px; }
+  .st2-farm-tools #st2ZoomMap { display: block; }
+  .st2-farm-map { flex: none; overflow-x: auto; }
+  .st2-farm-map svg { display: block; position: static; height: auto; }
+  .st2-farm-map.is-large svg { min-width: 740px; max-width: none; }
+  .st2-farm-coach { grid-template-columns: 1fr; padding: 14px; gap: 6px; font-size: 16px; }
+  .st2-farm-coach h3 { font-size: 18px; }
+  .st2-farm-coach strong { font-size: 14px; }
+}

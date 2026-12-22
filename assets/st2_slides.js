@@ -7,7 +7,8 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v15";
+  const ASSET_VER = "20261222st2v16";
+  const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -287,6 +288,8 @@
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
     if (slide.id === "stories" || (slide.id === "intentions" && state.subStep === slide.maxSteps)) return "ชมคลิป";
     if (slide.layout === "video") return "ชวนคิด";
+    if (slide.layout === "farm") return "เริ่มเฉลย";
+    if (slide.layout === "farmSolution" && state.subStep === slide.maxSteps) return "สู่ภาคสนาม";
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "ดูผลย้อนกลับ";
     if (slide.id === "circular" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
     const labels = {
@@ -455,12 +458,12 @@
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
     "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
-    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-fixes-reflection"
+    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular"];
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -580,6 +583,46 @@
     </div>`;
   }
 
+  function renderFarm(slide, part) {
+    const heading = `<header><div>${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div>
+      <h2>${esc(slide.title)}</h2></header>`;
+    if (slide.layout === "farm") {
+      return `<section class="st2-study is-farm">${heading}
+        ${state.exportMode ? "" : `<div class="st2-farm-tools">
+          <a class="st2-btn" href="${PDF_ALMA_HREF}#page=17" target="_blank" rel="noopener">ใบงานวาด CLD ↗</a>
+        </div>`}
+        <div class="st2-farm-story">
+          <img src="assets/st2_farm.svg" width="560" height="440" alt="สุนัขจิ้งจอกอยู่ใกล้ฝูงไก่และรังไข่ข้างเล้า">
+          <div><h3>${esc(slide.lead)}</h3>
+            <ol>${slide.story.map((line,i) => `<li><b>${partNumber(i+1)}</b><span>${esc(line)}</span></li>`).join("")}</ol>
+          </div>
+        </div>
+        <div class="st2-story-prompt"><strong>ลองวาดเอง</strong><span>${esc(slide.task)}</span></div>
+      </section>`;
+    }
+
+    const step = Math.min(state.subStep, slide.maxSteps);
+    const lesson = slide.lessons[step - 1];
+    // Start with just the chicken and egg. Widen the frame as the fox enters.
+    const viewBox = step <= 8 ? "332 97 468 289" : step <= 15 ? "0 93 800 292" : null;
+    const map = SVG.renderCLD(slide.svgKind, {
+      uid: "st2-farm", step, neutral: step < 7,
+      frame: viewBox
+    });
+    return `<section class="st2-study is-farm-solution">${heading}
+      ${state.exportMode ? "" : `<div class="st2-farm-tools">
+        <button type="button" class="st2-btn" data-st2-go="${slideIndex("farm")}">อ่านโจทย์</button>
+        <button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>
+      </div>`}
+      <div class="st2-farm-map${state.mapZoom ? " is-large" : ""}">${map}</div>
+      <div class="st2-farm-coach" aria-live="polite">
+        <strong>ขั้น ${step} / ${slide.maxSteps} · ${esc(lesson.tag)}</strong>
+        <div><h3>${esc(lesson.body)}</h3><p>${esc(lesson.ask)}</p></div>
+      </div>
+    </section>`;
+  }
+
+
   function renderWorkshop(slide, step) {
     const { layout, title, subtitle } = slide;
     const part = partAt(slideIndex(slide.id));
@@ -587,6 +630,7 @@
     const stage = Math.min(step, slide.maxSteps || 1);
     const prompt = flow.prompts?.[stage - 1];
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
+    if (layout === "farm" || layout === "farmSolution") return renderFarm(slide, part);
     if (layout === "stories") return renderOpening();
     if (layout === "video") return renderVideo(slide, part);
     if (layout === "agenda") return `<section class="st2-plan">
@@ -1076,8 +1120,8 @@
     }
     if (frame.closest(".st2-reading") && window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches) {
       frame.style.transform = "none";
-      const panel = frame.querySelector(".st2-svg-wrap.is-large");
-      const active = panel?.querySelector(".st2-link.is-new .st2-polarity") || panel?.querySelector(".st2-map .is-new");
+      const panel = frame.querySelector(".st2-svg-wrap.is-large, .st2-farm-map.is-large");
+      const active = panel?.querySelector(".st2-farm-map .st2-delay, .st2-link.is-new .st2-polarity") || panel?.querySelector(".st2-map .is-new");
       if (active) {
         const target = active.getBoundingClientRect();
         panel.scrollLeft += target.left + target.width / 2 - panel.getBoundingClientRect().left - panel.clientWidth / 2;
@@ -1167,7 +1211,7 @@
 
     const dlItems = `
       <a href="exports/pptx/RACM303_2569_ST2_Alma.pptx?v=${ASSET_VER}" download><span>พื้นฐาน CLD และ Alma</span><span class="st2-dd-tag">PPTX</span></a>
-      <a href="exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}" target="_blank" rel="noopener"><span>ใบงาน CLD และ Alma</span><span class="st2-dd-tag">PDF</span></a>
+      <a href="${PDF_ALMA_HREF}" target="_blank" rel="noopener"><span>ใบงาน CLD และ Alma</span><span class="st2-dd-tag">PDF</span></a>
       <a href="${PDF_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์การสอน (16:9)</span><span class="st2-dd-tag">PDF</span></a>
       <a href="${PPTX_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์พร้อม Notes</span><span class="st2-dd-tag">PPTX</span></a>
       <a href="${PDF_SUMMARY_HREF}" target="_blank" rel="noopener"><span>ใบสรุปผู้เรียน (11 แม่แบบ)</span><span class="st2-dd-tag">PDF</span></a>
@@ -1450,7 +1494,7 @@
     state.subStep = state.exportMode ? 99 : 1;
   }
 
-  // The case study sits between the two CLD examples and the course roadmap.
+  // The case study sits between the stress loops and the farm exercise.
   // Closing it leaves the final example available for review, without a replay loop.
   function showAlma(play) {
     const resume = state.almaPresented;

@@ -51,6 +51,26 @@
         loop("R1", 340, 227, [0,1,3,2], names[2])]
   });
   const graphs = {
+    farm: {
+      viewBox: "800 380",
+      nodes: [
+        variable(412, 244, "จำนวนไก่", 112),
+        variable(736, 244, "จำนวนไข่", 108),
+        variable(88, 244, "จำนวนสุนัขจิ้งจอก", 154)
+      ],
+      edges: [
+        edge(0, 1, "+", 113, "r", { inside: true }),
+        edge(1, 0, "+", 113, "r"),
+        edge(0, 2, "+", 113, "b", { delay: true, delayLast: true }),
+        edge(2, 0, "−", 113, "b", { inside: true }),
+        edge(2, 1, "−", 194, "b", { ports: [-.54, -1, .58, -1], signDistance: 45 })
+      ],
+      loops: [
+        loop("R1", 574, 225, [0,1], "การเพิ่มจำนวนไก่"),
+        loop("B1", 250, 225, [0,2], "การล่าไก่"),
+        loop("B2", 412, 61, [2,1,0], "การกินไข่")
+      ]
+    },
     coping: {
       nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "การใช้วิธี\nรับมือความเครียด", 206)],
       edges: [edge(0, 1, "+", 172, "b"), edge(1, 0, "−", 172, "b", { delay: true })],
@@ -242,6 +262,10 @@
 
   // English captions follow the node and loop order of each diagram.
   const english = {
+    farm: {
+      nodes: ["Chickens", "Eggs", "Foxes"],
+      loops: ["Chicken–Egg Reproduction", "Fox Predation", "Egg Predation"]
+    },
     coping: {
       nodes: ["Job stress level", "Coping strategy use"],
       loops: ["Stress relief"]
@@ -365,6 +389,10 @@
         l.nameStep = graph.steps.push({ loopName: l });
       }
     });
+    // A timing question can follow the complete map without revealing the delay early.
+    for (const e of edges) {
+      if (e.delayLast) e.delayStep = graph.steps.push({ delay: e });
+    }
     return checks;
   }
 
@@ -433,6 +461,10 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function showDelay(edge, step, options) {
+    return edge.delay && !options.hideDelay && (!edge.delayStep || step >= edge.delayStep);
+  }
+
   function renderEdge(graph, e, uid, step, options) {
     const drawing = step === e.step;
     const current = drawing || step === e.polarityStep;
@@ -462,7 +494,7 @@
       ${e.crossed ? `<g transform="translate(${at(.5).x} ${at(.5).y})">
         <path d="M-15 -20L15 20 M-15 20L15 -20" stroke="var(--st2-r)" stroke-width="6" stroke-linecap="round"/>
       </g>` : ""}
-      ${e.delay && !options.hideDelay ? `<g class="st2-delay" transform="translate(${delay.x} ${delay.y}) rotate(${delay.tangent})">
+      ${showDelay(e, step, options) ? `<g class="st2-delay" transform="translate(${delay.x} ${delay.y}) rotate(${delay.tangent})">
         <rect x="-9" y="-12" width="18" height="24" rx="4" fill="var(--st2-canvas)"/>
         <path d="M-4 -10v20 M4 -10v20" stroke="var(--st2-delay)" stroke-linecap="round" stroke-width="3.5"/>
       </g>` : ""}
@@ -569,14 +601,16 @@
     })).filter(l => l.step <= st);
     const linkText = edges.filter(e => e.step <= st).map(e =>
       [nodes[e.from].label, e.polarityStep <= st ? e.sign : "ส่งผลต่อ", nodes[e.to].label,
-        e.polarityStep <= st && e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
+        e.polarityStep <= st && showDelay(e, st, options) ? "มีความล่าช้า" : ""].join(" "));
     const shown = nodes.filter(n => n.step <= st).map(n => n.label + (n.en ? " (" + n.en + ")" : ""));
     const description = options.description || (options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · "));
     const alt = [description, ...loops.map(l => [l.id, l.name, l.en, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" "))].join(" · ");
     const guides = basic ? edges.filter(e => e.step > st).map(e =>
       `<path d="${arc(nodes[e.from], nodes[e.to], e, 52).d}" stroke="var(--st2-border-strong)"
         stroke-width="2" fill="none" stroke-dasharray="5 7"/>`).join("") : "";
-    return `<svg viewBox="0 0 ${graph.viewBox || [(graph.width || 680), (graph.height || 368)].join(" ")}" class="st2-map"
+    const bounds = graph.viewBox || [graph.width || 680, graph.height || 368].join(" ");
+    const frame = options.frame || "0 0 " + bounds;
+    return `<svg viewBox="${escapeXml(frame)}" class="st2-map"
       xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(alt)}">${defs(uid)}
       ${guides}
       ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, st, options)).join("")}

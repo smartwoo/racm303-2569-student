@@ -264,8 +264,8 @@
         </div>
         <div class="alma-question"><b>มีเหตุภายนอกแบบน้ำท่วมเข้ามาที่ตัวแปรไหน?</b>
         <p>วงลูกศรที่ยังไม่แน่ใจหนึ่งเส้น ระบุว่าจะไปถามใครหรือดูข้อมูลอะไร แล้วเลือกแม่แบบที่อธิบายโครงสร้างนี้ได้</p></div>`,
-        action("back", "← ย้อน") + "<span></span>" + action("continue", "เรียนต่อ →") +
-        action("field", "เปิดป้ายภาคสนาม") + action("compare", "ฝึกเขียน 11 แม่แบบ →", true));
+        action("back", "← ย้อน") + "<span></span>" + action("continue", "ฝึกวาด CLD ฟาร์มไก่ →", true) +
+        action("field", "เปิดป้ายภาคสนาม") + action("compare", "ฝึกเขียน 11 แม่แบบ"));
     }
 
     // A click, a slide remote and the footer use the same reversible sequence.
@@ -286,7 +286,7 @@
         if (!find('[data-alma="field"]')) return forward ? pair() : bridge();
         if (!forward) return whyCLD();
         dialog.close();
-        return root.RACM_ST2_DECK.goToId("s03-roadmap");
+        return root.RACM_ST2_DECK.goToId("farm");
       }
       const max = scenes[index].steps.length;
       if (forward && step === max) {
