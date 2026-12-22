@@ -13,11 +13,15 @@
 4. **หาชนิดของวงจร** นับเครื่องหมายลบเฉพาะเส้นในวงที่กำลังอ่าน จำนวนคู่รวมถึงศูนย์คือ **วงจรเสริมแรง (Reinforcing · R)** จำนวนคี่คือ **วงจรปรับสมดุล (Balancing · B)** ทั้งสองชนิดวาดได้ทั้งตามเข็มและทวนเข็มนาฬิกา
 5. **ตั้งชื่อวงจร** ถ้าต้องบอกเพื่อนสั้น ๆ ว่าวงนี้ทำให้เกิดอะไรซ้ำ จะตั้งชื่อว่าอะไร?
 
-**[เริ่มจากหางลูกศร](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-cld-intro)** หางคือเหตุ หัวคือผล เมื่อปัจจัยอื่นคงเดิม ถ้าได้รับพลังงานจากอาหารมากขึ้นต่อเนื่อง น้ำหนักตัวมีแนวโน้มสูงกว่ากรณีเดิม (+) ถ้าใช้พลังงานออกกำลังกายมากขึ้น น้ำหนักตัวมีแนวโน้มต่ำกว่ากรณีเดิม (−)
+**[เริ่มจากหางลูกศร](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-cld-intro)** หางคือเหตุ หัวคือผล เมื่อปัจจัยอื่นคงเดิม ถ้าได้รับพลังงานจากอาหารมากขึ้นต่อเนื่อง น้ำหนักตัวมีแนวโน้มสูงกว่ากรณีเดิม (+) ถ้าใช้พลังงานออกกำลังกายมากขึ้น น้ำหนักตัวมีแนวโน้มต่ำกว่ากรณีเดิม (−)
 
-**[เมื่อผลย้อนกลับไปเปลี่ยนเหตุ](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-cld-anger)** ยิ่งพูดแรง คนฟังยิ่งโกรธและอาจตอบแรงขึ้น ถ้าฝ่ายหนึ่งเลือกใช้คำอ่อนลง อีกฝ่ายก็อาจใจเย็นลงและตอบเบาลงด้วย วงจรเสริมแรง (R) ขยายการเปลี่ยนแปลงได้ทั้งขาขึ้นและขาลง ลองดูกราฟความโกรธสองกรณีในขั้นสุดท้าย
+**[เมื่อผลย้อนกลับไปเปลี่ยนเหตุ](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-cld-anger)** ยิ่งพูดแรง คนฟังยิ่งโกรธและอาจตอบแรงขึ้น ถ้าฝ่ายหนึ่งเลือกใช้คำอ่อนลง อีกฝ่ายก็อาจใจเย็นลงและตอบเบาลงด้วย วงจรเสริมแรง (R) ขยายการเปลี่ยนแปลงได้ทั้งขาขึ้นและขาลง ลองดูกราฟความโกรธสองกรณีในขั้นสุดท้าย
 
-**[เปรียบเทียบสองวงจรจากความเครียดเรื่องงาน](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-s02-cld-basics)** ในใบสรุปหน้า 4
+**[ความหิวกับการกิน](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-cld-hunger)** ยิ่งหิวก็มักยิ่งกินมาก (+) ยิ่งกินมากก็ยิ่งเหลือความหิวน้อย (−) พออิ่มพอดีก็หยุดกิน วงจรปรับสมดุล (B) จึงช่วยลดสิ่งที่กระตุ้นให้เราเริ่มกิน
+
+ลองเทียบเส้นกราฟสามกรณีกับเส้นประที่แทนจุดพอดี ถ้าหิวมาก เรากินแล้วความหิวลดลง ถ้าอิ่มเกินไป เราพักจนค่อย ๆ หิวขึ้นตามเวลา ถ้ารู้ตัวว่าอิ่มช้า เราอาจกินเลยจุดพอดีและปรับมากเกินไปในมื้อต่อไป กราฟจึงอาจแกว่งได้
+
+**[เปรียบเทียบสองวงจรจากความเครียดเรื่องงาน](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-s02-cld-basics)** ในใบสรุปหน้า 4
 
 - **↺ R · ยิ่งคิดยิ่งเครียด** ความเครียดจากงาน → `+` เวลาที่ใช้คิดวนเรื่องงาน → `+` ความเครียดจากงาน ยิ่งเครียดยิ่งคิดวน ยิ่งคิดวนยิ่งเครียด
 - **↻ B · คลายเครียด** ความเครียดจากงาน → `+` การใช้วิธีรับมือ → `−` `||` ความเครียดจากงาน ยิ่งเครียด ยิ่งใช้วิธีรับมือ ถ้าวิธีนั้นได้ผล ความเครียดจะค่อย ๆ ลดลง
@@ -42,17 +46,17 @@ ST2 ดัดแปลงจาก Kim และ Anderson (1998) บทที่
 
 | ลำดับ | แม่แบบ | ชื่อวิชาการ | ภาษาพูด | สำนวน |
 |---|---|---|---|---|
-| 1 | [Limits to Success](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-limits-to-growth) | ขีดจำกัดของความสำเร็จ | ยิ่งโตยิ่งช้า | ชนเพดาน |
-| 2 | [Growth & Underinvestment](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-growth-underinvestment) | การเติบโตที่ลงทุนไม่เพียงพอ | โตแต่ไม่ลงทุนขยายฐาน | ตัวโตแต่เสื้อคับ |
-| 3 | [Attractiveness Principle](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-attractiveness-principle) | หลักความดึงดูด | ข้อจำกัดหลายด้านพร้อมกัน | กดหัว ท้ายกระดก |
-| 4 | [Fixes That Fail](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-fixes-that-fail) | การแก้ปัญหาที่ส่งผลย้อนกลับ | ยิ่งแก้ยิ่งแย่ | ลิงแก้แห |
-| 5 | [Shifting the Burden](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-shifting-the-burden) | การผลักภาระ | พึ่งทางลัดจนติด | กินยาแก้ปวดจนลืมรักษา |
-| 6 | [Drifting / Eroding Goals](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-eroding-goals) | การลดระดับเป้าหมาย | มาตรฐานค่อย ๆ ลดลง | เลื่อนเส้นชัยเข้าหาตัว |
-| 7 | [Capability Trap](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-capability-trap) | กับดักขีดความสามารถเสื่อมถอย | ยิ่งเร่งยิ่งพัฒนาไม่ทัน | ไม่มีเวลาลับเลื่อย |
-| 8 | [Escalation](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-escalation) | การตอบโต้บานปลาย | ต่างฝ่ายต่างเกทับ | ขิงก็รา ข่าก็แรง |
-| 9 | [Success to the Successful](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-success-to-successful) | ความได้เปรียบสะสมของผู้ชนะ | คนได้ก่อนยิ่งได้เพิ่ม | ผู้ชนะกินรวบ |
-| 10 | [Tragedy of the Commons](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-tragedy-of-commons) | โศกนาฏกรรมทรัพยากรส่วนรวม | ยิ่งแย่งใช้ยิ่งขาด | ต่างคนต่างตักจนบ่อแห้ง |
-| 11 | [Accidental Adversaries](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v22#st2-accidental-adversaries) | พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ | ต่างฝ่ายต่างขัดขากัน | จากคู่คิดเป็นคู่กรณี |
+| 1 | [Limits to Success](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-limits-to-growth) | ขีดจำกัดของความสำเร็จ | ยิ่งโตยิ่งช้า | ชนเพดาน |
+| 2 | [Growth & Underinvestment](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-growth-underinvestment) | การเติบโตที่ลงทุนไม่เพียงพอ | โตแต่ไม่ลงทุนขยายฐาน | ตัวโตแต่เสื้อคับ |
+| 3 | [Attractiveness Principle](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-attractiveness-principle) | หลักความดึงดูด | ข้อจำกัดหลายด้านพร้อมกัน | กดหัว ท้ายกระดก |
+| 4 | [Fixes That Fail](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-fixes-that-fail) | การแก้ปัญหาที่ส่งผลย้อนกลับ | ยิ่งแก้ยิ่งแย่ | ลิงแก้แห |
+| 5 | [Shifting the Burden](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-shifting-the-burden) | การผลักภาระ | พึ่งทางลัดจนติด | กินยาแก้ปวดจนลืมรักษา |
+| 6 | [Drifting / Eroding Goals](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-eroding-goals) | การลดระดับเป้าหมาย | มาตรฐานค่อย ๆ ลดลง | เลื่อนเส้นชัยเข้าหาตัว |
+| 7 | [Capability Trap](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-capability-trap) | กับดักขีดความสามารถเสื่อมถอย | ยิ่งเร่งยิ่งพัฒนาไม่ทัน | ไม่มีเวลาลับเลื่อย |
+| 8 | [Escalation](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-escalation) | การตอบโต้บานปลาย | ต่างฝ่ายต่างเกทับ | ขิงก็รา ข่าก็แรง |
+| 9 | [Success to the Successful](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-success-to-successful) | ความได้เปรียบสะสมของผู้ชนะ | คนได้ก่อนยิ่งได้เพิ่ม | ผู้ชนะกินรวบ |
+| 10 | [Tragedy of the Commons](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-tragedy-of-commons) | โศกนาฏกรรมทรัพยากรส่วนรวม | ยิ่งแย่งใช้ยิ่งขาด | ต่างคนต่างตักจนบ่อแห้ง |
+| 11 | [Accidental Adversaries](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v23#st2-accidental-adversaries) | พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ | ต่างฝ่ายต่างขัดขากัน | จากคู่คิดเป็นคู่กรณี |
 
 ## ชื่อและประโยคจำสั้นของ 11 แม่แบบเชิงระบบ (Micro-Summary)
 

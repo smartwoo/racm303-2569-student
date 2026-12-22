@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v22";
+  const ASSET_VER = "20261222st2v23";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -290,7 +290,8 @@
     if (slide.id === "stories" || (slide.id === "shared" && state.subStep === slide.maxSteps)) return "ชมคลิป";
     if (slide.layout === "video") return "ชวนคิด";
     if (slide.layout === "illustratedLoop") {
-      return ["ลูกศรไป", "เฉลยเครื่องหมาย", "ลูกศรกลับ", "เฉลยเครื่องหมาย", "เปิดชนิดวง", "ดูกราฟ BOT", "เรื่องความเครียด"][state.subStep - 1];
+      if (state.subStep === slide.maxSteps) return slide.id === "cld-anger" ? "ความหิวกับการกิน" : "เรื่องความเครียด";
+      return ["ลูกศรไป", "เฉลยเครื่องหมาย", "ลูกศรกลับ", "เฉลยเครื่องหมาย", "เปิดชนิดวง", "ดูกราฟ BOT"][state.subStep - 1];
     }
     if (slide.layout === "cldIntro") {
       if (state.subStep === slide.maxSteps) return "จากเส้นสู่วง";
@@ -471,7 +472,7 @@
   const slideHashes = new Set([
     ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
     "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
-    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
+    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-cld-intro", "st2-cld-anger", "st2-cld-hunger", "st2-s02-cld-basics", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
@@ -613,15 +614,35 @@
     </svg>`;
   }
 
+  function hungerPlot() {
+    return `<svg viewBox="0 0 420 308" role="img" aria-label="ความหิวอาจลดลงหรือเพิ่มขึ้นจนพอดี หากรับรู้ผลช้าอาจแกว่งรอบระดับที่พอดี"
+      xmlns="http://www.w3.org/2000/svg" fill="var(--st2-ink-2)" font-size="17" font-weight="600">
+      <text x="20" y="29">ระดับความหิว</text>
+      <path d="M31 47V260H391" fill="none" stroke="var(--st2-muted)" stroke-width="2"/>
+      <path d="M26 51L31 40 36 51ZM387 255L398 260 387 265Z" fill="var(--st2-muted)"/>
+      <text x="390" y="288" text-anchor="end">เวลา</text>
+      <path d="M32 151H394" stroke="var(--st2-ink-2)" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <text x="392" y="132" text-anchor="end">จุดพอดี</text>
+      <g fill="none" stroke-width="4" stroke-linecap="round">
+        <path class="st2-bot-curve" pathLength="1" stroke="var(--st2-b)" d="M36 54C100 136 190 147 372 150"/>
+        <path class="st2-bot-curve" pathLength="1" stroke="var(--st2-exit)" d="M36 244C103 175 200 156 372 152"/>
+        <path class="st2-bot-curve" pathLength="1" stroke="var(--st2-delay)" d="M36 54C97 54 95 204 148 204S197 119 238 119S275 167 307 167S338 148 372 151"/>
+      </g>
+      <text x="102" y="53" fill="var(--st2-b)" font-size="18">เริ่มจากหิวมาก</text>
+      <text x="100" y="244" fill="var(--st2-exit)" font-size="18">เริ่มจากอิ่มเกินไป</text>
+      <text x="390" y="203" text-anchor="end" fill="var(--st2-delay)" font-size="18">รู้ตัวว่าอิ่มช้า</text>
+    </svg>`;
+  }
+
   function renderIllustratedLoop(slide, part) {
-    const step = Math.min(state.subStep,slide.maxSteps);
+    const step = Math.min(state.subStep, slide.maxSteps);
     const lesson = slide.lessons[step - 1];
     const paired = step === slide.maxSteps;
     return `<section class="st2-study is-illustrated">
       <header><div>${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div><h2>${esc(slide.title)}</h2></header>
       <div class="st2-basic-panels${paired ? " paired" : ""}">
         <figure>${paired ? "<figcaption>วงจรเหตุและผล (CLD)</figcaption>" : ""}${SVG.illustratedLoop(slide,step)}</figure>
-        ${paired ? `<figure class="st2-basic-plot"><figcaption>แนวโน้มตามเวลา (BOT)</figcaption>${angerPlot()}</figure>` : ""}
+        ${paired ? `<figure class="st2-basic-plot"><figcaption>แนวโน้มตามเวลา (BOT)</figcaption>${slide.id === "cld-hunger" ? hungerPlot() : angerPlot()}</figure>` : ""}
       </div>
       <div class="st2-farm-coach" aria-live="polite">
         <strong>ขั้น ${step} / ${slide.maxSteps} · ${esc(lesson.tag)}</strong>
@@ -637,7 +658,7 @@
     if (slide.layout === "farm") {
       return `<section class="st2-study is-farm">${heading}
         ${state.exportMode ? "" : `<div class="st2-farm-tools">
-          <a class="st2-btn" href="${PDF_ALMA_HREF}#page=19" target="_blank" rel="noopener">ใบงานวาด CLD ↗</a>
+          <a class="st2-btn" href="${PDF_ALMA_HREF}#page=20" target="_blank" rel="noopener">ใบงานวาด CLD ↗</a>
         </div>`}
         <div class="st2-farm-story">
           <img src="assets/st2_farm.svg" width="560" height="440" alt="สุนัขจิ้งจอกอยู่ใกล้ฝูงไก่และรังไข่ข้างเล้า">

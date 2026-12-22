@@ -2182,6 +2182,7 @@ body.st2-deck-open {
 .st2-basic-panels svg { flex: 1; min-height: 0; width: 100%; height: 100%; }
 .st2-basic-panels .st2-basic-plot { border-left: 1px solid var(--st2-border-strong); padding-inline: 20px; }
 @media (max-width: 760px) and (orientation: portrait) {
+  .st2-study.is-illustrated h2 { text-wrap: balance; }
   .st2-basic-panels, .st2-basic-panels.paired { display: block; margin: 12px 0; }
   .st2-basic-panels figcaption { font-size: 15px; }
   .st2-basic-panels svg { flex: none; height: auto; }

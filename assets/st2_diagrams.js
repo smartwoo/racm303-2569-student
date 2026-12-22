@@ -717,12 +717,31 @@
       </g>`
   };
 
+  const hungryIcon = `<circle r="43" fill="#d9f5ef"/>
+    <g stroke="#183348" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+      <path d="M-17 33L-14 16Q-13 5 0 5Q13 5 15 16L18 33Z"/>
+      <path d="M-9 9Q-39 22-14 32L-9 24Q-16 22-7 19"/>
+      <path d="M-16 29Q-16 21-9 21L0 25Q5 32-2 34H-11Q-16 34-16 29Z"/>
+      <circle cx="1" cy="-10" r="18"/>
+      <path d="M-10-16l6 3-6 2m22-5-6 3 6 2M-6-2Q1-9 8-2" fill="none"/>
+      <path d="M16 19Q27 24 20 7L27 3Q43 33 17 31M20 8L13-1Q12-7 18-6L27 3Q28 9 20 8Z"/>
+      <path d="M-2 18l6-5 3 6 6-5m10 17 5-6 4 5 6-7" stroke="#07877a" fill="none"/>
+      <g stroke-width="2.3">
+        <ellipse cx="-34" cy="-39" rx="20" ry="13"/>
+        <circle cx="-25" cy="-21" r="2.8"/><circle cx="-20" cy="-15" r="1.6"/>
+        <path d="M-44-39Q-44-45-38-45Q-32-51-27-44Q-23-44-23-39" stroke-width="1.9"/>
+        <path d="M-46-39H-21Q-25-27-42-33Z" fill="#f6b860"/>
+      </g>
+    </g>`;
+
   function illustratedLoop(slide, step) {
     const uid = slide.id;
+    const balancing = slide.signs.filter(sign => sign === "−").length % 2 === 1;
+    const tone = balancing ? "b" : "r";
     const graph = { width: 800, nodes: [variable(136,179,"",144), variable(664,179,"",144)] };
-    const links = [edge(0,1,slide.signs[0],69,"r",{ports:[.8,-1.88,-.8,-1.88],step:2,polarityStep:3}),
-      edge(1,0,slide.signs[1],69,"r",{ports:[-.9,2.67,.9,2.67],step:4,polarityStep:5})];
-    const badge = loop("R",400,149,[0,1],slide.loopName,false,"Reinforcing Loop");
+    const links = [edge(0,1,slide.signs[0],69,tone,{ports:[.8,-1.88,-.8,-1.88],step:2,polarityStep:3}),
+      edge(1,0,slide.signs[1],69,tone,{ports:[-.9,2.67,.9,2.67],step:4,polarityStep:5})];
+    const badge = loop(tone.toUpperCase(),400,149,[0,1],slide.loopName,false,balancing ? "Balancing Loop" : "Reinforcing Loop");
     badge.clockwise = true;
     const description = [slide.variables[0][1],step>=3?slide.signs[0]:"",slide.variables[1][1],
       step>=4?"ย้อนกลับ":"",step>=5?slide.signs[1]:""].join(" ");
@@ -730,7 +749,7 @@
       ${defs(uid)}
       ${slide.variables.map(([id,th,en],i)=>`
         <g class="st2-variable" data-node="${i}" transform="translate(${graph.nodes[i].x} 133)">
-          <g transform="scale(1.46)">${conversationIcons[id]}</g>
+          <g transform="scale(1.46)">${illustratedIcons[id]}</g>
           <text font-size="23" font-weight="700" fill="var(--st2-ink)" y="86">${escapeXml(th)}</text>
           <text font-size="17" fill="var(--st2-ink-2)" y="109">${escapeXml(en)}</text>
         </g>`).join("")}
@@ -770,6 +789,8 @@
       <g fill="#38c4b1"><rect x="-13" y="-8" width="7" height="16" rx="2.8"/><rect x="6" y="-8" width="7" height="16" rx="2.8"/></g>
       <rect x="-5" y="-4" width="10" height="10" rx="4" fill="#fff"/></g></g></g>`
   };
+  const illustratedIcons = { ...conversationIcons, hungry: hungryIcon, eating: intakeIcons.eating };
+
   // Keep weight on the right as the second cause is introduced.
   function renderIntake(step = 8) {
     const two = step >= 5;
