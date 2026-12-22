@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261223panel3";
+  const ASSET_VER = "20261223panel4";
   const IMG_DIR = "assets/images/panel_screensaver";
   const MODERATOR_PPTX_HREF = "";
 
@@ -2038,25 +2038,31 @@
       return;
     }
 
-    if (body.classList.contains("is-takeaway-mode") || (getCurrentDeck() === equity && !body.classList.contains("is-railway-mode"))) {
-      modal.style.setProperty("--psv-fit-scale", "1");
-      return;
-    }
-
-    if (window.innerWidth <= 960) {
+    if (body.classList.contains("is-takeaway-mode")) {
       modal.style.setProperty("--psv-fit-scale", "1");
       return;
     }
 
     const isRail = body.classList.contains("is-railway-mode");
+    const isEquity = getCurrentDeck() === equity;
+    const isMobileStack = isEquity && !isRail
+      ? (window.innerWidth <= 760 || window.innerHeight > window.innerWidth)
+      : window.innerWidth <= 960;
+    if (isMobileStack) {
+      modal.style.setProperty("--psv-fit-scale", "1");
+      return;
+    }
+
     const cs = window.getComputedStyle(viewport);
     const padBottom = parseFloat(cs.paddingBottom) || 0;
     const availH = viewport.clientHeight - topClear - padBottom - 4;
     if (availH < 120) return;
 
     body.setAttribute("data-measuring", "1");
-    let lo = isRail ? 0.50 : 0.62;
-    let hi = isRail ? 1.04 : 1.18;
+    const minScale = (isRail || isEquity) ? 0.45 : 0.62;
+    const maxScale = (isEquity && isRail) ? 1.12 : isRail ? 1.02 : isEquity ? 1.10 : 1.16;
+    let lo = minScale;
+    let hi = maxScale + 0.02;
     for (let i = 0; i < 12; i += 1) {
       const mid = (lo + hi) * 0.5;
       modal.style.setProperty("--psv-fit-scale", mid.toFixed(4));
@@ -2064,7 +2070,7 @@
       if (fits) lo = mid;
       else hi = mid;
     }
-    const safeScale = Math.max(isRail ? 0.50 : 0.62, Math.min(isRail ? 1.02 : 1.16, lo * 0.975));
+    const safeScale = Math.max(minScale, Math.min(maxScale, lo * 0.975));
     modal.style.setProperty("--psv-fit-scale", safeScale.toFixed(4));
     body.removeAttribute("data-measuring");
   }
@@ -2371,6 +2377,22 @@
         )
         .join("");
 
+      const addonList = Array.isArray(slide.addonBadges)
+        ? slide.addonBadges
+        : slide.addonBadge
+        ? [slide.addonBadge]
+        : [];
+      const addonChipHtml = addonList
+        .map(
+          (ab) =>
+            `<button type="button" class="pe-spk-addon-pill" data-psv-idx="${ab.targetIdx}">${esc(ab.label)}</button>${
+              ab.pdfHref
+                ? `<a class="pe-spk-addon-dl" href="${esc(ab.pdfHref)}" data-bypass-pdf-preview="1" download="${esc(ab.pdfDownloadName || "")}">⬇ PDF</a>`
+                : ""
+            }`
+        )
+        .join("");
+
       const mobDicutHtml = slide.dicutImg
         ? `
           <div class="psv-mobile-dicut-banner">
@@ -2378,6 +2400,7 @@
             <div style="min-width:0">
               <h2 class="psv-hero-title is-compact-title">${esc(slide.title)}</h2>
               ${slide.roleSubtitle ? `<p class="psv-spk-role-sub" style="margin-top:2px">${esc(slide.roleSubtitle)}</p>` : ""}
+              ${addonChipHtml ? `<div class="pe-mob-addon-row">${addonChipHtml}</div>` : ""}
             </div>
           </div>
         `
@@ -2389,7 +2412,7 @@
             <h2 class="psv-hero-title is-compact-title">${esc(slide.title)}</h2>
             ${slide.roleSubtitle ? `<p class="psv-spk-role-sub">${esc(slide.roleSubtitle)}</p>` : ""}
           </div>
-          ${orgChipsHtml ? `<div class="psv-spk-org-strip">${orgChipsHtml}</div>` : ""}
+          ${(orgChipsHtml || addonChipHtml) ? `<div class="psv-spk-org-strip">${orgChipsHtml}${addonChipHtml}</div>` : ""}
         </div>
       `;
 
@@ -3284,6 +3307,9 @@
       slideBody.classList.toggle("is-takeaway-mode", slide.type === "takeaway-cover" || slide.type === "takeaway-visual");
       slideBody.innerHTML = renderSlideInnerHtml(deck, slide);
       wireStudentInputs(deck);
+      if (deck === equity && typeof equity.onSlideChange === "function") {
+        equity.onSlideChange(slide, state.slideIdx);
+      }
       const activeStop = slideBody.querySelector(".psv-rail-stop.is-active");
       if (activeStop && activeStop.scrollIntoView) {
         activeStop.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -3799,6 +3825,7 @@
     });
 
     document.addEventListener("keydown", (ev) => {
+      if (equity && typeof equity.handleKeydown === "function" && equity.handleKeydown(ev)) return;
       if (modal.querySelector(".pe-prompt[open]")) return;
       if (state.qaComposerOpen) {
         if (ev.key === "Escape") {
@@ -3833,6 +3860,10 @@
           state.stuDrawerOpen = false;
           resetIdleActivity();
           updateStageView();
+          return;
+        }
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
           return;
         }
         closeDeck();
