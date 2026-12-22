@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261125global12";
+  const ASSET_VER = "20261223panel3";
   const IMG_DIR = "assets/images/panel_screensaver";
   const MODERATOR_PPTX_HREF = "";
 
@@ -2038,7 +2038,7 @@
       return;
     }
 
-    if (body.classList.contains("is-takeaway-mode") || getCurrentDeck() === equity) {
+    if (body.classList.contains("is-takeaway-mode") || (getCurrentDeck() === equity && !body.classList.contains("is-railway-mode"))) {
       modal.style.setProperty("--psv-fit-scale", "1");
       return;
     }
@@ -2286,7 +2286,7 @@
   }
 
   function renderSlideInnerHtml(deck, slide) {
-    if (deck === equity && !useLiveQaLayout(slide)) {
+    if (deck === equity && slide.type !== "timeline" && !useLiveQaLayout(slide)) {
       return deck.render(slide, { esc, buildQrSvg, qaUrl: getQaScanUrl() });
     }
     if (slide.type === "cover") {
@@ -3244,7 +3244,7 @@
     bar.hidden = deck !== equity;
     if (deck === equity) {
       const detail = bar.querySelector("[data-psv-act=full-prompt]");
-      detail.hidden = !slide.topic && slide.layout !== "profile";
+      detail.hidden = !slide.topic && slide.layout !== "profile" && slide.type !== "timeline";
       detail.textContent = slide.topic ? "คำถามเต็ม" : "อ่านประวัติ";
       bar.querySelector(".pe-pdf").href = deck.pdfHref;
       bar.querySelector(".pe-pptx").href = deck.pptxHref;
