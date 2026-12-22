@@ -1894,7 +1894,7 @@ body.st2-deck-open {
 }
 .st2-plan h2, .st2-study h2 { margin: 0; font-size: 39px; line-height: 1.3; letter-spacing: -.02em; }
 .st2-plan h2 { margin-bottom: 16px; font-size: 45px; }
-.st2-plan-list { display: grid; flex: 1; grid-template-rows: repeat(9, 1fr); }
+.st2-plan-list { display: grid; flex: 1; grid-template-rows: repeat(10, 1fr); }
 .st2-plan-list button {
   display: grid;
   grid-template-columns: 62px 1.12fr 1fr 26px;
@@ -2254,4 +2254,48 @@ body.st2-deck-open {
   .st2-city-figure svg { position: static; display: block; width: 100%; height: auto; }
   .st2-city-figure.is-large svg { min-width: 960px; max-width: none; }
   .st2-city-map.is-large svg { width: auto; height: 460px; min-width: 0; }
+}
+
+/* Field reflection, submission and presentation. Keep the QR quiet zone white in both themes. */
+.st2-task {--task-ink:var(--st2-b);--task-bg:var(--st2-b-bg)}
+.st2-task.task-2 {--task-ink:var(--st2-exit);--task-bg:var(--st2-exit-bg)}
+.st2-task.task-3 {--task-ink:var(--st2-vio);--task-bg:var(--st2-vio-bg)}
+.st2-study.st2-task > header > div {color:var(--task-ink)}
+.st2-study.st2-task h2 {font-size:36px}
+.st2-study.st2-task > header p {font-size:22px}
+.st2-task-main {display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:38px;flex:1;min-height:0;margin:17px 0 10px}
+.st2-task-info {display:flex;flex-direction:column;gap:12px}
+.st2-task-info ol {margin:0;padding:0;display:grid;flex:1;grid-auto-rows:1fr}
+.st2-task-info li {list-style:none;display:grid;grid-template-columns:88px auto;align-items:center;gap:14px;border-top:1px solid var(--st2-border)}
+.st2-task-info li b {font-size:23px;line-height:1.2;color:var(--task-ink)}
+.st2-task-info li small {display:block;font-size:15px;margin-top:4px}
+.st2-task-info li h3 {font-size:22px;line-height:1.35;margin:0 0 3px}
+.st2-task-info li p {font-size:18.5px;line-height:1.45;margin:0;color:var(--st2-ink-2)}
+.st2-task-code {background:var(--task-bg);display:flex;flex-direction:column;justify-content:center;padding:15px 20px;text-align:center;border-radius:17px;gap:10px}
+.st2-task-code a {display:flex;align-items:center;gap:10px;flex-direction:column;text-decoration:none;font-size:24px;line-height:1.35;color:var(--task-ink)}
+.st2-task-code a i {font:650 .9em var(--st2-font-mono)}
+.st2-task-code a:hover strong,.st2-task-code a:focus-visible strong {text-decoration:underline}
+.st2-task-code img {display:block;width:340px;height:auto;max-width:100%;background:white;border-radius:7px}
+.st2-task-code p {font-size:16px;line-height:1.4;margin:0;color:var(--st2-ink-2)}
+.st2-task-time {padding:12px 16px;font-size:24px;color:var(--task-ink);border-top:2px solid var(--task-ink)}
+.st2-task .st2-stage-timer {display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:space-between;align-items:center;gap:4px 10px;padding:9px 15px;border-radius:12px}
+.st2-task .st2-stage-timer > div:first-child {font:650 17px/1.25 var(--st2-font-display)!important;letter-spacing:normal!important;color:var(--task-ink)!important}
+.st2-task .st2-timer-digits {font-size:38px}
+.st2-task .st2-timer-btns {grid-column:2;grid-row:1/3;gap:5px}
+.st2-task .st2-timer-btns button {font-size:14px;padding:8px 12px}
+.st2-task .st2-timer-btns [data-st2-tadd] {display:none}
+@media (max-width:760px) and (orientation:portrait) {
+  .st2-study.st2-task h2 {font-size:24px}
+  .st2-study.st2-task > header p {font-size:17px}
+  .st2-task-main {display:flex;flex-direction:column;gap:14px;margin:12px 0}
+  .st2-task-code {order:-1;padding:12px 10px}
+  .st2-task-code a {font-size:18px}
+  .st2-task-code img {width:min(60vw,250px)}
+  .st2-task-code p {font-size:14px}
+  .st2-task-info ol {display:block}
+  .st2-task-info li {grid-template-columns:56px auto;padding:12px 0;gap:8px}
+  .st2-task-info li h3 {font-size:18px}
+  .st2-task-info li b,.st2-task-info li p {font-size:16px}
+  .st2-task .st2-stage-timer {display:flex;gap:8px;padding:12px 4px}
+  .st2-task .st2-timer-btns button {padding:7px}
 }

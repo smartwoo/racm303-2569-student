@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v18";
+  const ASSET_VER = "20261222st2v19";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -463,13 +463,13 @@
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
     ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
-    "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    "st2-field-guide", "st2-field-submit", "st2-field-present", "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
+  const workshopLayouts = ["fieldTask", "bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -661,6 +661,39 @@
   }
 
 
+  function fieldTask(slide, part) {
+    const guide = slide.task === 1;
+    const qr = guide ? "guide" : "submit";
+    const folder = guide ? "1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI" : "1G97yUwAYyoez93_hmaRKufer-GLp7lkU";
+    const href = "https://drive.google.com/drive/folders/" + folder + "?usp=sharing";
+    const phase = ["วาดวงจร", "ส่งภาพ", "นำเสนอ"][slide.task-1];
+    return `<section class="st2-study st2-task task-${slide.task}">
+      <header>
+        <div>${partNumber(part)} &nbsp; / &nbsp; FIELDWORK &nbsp; · &nbsp; ${slide.task}/3 &nbsp; ${phase}</div>
+        <h2>${esc(slide.title)}</h2>
+        <p>${esc(slide.subtitle)}</p>
+      </header>
+      <div class="st2-task-main">
+        <div class="st2-task-info">
+          <ol>${slide.rows.map(([n,title,description])=>`<li>
+            <b>${n}${guide?"<small>นาที</small>":""}</b>
+            <div><h3>${esc(title)}</h3><p>${esc(description)}</p></div>
+          </li>`).join("")}</ol>
+          ${state.exportMode ? `<strong class="st2-task-time">${esc(slide.label)}</strong>` :
+            renderTimerWidget(slide.timerPresetSec, slide.label)}
+        </div>
+        <div class="st2-task-code">
+          <a href="${href}" target="_blank" rel="noopener noreferrer">
+            <strong>${esc(slide.action)} <i aria-hidden="true">↗</i></strong>
+            <img src="assets/st2_${qr}.png?v=${ASSET_VER}" alt="QR Code · ${esc(slide.action)}" width="1007" height="1007">
+          </a>
+          <p>${esc(slide.caption)}</p>
+        </div>
+      </div>
+    </section>`;
+  }
+
+
   function renderWorkshop(slide, step) {
     const { layout, title, subtitle } = slide;
     const part = partAt(slideIndex(slide.id));
@@ -670,6 +703,7 @@
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
     if (layout === "cityConcept" || layout === "cityMap") return renderCity(slide, part);
     if (layout === "farm" || layout === "farmSolution") return renderFarm(slide, part);
+    if (layout === "fieldTask") return fieldTask(slide,part);
     if (layout === "stories") return renderOpening();
     if (layout === "video") return renderVideo(slide, part);
     if (layout === "agenda") return `<section class="st2-plan">
@@ -932,7 +966,7 @@
 
     if (slide.layout === "break") {
       return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%;">
-        ${renderTimerWidget(slide.timerPresetSec || 900, "พักเบรก 15 นาที · กลับมาเวลา 14.20 น.")}
+        ${renderTimerWidget(slide.timerPresetSec || 900, "พักเบรก 15 นาที")}
         <div class="st2-div-chips">
           <span class="st2-chip is-v">${esc(DATA.TERMS.escalation.title)}</span>
           <span class="st2-chip is-d">${esc(DATA.TERMS.successToSuccessful.title)}</span>
@@ -1070,34 +1104,6 @@
       </div>${fieldButton("", "เลือกป้ายเพื่อฝึกทั้ง 7 ขั้น")}`;
     }
 
-    if (slide.layout === "sprint") {
-      return `<div class="st2-arch-grid" style="grid-template-columns:1.25fr 0.75fr;align-items:center;">
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="st2-card is-e">
-            <div class="st2-card-k">TIME-BOXED PROTOCOL · 25 MINUTES</div>
-            <ul>${slide.tasks.map((t) => `<li style="font-size:15px;">${t}</li>`).join("")}</ul>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${slide.sites.map((s) => `<span class="st2-chip is-b" style="font-size:12.5px;padding:6px 12px;">${esc(s)}</span>`).join("")}
-          </div>
-          ${fieldButton("", "ฝึกสังเคราะห์จากป้ายภาคสนาม")}
-        </div>
-        ${renderTimerWidget(slide.timerPresetSec || 1500, "STUDIO SPRINT · 25 MIN")}
-      </div>`;
-    }
-
-    if (slide.layout === "checklistTimer") {
-      return `<div class="st2-arch-grid" style="grid-template-columns:1.3fr 0.7fr;align-items:center;">
-        <div class="st2-card">
-          <div class="st2-card-k">CHECKLIST</div>
-          <ul style="gap:10px;padding-left:0;list-style:none;">
-            ${slide.checks.map((c) => `<li style="font-size:15px;padding:10px 14px;background:var(--st2-canvas);border:1px solid var(--st2-border);border-radius:10px;">${c}</li>`).join("")}
-          </ul>
-        </div>
-        ${renderTimerWidget(slide.timerPresetSec || 120, slide.id === "s40-gallery-pitch" ? "PITCH TIMER · 2 MIN" : "PEER CRITIQUE · 7 MIN")}
-      </div>`;
-    }
-
     if (slide.layout === "downloads") {
       const items = [
         { k: "SLIDES · PDF", h: `สไลด์การสอน ST2 (${DATA.SLIDES.length} หน้า · 16:9)`, p: "ไฟล์เวกเตอร์คมชัดสำหรับเปิดอ่านและพิมพ์จดโน้ต", href: PDF_SLIDES_HREF, tone: "is-b" },
@@ -1185,7 +1191,7 @@
     const facKey = ROLE === "faculty" ? window.RACM_ST2_FACILITATOR_KEY : null;
     let facExtra = "";
     if (facKey) {
-      if (slide.id === "s38-ex-c-sprint" && Array.isArray(facKey.siteHints)) {
+      if (slide.id === "field-guide" && Array.isArray(facKey.siteHints)) {
         facExtra = `<div class="st2-note-block is-fac"><div class="st2-note-label">🔒 Coaching Cues · 9 พื้นที่ (Faculty Only)</div>
           <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
             ${facKey.siteHints.map((sh) => `<div><strong>${esc(sh.site)}:</strong> ${esc(sh.cue)}</div>`).join("")}
@@ -1216,6 +1222,11 @@
     const idx = Math.max(0, Math.min(slides.length - 1, state.slideIdx));
     const slide = slides[idx];
     const pct = ((idx + 1) / slides.length) * 100;
+    // The guide and upload screen share the same hour. Start a new clock for presenting.
+    if (slide.timerPresetSec && slide.timerPresetSec !== state.timer.presetSec) {
+      clearInterval(state.timer.intervalId);
+      Object.assign(state.timer, {presetSec:slide.timerPresetSec, remainingSec:slide.timerPresetSec, running:false, intervalId:null});
+    }
 
     modal.hidden = false;
     modal.setAttribute("data-theme", state.theme);
@@ -1464,14 +1475,11 @@
     bindRange("st2SimPressure", "pressure", 100);
 
     // Timer handlers
-    if (slide.timerPresetSec && state.timer.presetSec !== slide.timerPresetSec && !state.timer.running) {
-      state.timer.presetSec = slide.timerPresetSec;
-      state.timer.remainingSec = slide.timerPresetSec;
-    }
     bind("st2TimerStartBtn", () => toggleTimer(slide.timerPresetSec || 300));
     bind("st2TimerResetBtn", () => resetTimer(slide.timerPresetSec || 300));
     modal.querySelectorAll("[data-st2-tadd]").forEach((b) => b.addEventListener("click", () => {
       state.timer.remainingSec = Math.max(0, state.timer.remainingSec + Number(b.getAttribute("data-st2-tadd")));
+      if (state.timer.running) state.timer.deadline = Date.now() + 1000 * state.timer.remainingSec;
       updateTimerDisplay();
     }));
 
@@ -1513,11 +1521,12 @@
       if (state.timer.remainingSec <= 0) state.timer.remainingSec = preset;
       state.timer.presetSec = preset;
       state.timer.running = true;
+      // Drive can be in the foreground while the projector is showing a group's CLD.
+      state.timer.deadline = Date.now() + 1000 * state.timer.remainingSec;
       state.timer.intervalId = setInterval(() => {
-        if (state.timer.remainingSec > 0) {
-          state.timer.remainingSec -= 1;
-          updateTimerDisplay();
-        } else {
+        state.timer.remainingSec = Math.max(0, Math.ceil((state.timer.deadline - Date.now()) / 1000));
+        updateTimerDisplay();
+        if (state.timer.remainingSec === 0) {
           clearInterval(state.timer.intervalId);
           state.timer.running = false;
           state.timer.intervalId = null;
