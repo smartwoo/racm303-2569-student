@@ -286,7 +286,7 @@
         if (!find('[data-alma="field"]')) return forward ? pair() : bridge();
         if (!forward) return whyCLD();
         dialog.close();
-        return root.RACM_ST2_DECK.goTo(2);
+        return root.RACM_ST2_DECK.goToId("s03-roadmap");
       }
       const max = scenes[index].steps.length;
       if (forward && step === max) {
@@ -381,7 +381,7 @@
         case "continue": move(1); break;
         case "field": case "compare":
           dialog.close();
-          root.RACM_ST2_DECK.goTo(2);
+          root.RACM_ST2_DECK.goToId("s03-roadmap");
           if (btn.dataset.alma === "field") parent.querySelector("[data-st2-field]").click();
           else root.RACM_ST2_WRITER.open(parent);
           break;

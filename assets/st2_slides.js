@@ -1,13 +1,13 @@
 /* ==========================================================================
    RACM 303 (2569) — ST2: System Archetypes Interactive Keynote Deck Engine
-   48 Slides · 16:9 Stage · Animated SVG Sub-Steps · Live Capability Trap Sim
+   16:9 Stage · Animated SVG Sub-Steps · Live Capability Trap Sim
    Workshop Timer · 6-Case Diagnostic Quiz · Role-Aware Facilitator Key Drawer
    ========================================================================== */
 (function () {
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v10";
+  const ASSET_VER = "20261222st2v11";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -283,7 +283,15 @@
   }
 
   function nextAction(slide) {
-    if (slide.layout === "cover") return ["เปิดเรื่อง", "ชวนคิด", "เริ่มพื้นฐาน CLD"][state.subStep - 1] || "ถัดไป";
+    if (slide.layout === "cover") return "ดูวาระ";
+    if (slide.layout === "agenda") return "เริ่มกิจกรรม";
+    if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
+    const labels = {
+      stories: ["ชวนคิด"], orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
+      tension: ["ความจริงวันนี้", "ช่องว่าง"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
+      quote: ["ชวนคิด"]
+    };
+    if (labels[slide.layout]?.[state.subStep - 1]) return labels[slide.layout][state.subStep - 1];
     if (slide.layout === "cldBasics" && state.subStep === slide.maxSteps && !state.almaPresented) return "ชม Alma";
     if (!slide.maxSteps || state.subStep >= slide.maxSteps) return "ถัดไป";
     if (slide.lessons) return slide.lessons[state.subStep].tag;
@@ -440,6 +448,110 @@
     </div>`;
   }
 
+  const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
+  const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
+  const partAt = i => agenda.filter(item => i >= item.index).length;
+  const partNumber = n => String(n).padStart(2, "0");
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote"];
+
+  function orientationGraphic(outward) {
+    // Inward pressure and outward initiative. These arrows are not CLD links.
+    return `<svg viewBox="0 0 480 390" aria-hidden="true">
+      <circle cx="240" cy="195" r="185" fill="var(--st2-surface)" stroke="currentColor" stroke-width="2"/>
+      <circle cx="240" cy="195" r="166" fill="none" stroke="currentColor" opacity=".55"/>
+      ${[0,90,180,270].map(deg =>
+        `<g transform="rotate(${deg} 240 195) translate(240 195) rotate(45)">
+          <path transform="translate(0 -198) scale(1 ${outward ? -1 : 1})" fill="currentColor" d="M-7-62H7V25H18L0 62L-18 25H-7Z"/>
+        </g>`).join("")}
+    </svg>`;
+  }
+
+  function teamGraphic(together) {
+    const angles = [-130,36,125,68,-35,178,0,-42,128,-90];
+    const points = [[112,68],[160,50],[208,68],[111,125],[160,116],[209,125],[115,181],[167,177],[205,221],[132,227]];
+    return `<svg viewBox="0 0 320 265" aria-hidden="true">
+      <path d="M160 1L315 107H237V262H83V107H5Z" fill="currentColor" opacity=".13"/>
+      ${points.map(([x,y],i) =>
+        `<path transform="translate(${x} ${y}) rotate(${together ? 0 : angles[i]})" fill="currentColor" d="M0-22L12-3H4V19H-4V-3H-12Z"/>`).join("")}
+    </svg>`;
+  }
+
+  function renderWorkshop(slide, step) {
+    const { layout, title, subtitle } = slide;
+    const part = partAt(slideIndex(slide.id));
+    const flow = layout === "iceberg" ? DATA.ICEBERG : slide;
+    const stage = Math.min(step, slide.maxSteps || 1);
+    const prompt = flow.prompts?.[stage - 1];
+    const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
+    if (layout === "stories") return renderOpening(stage === 2);
+    if (layout === "agenda") return `<section class="st2-plan">
+      <h2>${esc(title)}</h2>
+      <div class="st2-plan-list">${agenda.map((a,i) => `<button type="button" data-st2-go="${a.index}">
+        <b>${partNumber(i+1)}</b><strong>${esc(a.th)}</strong>
+        <span lang="en">${esc(a.en)}</span><i aria-hidden="true">↗</i>
+      </button>`).join("")}</div>
+    </section>`;
+    let content = "";
+    if (layout === "orientation") {
+      content = `<div class="st2-orient">${slide.questions.map(([th,en,q1,q2],i) =>
+        `<div ${hidden(i+1)}>${orientationGraphic(i===1)}
+          <div><h3>${th} <span lang="en">(${en})</span></h3><p>${q1}</p><p>${q2}</p></div>
+        </div>`).join("")}</div>`;
+    } else if (layout === "shared") {
+      content = `<div class="st2-shared">
+        <h3>ภาพอนาคตร่วมกัน <span lang="en">(Shared Vision)</span></h3>
+        <div class="st2-team-pair">
+          <div>${teamGraphic(false)}<b>แต่ละฝ่ายมุ่งคนละเป้า</b></div>
+          <div ${hidden(2)}>${teamGraphic(true)}<b>ต่างบทบาท มุ่งสู่ผลลัพธ์เดียวกัน</b></div>
+        </div>
+        <h3>ความจริงที่เห็นร่วมกัน <span lang="en">(Shared Current Reality)</span></h3>
+      </div>`;
+    } else if (layout === "tension") {
+      const endpoint = (n, en) => `<div ${hidden(n+1)}><h3>${slide.rows[n][0]} <span lang="en">(${en})</span></h3>
+        <p>${slide.rows[n][1]}</p></div>`;
+      content = `<div class="st2-tension"><div class="st2-gap">
+        ${endpoint(0,"Vision, Mission, Values")}
+        <div class="st2-range" ${hidden(3)}>
+          <svg width="36" height="140" viewBox="0 0 36 140" aria-hidden="true">
+            <path fill="currentColor" d="M18 0L32 24H21V116H32L18 140L4 116H15V24H4Z"/>
+          </svg>
+          <b>แรงตึงเชิงสร้างสรรค์ <span lang="en">(Creative Tension)</span></b>
+        </div>
+        ${endpoint(1,"Current Reality")}
+      </div><div class="st2-gap-questions">${slide.rows.map(([t,,q],i) =>
+        `<div ${hidden(i+1)}><strong>${t}</strong><p>${q}</p></div>`).join("")}</div></div>`;
+    } else if (layout === "iceberg") {
+      content = `<div class="st2-ice">
+        <figure><img src="${flow.image}" width="560" height="480" alt="ยอดภูเขาน้ำแข็งอยู่เหนือผิวน้ำ ส่วนรูปแบบและโครงสร้างอยู่ลึกลงไป">
+          ${flow.levels.map((l,i) => `<div ${hidden(i+1)}><b>${l.th}</b><span lang="en">(${l.en})</span></div>`).join("")}
+        </figure>
+        <div class="st2-ice-questions"><strong>${flow.context}</strong>
+          ${flow.levels.map((l,i) => `<div ${hidden(i+1)}>
+            <h3>${l.question}</h3><p>${l.body}</p>${l.feedback ? `<p>${l.feedback}</p>` : ""}
+          </div>`).join("")}
+        </div></div>`;
+    } else if (layout === "quote") {
+      content = `<figure class="st2-whole">
+        <blockquote>${esc(slide.thai)}</blockquote>
+        <p lang="en">“${esc(slide.quote)}”</p><figcaption>${esc(slide.credit)}</figcaption>
+        <div ${hidden(2)}>เราช่วยคนที่กำลังรอได้ทันที พร้อมกับตรวจดูว่าเมื่อเราเปลี่ยนวิธีใช้งบ ใครได้ประโยชน์ ใครรับภาระ และผลนั้นจะย้อนกลับมาเมื่อไร</div>
+      </figure>`;
+    } else if (layout === "inquiry") {
+      content = `<div class="st2-thinking">
+        <div class="st2-row-head"><span></span>${slide.columns.map(c => `<b>${esc(c)}</b>`).join("")}</div>
+        ${slide.rows.map(([theme,a,b],i) => `<div ${hidden(i+1)}><strong>${esc(theme)}</strong>
+          <p data-col="${esc(slide.columns[0])}">${esc(a)}</p><p data-col="${esc(slide.columns[1])}">${esc(b)}</p>
+        </div>`).join("")}
+      </div>`;
+    }
+    return `<section class="st2-study is-${layout}">
+      <header><div lang="en">${partNumber(part)} &nbsp; / &nbsp; ${esc(subtitle)}</div><h2>${esc(title)}</h2></header>
+      <div class="st2-study-figure">${content}</div>
+      <div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "จุดคานงัด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>
+    </section>`;
+  }
+
+
   function renderOpening(reveal) {
     const o = DATA.OPENING;
     return `<div class="st2-opening">
@@ -467,19 +579,19 @@
 
   function renderSlideBody(slide, idx) {
     const step = state.exportMode ? 99 : state.subStep;
+    if (workshopLayouts.includes(slide.layout)) return renderWorkshop(slide, step);
     const isCover = slide.layout === "cover";
     const isDiv = slide.layout === "divider";
 
     if (isCover) {
-      if (!state.exportMode && step > 1) return renderOpening(step === 3);
       return `<div class="st2-cover">
         <div>
           <div class="st2-cover-badge">${esc(slide.kicker)}</div>
-          <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
+          <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title).replace(": ", ": <br>")}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
-          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "เปรียบเทียบพาดหัวข่าว 5 เรื่อง ฝึกอ่านแผนภาพวงจรเหตุและผล (CLD) แล้วชม Alma ช่วง 00:00–02:20 ก่อนลองวาดจากเรื่องที่พบในภาคสนาม"}</p>
+          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "เริ่มจากเป้าหมายร่วม สำรวจพาดหัวข่าว 5 เรื่อง ฝึกอ่าน CLD จากเรื่องของ Alma แล้วลองวาดวงจรจากเหตุการณ์ที่พบในพื้นที่"}</p>
           ${state.exportMode ? "" : `<div class="st2-actions">
-            <button type="button" class="st2-btn is-active" data-st2-step="2">เปิดเรื่อง →</button>
+            <button type="button" class="st2-btn is-active" data-st2-go="${slideIndex("agenda")}">ดูวาระ →</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
             ${writerButton()}
           </div>`}
@@ -502,19 +614,6 @@
         <h2 class="st2-div-title">${esc(slide.title)}</h2>
         <p class="st2-div-sub">${esc(slide.sub)}</p>
         <div class="st2-div-chips">${(slide.chips || []).map((c) => `<span class="st2-chip ${c.tone || ""}">${esc(c.txt)}</span>`).join("")}</div>
-      </div>`;
-    }
-
-    if (slide.layout === "roadmap") {
-      return `<div>
-        <div class="st2-timeline">
-          ${slide.segments.map((s) => `<div class="st2-tl-seg ${s.tone || ""}">
-            <span class="st2-tl-min">${esc(s.min)}</span>
-            <span class="st2-tl-name">${esc(s.name)}</span>
-            <span class="st2-tl-sub">${esc(s.sub)}</span>
-          </div>`).join("")}
-        </div>
-        <div class="st2-grid-3">${slide.cards.map(renderCard).join("")}</div>
       </div>`;
     }
 
@@ -779,7 +878,7 @@
 
     if (slide.layout === "downloads") {
       const items = [
-        { k: "SLIDES · PDF", h: "สไลด์การสอน ST2 (48 หน้า · 16:9)", p: "ไฟล์เวกเตอร์คมชัดสำหรับเปิดอ่านและพิมพ์จดโน้ต", href: PDF_SLIDES_HREF, tone: "is-b" },
+        { k: "SLIDES · PDF", h: `สไลด์การสอน ST2 (${DATA.SLIDES.length} หน้า · 16:9)`, p: "ไฟล์เวกเตอร์คมชัดสำหรับเปิดอ่านและพิมพ์จดโน้ต", href: PDF_SLIDES_HREF, tone: "is-b" },
         { k: "SLIDES · PPTX", h: "ไฟล์ PowerPoint พร้อม Speaker Notes", p: "ทุกสไลด์มาพร้อมสคริปต์บรรยายภาษาไทยครบใน Presenter View", href: PPTX_SLIDES_HREF, tone: "is-d" },
         { k: "HANDOUT · PDF", h: "ใบสรุปผู้เรียน (Guided Learning Summary)", p: "สรุป 11 แม่แบบ + ตาราง Rapid Review + Glossary + Self-Quiz", href: PDF_SUMMARY_HREF, tone: "is-e" },
         { k: "WORKSHEET · PDF", h: "ใบงาน Kim & Anderson 7 ขั้น (Blank Templates)", p: "แบบฝึกหัด Ex. A, B, C + แม่แบบ CLD เปล่าสำหรับวาดในห้อง 2C2-03", href: PDF_WORKSHEET_HREF, tone: "is-v" }
@@ -897,12 +996,12 @@
     document.body.classList.add("st2-deck-open");
 
     const accentCls = slide.accent ? `is-accent-${slide.accent}` : "";
-    const isFullStage = slide.layout === "cover" || slide.layout === "divider";
+    const workshop = workshopLayouts.includes(slide.layout);
+    const isFullStage = workshop || slide.layout === "cover" || slide.layout === "divider";
 
-    modal.classList.toggle("st2-reading", ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
+    modal.classList.toggle("st2-reading", workshop || ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
     const inquiry = investigating(slide);
-    const opening = slide.layout === "cover" && state.subStep > 1 && !state.exportMode;
-    const heading = opening ? DATA.OPENING.title : !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
+    const heading = !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
       : state.subStep === 2 ? "ถ้าวาดสิ่งที่เกิดขึ้นตามเวลา เส้นจะเป็นอย่างไร?"
       : "อะไรส่งผลต่ออะไร แล้วผลย้อนกลับมาอย่างไร?";
     const kicker = inquiry ? "ST2 · กรณีศึกษา " + String(slides.slice(0, idx+1).filter(isCase).length).padStart(2, "0") : slide.kicker;
@@ -918,9 +1017,10 @@
       <div class="st2-content">${renderSlideBody(slide, idx)}</div>
       <footer class="st2-ftr">
         <div class="st2-ftr-left">
-          <span>RACM 303 · ST2 SYSTEM ARCHETYPES</span>
+          <span>RACM 303 · ST2 WORKSHOP</span>
           <span>·</span>
           <span>อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์</span>
+          ${workshop && idx < agenda[4].index ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
         </div>
         <span>${String(idx + 1).padStart(2, "0")} / ${slides.length}</span>
       </footer>
@@ -936,7 +1036,10 @@
       ${ROLE === "faculty" ? `<a href="${PDF_FACKEY_HREF}" target="_blank" rel="noopener" style="color:#dc2626;font-weight:700;"><span>🔒 คู่มืออาจารย์ &amp; เฉลย</span><span class="st2-dd-tag">FAC</span></a>` : ""}
     `;
 
-    const actPills = DATA.ACTS.map((a) => `<button type="button" class="st2-act-pill ${slide.act === a.id ? "is-active" : ""}" data-st2-act="${a.id}">${esc(a.short)}</button>`).join("");
+    const part = partAt(idx);
+    const actPills = `<button class="st2-act-pill" data-st2-go="${slideIndex("agenda")}">Agenda</button>` +
+      agenda.map((a, i) => `<button type="button" class="st2-act-pill ${part===i+1 ? "is-active" : ""}"
+        title="${esc(a.th)}" aria-label="${i+1} ${esc(a.th)}" data-st2-go="${a.index}">${partNumber(i+1)}</button>`).join("");
 
     const stepDots = slide.maxSteps > 1
       ? `<div class="st2-step-dots" title="คลิกเพื่อเลือกขั้นตอนย่อย">${Array.from({ length: slide.maxSteps }, (_, i) => {
@@ -949,7 +1052,7 @@
     modal.innerHTML = `
       <div class="st2-topbar">
         <div class="st2-tb-left">
-          <span class="st2-brand-pill">ST2 · ARCHETYPES${ROLE === "faculty" ? " · FACULTY" : ""}</span>
+          <span class="st2-brand-pill">ST2 · WORKSHOP${ROLE === "faculty" ? " · FACULTY" : ""}</span>
           <span class="st2-tb-title">${esc(heading)}</span>
         </div>
         <div class="st2-tb-right">
@@ -985,7 +1088,7 @@
           </div>
           <div class="st2-ov-grid">
             ${slides.map((s, si) => `<button type="button" class="st2-ov-card ${si === idx ? "is-current" : ""}" data-st2-go="${si}">
-              <span class="st2-ov-num"><span>${String(si + 1).padStart(2, "0")}</span><span>${esc(s.act.toUpperCase())}</span></span>
+              <span class="st2-ov-num"><span>${String(si + 1).padStart(2, "0")}</span><span>${partAt(si) ? "ช่วง " + partNumber(partAt(si)) : "ST2"}</span></span>
               <span class="st2-ov-title">${esc(s.title)}</span>
             </button>`).join("")}
           </div>
@@ -1022,7 +1125,7 @@
     let origin, ignoreClick = false;
     stage.addEventListener("pointerdown", e => {
       origin = e;
-      ignoreClick = !e.isPrimary || !!e.target.closest(interactive);
+      ignoreClick = !e.isPrimary || (!!e.target.closest(interactive) && !(e.button === 2 && e.target.closest(".st2-plan-list")));
     });
     stage.addEventListener("pointermove", e => {
       if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) ignoreClick = true;
@@ -1032,7 +1135,8 @@
     function advance(e) {
       if (!stage.isConnected || state.dlMenuOpen || state.overviewOpen || state.blackoutActive) return;
       if (ignoreClick || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target.closest(interactive) || window.getSelection()?.isCollapsed === false) return;
+      if (e.target.closest(interactive) && !(e.type === "contextmenu" && e.target.closest(".st2-plan-list"))) return;
+      if (window.getSelection()?.isCollapsed === false) return;
       if (e.type === "contextmenu") {
         // Leave touch long-press and keyboard context menus to the browser.
         if (e.button !== 2 || e.pointerType === "touch") return;
@@ -1072,11 +1176,6 @@
       goTo(Number(b.getAttribute("data-st2-go")));
       state.overviewOpen = false;
       render();
-    }));
-    modal.querySelectorAll("[data-st2-act]").forEach((b) => b.addEventListener("click", () => {
-      const a = b.getAttribute("data-st2-act");
-      const targetIdx = DATA.SLIDES.findIndex((s) => s.act === a);
-      if (targetIdx >= 0) { goTo(targetIdx); render(); }
     }));
     modal.querySelectorAll("[data-st2-step]").forEach((b) => b.addEventListener("click", () => {
       state.subStep = Number(b.getAttribute("data-st2-step"));
@@ -1245,7 +1344,6 @@
     state.exportMode = Boolean(o.exportMode);
     if (o.theme) state.theme = o.theme;
     goTo(typeof initialIdx === "number" ? initialIdx : 0);
-    if (o.opening && state.slideIdx === 0) state.subStep = 2;
     if (o.jumpQuiz) {
       const qi = DATA.SLIDES.findIndex((s) => s.id === "s30-quiz-hub");
       if (qi >= 0) goTo(qi);
@@ -1267,7 +1365,7 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2-alma-video" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (h === "st2-agenda" || h === "st2-iceberg" || h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2-alma-video" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
@@ -1305,6 +1403,7 @@
     open,
     close,
     goTo: (i) => { goTo(i); render(); },
+    goToId: (id) => { goTo(slideIndex(id)); render(); },
     step,
     setSubStep: (s) => {
       const maxStep = DATA.SLIDES[state.slideIdx].maxSteps || 1;
@@ -1336,9 +1435,13 @@
     }
     if (h === "st2-alma" || h === "st2-alma-video") {
       setTimeout(() => {
-        if (h === "st2-alma") open(0, {opening: true});
-        else { open(1); showAlma(false); }
+        if (h === "st2-alma") open(slideIndex("stories"));
+        else { open(slideIndex("s02-cld-basics")); showAlma(false); }
       }, 60);
+      return;
+    }
+    if (h === "st2-agenda" || h === "st2-iceberg") {
+      setTimeout(() => open(slideIndex(h.slice(4))), 60);
       return;
     }
     const writing = h.match(/^st2-reflection(?:-([1-9]|1[01]))?$/);
@@ -1351,7 +1454,7 @@
     }
     if (h === "st2-field" || h === "st2-cld") {
       setTimeout(() => {
-        open(h === "st2-field" ? 6 : 1);
+        open(slideIndex(h === "st2-field" ? "s07-warmup" : "s02-cld-basics"));
         if (h === "st2-field") document.querySelector("#st2DeckModal [data-st2-field]").click();
       }, 60);
       return;
