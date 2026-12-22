@@ -49,28 +49,34 @@
         <video playsinline controls preload="metadata" poster="assets/alma/poster.webp" aria-label="Alma ช่วงต้นถึง 02:20 พร้อมคำบรรยายไทยและอังกฤษ" src="assets/alma/alma-intro.mp4"></video>
         <p class="alma-error" role="alert" hidden>เครื่องนี้เล่นวิดีโอไม่ได้ ลองเปิดต้นฉบับจาก Drive แล้วกลับมาที่นี่เมื่อถึง 02:20</p>
         <small>${credit}</small>`,
-        `<a href="${videoUrl}" target="_blank" rel="noopener">ต้นฉบับบน Drive</a><span></span>${review ?
+        `<a href="${videoUrl}" target="_blank" rel="noopener">ต้นฉบับบน Drive</a>
+        <span class="alma-tip">${review ? "คลิกขวาเพื่อกลับไปดูแผนภาพ" : "คลิกขวาเพื่อไปสไลด์ถัดไป"}</span>${review ?
           action("return", "กลับไปดูแผนภาพ", true) : watched ?
           action("return", "ทบทวนฉากคู่ CLD", true) :
           action("external", "ดูถึง 02:20 แล้ว") }${action("play", "เล่นคลิป", true)}`);
       const video = find("video");
+      video.toggleAttribute("data-review", review);
       if (from) video.currentTime = from;
-      video.addEventListener("playing", () => { find('[data-alma="play"]').hidden = true; }, {once:true});
+      video.addEventListener("playing", () => {
+        if (video.isConnected) find('[data-alma="play"]').hidden = true;
+      }, {once:true});
       video.addEventListener("error", () => {
         if (!video.isConnected) return;
         find(".alma-error").hidden = false;
         find('[data-alma="play"]').hidden = true;
       });
       video.addEventListener("timeupdate", () => {
-        if (!review && !video.ended) position = video.currentTime;
+        if (video.isConnected && !review && !video.ended) position = video.currentTime;
       });
-      video.addEventListener("ended", () => {
-        if (!dialog.open || !video.isConnected) return;
-        if (review) pair();
-        else bridge();
-      });
+      video.addEventListener("ended", () => finishFilm(video));
       // Autoplay with sound is allowed only from a direct user gesture.
       if (startPlaying) video.play().catch(() => video.focus());
+    }
+
+    function finishFilm(video) {
+      if (!dialog.open || !video.isConnected) return;
+      if (video.hasAttribute("data-review")) pair();
+      else bridge();
     }
 
     function bridge() {
@@ -257,22 +263,25 @@
       if (!e.repeat) move(["ArrowLeft", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey) ? -1 : 1);
     });
     let origin;
-    const control = "a,button,select,input,textarea,video,[contenteditable]";
+    const control = "a,button,select,input,textarea,[contenteditable]";
     dialog.addEventListener("pointerdown", e => { origin = e; });
     dialog.addEventListener("pointercancel", () => { origin = null; });
     dialog.addEventListener("contextmenu", e => {
       if (e.button !== 2 || e.pointerType === "touch" || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey ||
-          find("video") || !e.target.closest(".sw-body") || e.target.closest(control) ||
+          e.defaultPrevented || e.target.closest(control) ||
           window.getSelection()?.toString()) return;
+      const video = find("video");
+      if (!e.target.closest(".sw-body") && !(video && e.target.closest("header,footer"))) return;
       e.preventDefault();
-      move(1);
-    });
+      if (video) finishFilm(video);
+      else move(1);
+    }, {capture:true});
     dialog.addEventListener("click", e => {
       const trace = e.target.closest("[data-trace]");
       if (trace) return traceMap(trace.dataset.trace);
       const btn = e.target.closest("[data-alma]");
       if (!btn) {
-        if (e.target.closest(".sw-body") && !e.target.closest(control) && !e.defaultPrevented &&
+        if (!find("video") && e.target.closest(".sw-body") && !e.target.closest(control) && !e.defaultPrevented &&
             !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && !window.getSelection()?.toString() &&
             (!e.detail || (origin?.isPrimary && !origin.target.closest(control) &&
               Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) < 8))) move(1);
