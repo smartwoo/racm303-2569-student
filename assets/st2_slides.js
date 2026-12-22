@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v20";
+  const ASSET_VER = "20261222st2v21";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -846,9 +846,9 @@
       return `<div class="st2-cover">
         <div>
           <div class="st2-cover-badge">${esc(slide.kicker)}</div>
-          <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title).replace(": ", ": <br>")}</h1>
+          <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
-          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "เริ่มจากเป้าหมายร่วม สำรวจพาดหัวข่าว 5 เรื่อง ฝึกอ่าน CLD จากเรื่องของ Alma แล้วลองวาดวงจรจากเหตุการณ์ที่พบในพื้นที่"}</p>
+          <p class="st2-cover-desc">${esc(slide.desc)}</p>
           ${state.exportMode ? "" : `<div class="st2-actions">
             <button type="button" class="st2-btn is-active" data-st2-go="${slideIndex("agenda")}">ดูวาระ →</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
@@ -858,7 +858,6 @@
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
           </div>
         </div>
-        <div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>
       </div>`;
     }
 
