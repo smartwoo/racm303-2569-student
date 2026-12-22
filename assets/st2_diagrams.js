@@ -57,12 +57,6 @@
       loops: [loop("B", 300, 187, [0,1], "คลายเครียด")],
       width: 600, height: 400
     },
-    rumination: {
-      nodes: [variable(114, 200, "ระดับความเครียด\nจากงาน", 200), variable(486, 200, "เวลาที่ใช้\nคิดวนเรื่องงาน", 206)],
-      edges: [edge(0, 1, "+", 172, "r"), edge(1, 0, "+", 172, "r")],
-      loops: [loop("R", 300, 187, [0,1], "ยิ่งคิดยิ่งเครียด")],
-      width: 600, height: 400
-    },
     limitsToGrowth: {
       nodes: [
         variable(96, 208, "ความพยายาม\nขยายบริการ"), variable(340, 208, "ผลสำเร็จ\nของบริการ"),
@@ -225,15 +219,36 @@
     districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน", ["เพิ่มเวร", "ดูแลชุมชน", "พึ่งโอที"])
   };
 
+  // Keep the original eight steps intact. Extend the picture to the left
+  // from job stress (node 0) with the two counterclockwise links.
+  const coping = graphs.coping;
+  const spacing = coping.nodes[1].x - coping.nodes[0].x;
+  graphs.stress = {
+    nodes: [
+      ...coping.nodes.map(n => ({ ...n, x: n.x + spacing })),
+      variable(coping.nodes[0].x, 200, "เวลาที่ใช้\nคิดวนเรื่องงาน", 206)
+    ],
+    edges: [
+      // The two return arrows converge. Keep their signs inside their own loops.
+      ...coping.edges.map(e => ({ ...e, inside: e.to === 0 })),
+      edge(0, 2, "+", -172, "r"), edge(2, 0, "+", -172, "r", {inside: true})
+    ],
+    loops: [
+      { ...coping.loops[0], x: coping.loops[0].x + spacing },
+      loop("R", 300, 187, [0,2], "ยิ่งคิดยิ่งเครียด")
+    ],
+    width: coping.width + spacing, height: coping.height
+  };
+
   // English captions follow the node and loop order of each diagram.
   const english = {
     coping: {
       nodes: ["Job stress level", "Coping strategy use"],
       loops: ["Stress relief"]
     },
-    rumination: {
-      nodes: ["Job stress level", "Time spent ruminating"],
-      loops: ["Stress spiral"]
+    stress: {
+      nodes: ["Job stress level", "Coping strategy use", "Time spent ruminating"],
+      loops: ["Stress relief", "Stress spiral"]
     },
     limitsToGrowth: {
       nodes: ["Expansion effort", "Service performance", "Capacity pressure", "Resource shortage"],
@@ -422,7 +437,7 @@
     const drawing = step === e.step;
     const current = drawing || step === e.polarityStep;
     const {d, polarity, delay, at} = arc(graph.nodes[e.from], graph.nodes[e.to], e,
-      graph.width ? 40 : e.signDistance ?? 30, graph.width ? 27 : e.inside ? -18 : 18,
+      graph.width ? 40 : e.signDistance ?? 30, (graph.width ? 27 : 18) * (e.inside ? -1 : 1),
       options.annotations && e.delay);
     const tone = drawing || options.neutral || (options.labels && options.hideLoops) ? "k" : e.tone;
     const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;

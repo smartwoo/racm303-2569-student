@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v12";
+  const ASSET_VER = "20261222st2v13";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -285,10 +285,14 @@
   function nextAction(slide) {
     if (slide.layout === "cover") return "ดูวาระ";
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
+    if (slide.id === "intentions" && state.subStep === slide.maxSteps) return "ชมคลิป";
+    if (slide.id === "borneo") return "ชวนคิด";
     if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
     const labels = {
       orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
       tension: ["ความจริงวันนี้", "ช่องว่าง", "เปลี่ยนมุมมอง"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
+      problemTypes: ["วิธีทำ", "ผู้เชี่ยวชาญ", "ทำซ้ำ"],
+      whySystems: ["เทียบคำตอบ", "ลองเปลี่ยน"],
       quote: ["ชวนคิด"]
     };
     if (labels[slide.layout]?.[state.subStep - 1]) return labels[slide.layout][state.subStep - 1];
@@ -362,29 +366,27 @@
 
   function renderBasics(slide, step) {
     const lesson = slide.lessons[step - 1];
-    // Debrief the first loop, then keep the stress variable for the second example.
+    // Widen the view after naming B. The next seven steps add R around the same stress variable.
     const firstEnd = SVG.graphs.coping.steps.length;
-    const isR = !state.exportMode && step > firstEnd;
+    const paired = step > firstEnd;
     const last = step === slide.maxSteps;
-    const map = SVG.renderCLD(isR ? "rumination" : "coping", {
-      uid: "st2-basics", step: isR ? step - firstEnd + 1 : step
-    });
-    return `<div class="st2-arch-grid st2-basics">
+    const map = SVG.renderCLD(paired ? "stress" : "coping", {uid: "st2-basics", step});
+    return `<div class="st2-arch-grid st2-basics${paired ? " is-paired" : ""}">
       <div class="st2-cld-card">
         <div class="st2-cld-card-head">
-          <span class="st2-cld-card-label">${isR ? "คิดวนเรื่องงาน" : "การรับมือความเครียด"}</span>
-          ${last ? `<button type="button" class="st2-btn" data-st2-step="${firstEnd}">ย้อนดูวงแรก</button>` : ""}
+          <span class="st2-cld-card-label">${paired ? "การคิดวนและการรับมือความเครียด" : "การรับมือความเครียด"}</span>
+          ${paired && !state.exportMode ? `<button type="button" class="st2-btn" id="st2ZoomMap" aria-pressed="${state.mapZoom}">${state.mapZoom ? "ย่อภาพ" : "ขยายภาพ"}</button>` : ""}
+          ${last ? `<button type="button" class="st2-btn" data-st2-step="${firstEnd}">ดูเฉพาะวง B</button>` : ""}
         </div>
-        <div class="st2-svg-wrap">${map}</div>
+        <div class="st2-svg-wrap${paired && state.mapZoom ? " is-large" : ""}">${map}</div>
         <div class="st2-basics-key"><span><b>+</b> ทิศเดียวกัน</span><span><b>−</b> ทิศตรงข้าม</span><span><b>||</b> ผลล่าช้า</span></div>
       </div>
       ${state.exportMode ? `<div class="st2-lesson">
-        <h3>วิธีอ่านแผนภาพ</h3>
-        <p>ตั้งชื่อตัวแปรด้วยคำนามที่เพิ่มหรือลดได้ อ่านลูกศรจากเหตุไปหาผลทีละเส้น โดยให้ปัจจัยอื่นคงที่</p>
-        <p>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดจะลดลง (−) แต่อาจใช้เวลา (||)</p>
-        <p><strong>B · ปรับสมดุล</strong> มีลบจำนวนคี่ ผลย้อนกลับมาต้านการเปลี่ยนแปลงแรก</p>
-        <p><strong>R · เสริมแรง</strong> มีลบจำนวนคู่รวมถึงศูนย์ เช่น ยิ่งเครียด ยิ่งคิดวน (+) ยิ่งคิดวน ยิ่งเครียด (+)</p>
-        <p class="st2-lesson-tip">ลูกศรวงกลมบอกทิศทางที่อ่านตามเข็มหรือทวนเข็ม ลองตั้งชื่อวงตามสิ่งที่เกิดซ้ำ</p>
+        <h3>เริ่มอ่านจากตรงกลาง</h3>
+        <p>ใช้ระดับความเครียดจากงานเป็นจุดเริ่มต้น อ่านตามลูกศรทีละเส้นโดยให้ปัจจัยอื่นคงที่</p>
+        <p><strong>ขวา · B ปรับสมดุล</strong><br>ยิ่งเครียด ยิ่งใช้วิธีรับมือ (+) เมื่อวิธีนั้นได้ผล ความเครียดลดลง (−) แต่อาจต้องรอ (||)</p>
+        <p><strong>ซ้าย · R เสริมแรง</strong><br>ยิ่งเครียด ยิ่งคิดวน (+) ยิ่งคิดวน ความเครียดก็ยิ่งเพิ่ม (+)</p>
+        <p class="st2-lesson-tip">ลูกศรวงกลมบอกทิศที่อ่าน ลองนับเครื่องหมายลบในแต่ละวง จำนวนคี่คือ B จำนวนคู่รวมศูนย์คือ R</p>
       </div>` : `<div class="st2-lesson" aria-live="polite">
         <span class="st2-lesson-count">ขั้น ${step} / ${slide.maxSteps} · ${lesson.tag}</span>
         <h3>${lesson.title}</h3><p>${lesson.body}</p>
@@ -449,10 +451,75 @@
   }
 
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
+  const slideHashes = new Set([
+    "st2-agenda", "st2-tension", "st2-stories", "st2-borneo", "st2-thinking",
+    "st2-problem-types", "st2-why-systems", "st2-iceberg", "st2-fixes-reflection"
+  ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic"];
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems"];
+
+  function videoLink(slide) {
+    return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
+  }
+
+  function renderVideo(slide, part) {
+    const poster = `<img src="assets/st2_borneo.svg" width="1172" height="485" alt="">
+      <span class="st2-play-icon" aria-hidden="true"></span>`;
+    return `<section class="st2-study st2-film">
+      <header>
+        <div lang="en">${partNumber(part)} &nbsp; / &nbsp; ${esc(slide.subtitle)}</div>
+        <h2>${esc(slide.title)}</h2>
+      </header>
+      ${state.exportMode
+        ? `<a class="st2-film-poster" href="${esc(slide.url)}" aria-label="เปิดคลิปบน YouTube">${poster}</a>`
+        : `<button type="button" class="st2-film-poster" id="st2PlayFilm" aria-label="เล่นคลิป ${esc(slide.title)}" aria-haspopup="dialog">${poster}</button>`}
+      <div class="st2-film-caption">
+        <span>${esc(slide.credit)} · ${esc(slide.duration)}</span>
+        ${videoLink(slide)}
+      </div>
+    </section>`;
+  }
+
+  // Only contact YouTube after a play gesture. Keep the player outside the
+  // scaled canvas and remove the iframe on exit to stop its audio.
+  function playFilm(modal, slide) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "st2-film-dialog";
+    dialog.setAttribute("aria-label", slide.title);
+    dialog.innerHTML = `<div class="st2-film-bar">
+        <strong>${esc(slide.title)} · ${esc(slide.duration)}</strong>
+        <button type="button" class="st2-btn" aria-label="ปิดคลิป">✕</button>
+      </div>
+      <iframe title="${esc(slide.subtitle)}"
+        src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(slide.videoId)}?autoplay=1&amp;playsinline=1&amp;rel=0"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <div class="st2-film-bar">${videoLink(slide)}
+        <button type="button" class="st2-btn is-active">ดูจบแล้ว ชวนคิด →</button>
+      </div>`;
+    const next = () => { dialog.close(); step(1); };
+    dialog.querySelector("button").onclick = () => dialog.close();
+    dialog.querySelector(".is-active").onclick = next;
+    dialog.onclose = () => dialog.remove();
+    dialog.oncontextmenu = e => {
+      if (e.button !== 2 || e.pointerType === "touch" || e.target.closest("a") ||
+          e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      next();
+    };
+    dialog.onkeydown = e => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      if (["ArrowRight", "PageDown"].includes(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        next();
+      }
+    };
+    modal.append(dialog);
+    dialog.showModal();
+  }
 
   function orientationGraphic(outward) {
     // Inward pressure and outward initiative. These arrows are not CLD links.
@@ -484,6 +551,7 @@
     const prompt = flow.prompts?.[stage - 1];
     const hidden = i => i > stage ? 'style="visibility:hidden" aria-hidden="true"' : "";
     if (layout === "stories") return renderOpening();
+    if (layout === "video") return renderVideo(slide, part);
     if (layout === "agenda") return `<section class="st2-plan">
       <h2>${esc(title)}</h2>
       <div class="st2-plan-list">${agenda.map((a,i) => `<button type="button" data-st2-go="${a.index}">
@@ -534,6 +602,29 @@
         </figure>
         <div class="st2-fixes-questions">${slide.questions.map(([label,q]) =>
           `<div><h3>${esc(label)}</h3><p>${esc(q)}</p></div>`).join("")}</div>
+      </div>`;
+    } else if (layout === "problemTypes") {
+      content = `<table class="st2-types" aria-label="เปรียบเทียบปัญหาสามแบบ">
+        <thead><tr><td></td>${slide.examples.map(([icon,th,en,example]) =>
+          `<th scope="col"><div>
+            <img src="assets/st2_${icon}.svg" width="90" height="84" alt="">
+            <div><b>${th} <span lang="en">(${en})</span></b>${example}</div>
+          </div></th>`).join("")}</tr></thead>
+        <tbody>${slide.rows.map(([label,...cells],i) =>
+          `<tr ${hidden(i+1)}><th scope="row">${label}</th>${cells.map((cell,j) =>
+            `<td data-label="${slide.examples[j][1]}">${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>`;
+    } else if (layout === "whySystems") {
+      content = `<div class="st2-net-case">
+        <div><h3>${slide.context}</h3>
+          <ol>${slide.tasks.map(([task,type,how],i) =>
+            `<li><b>${partNumber(i+1)}</b><div>${task}
+              <p ${hidden(2)}><strong>${type}</strong> · ${how}</p>
+            </div></li>`).join("")}</ol>
+        </div>
+        <div class="st2-net-insights">${slide.insights.slice(0, stage).map(([topic,body]) =>
+          `<div><h3>${topic}</h3><p>${body}</p></div>`).join("")}
+        </div>
       </div>`;
     } else if (layout === "iceberg") {
       content = `<div class="st2-ice">
@@ -1019,7 +1110,8 @@
           <span>RACM 303 · ST2 WORKSHOP</span>
           <span>·</span>
           <span>อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์</span>
-          ${workshop && idx < agenda[4].index ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
+          ${slide.layout === "problemTypes" ? `<span>· ${esc(slide.credit)}</span>` :
+            workshop && idx < agenda[4].index && partAt(idx) !== 3 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
         </div>
         <span>${String(idx + 1).padStart(2, "0")} / ${slides.length}</span>
       </footer>
@@ -1124,7 +1216,7 @@
     let origin, ignoreClick = false;
     stage.addEventListener("pointerdown", e => {
       origin = e;
-      ignoreClick = !e.isPrimary || (!!e.target.closest(interactive) && !(e.button === 2 && e.target.closest(".st2-plan-list")));
+      ignoreClick = !e.isPrimary || (!!e.target.closest(interactive) && !(e.button === 2 && e.target.closest(".st2-plan-list, .st2-film-poster")));
     });
     stage.addEventListener("pointermove", e => {
       if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) ignoreClick = true;
@@ -1134,7 +1226,7 @@
     function advance(e) {
       if (!stage.isConnected || state.dlMenuOpen || state.overviewOpen || state.blackoutActive) return;
       if (ignoreClick || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target.closest(interactive) && !(e.type === "contextmenu" && e.target.closest(".st2-plan-list"))) return;
+      if (e.target.closest(interactive) && !(e.type === "contextmenu" && e.target.closest(".st2-plan-list, .st2-film-poster"))) return;
       if (window.getSelection()?.isCollapsed === false) return;
       if (e.type === "contextmenu") {
         // Leave touch long-press and keyboard context menus to the browser.
@@ -1153,6 +1245,7 @@
     bind("st2CloseBtn", close);
     bind("st2PrevBtn", () => step(-1));
     bind("st2NextBtn", () => step(1));
+    bind("st2PlayFilm", () => playFilm(modal, slide));
     modal.querySelector("[data-st2-alma]")?.addEventListener("click", () => showAlma(true));
     bind("st2ZoomMap", () => {
       state.mapZoom = !state.mapZoom;
@@ -1364,7 +1457,8 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h === "st2-agenda" || h === "st2-iceberg" || h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2-alma-video" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (slideHashes.has(h) || h.startsWith("st2-reflection") ||
+        ["st2-field", "st2-cld", "st2-alma", "st2-alma-video", "st2", "st2-slides", "st2-quiz"].includes(h)) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
@@ -1439,7 +1533,7 @@
       }, 60);
       return;
     }
-    if (h === "st2-agenda" || h === "st2-iceberg") {
+    if (slideHashes.has(h)) {
       setTimeout(() => open(slideIndex(h.slice(4))), 60);
       return;
     }
