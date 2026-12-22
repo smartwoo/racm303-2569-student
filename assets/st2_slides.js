@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v7";
+  const ASSET_VER = "20261222st2v8";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -413,7 +413,7 @@
           <div class="st2-cover-badge">${esc(slide.kicker)}</div>
           <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
-          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "ชม Alma เต็มเรื่อง แล้วลองจับคู่ 9 ฉากกับแผนภาพเหตุและผล ก่อนนำเรื่องจากภาคสนามมาฝึกเขียน CLD ด้วย 11 แม่แบบ"}</p>
+          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "ชม Alma ช่วง 00:00–02:20 แล้วคลิกขวาหรือแตะสไลด์ทีละขั้น ลองเขียนปรากฏการณ์จากโครงการวัคซีนฟรีเป็นแผนภาพวงจรเหตุและผล (Causal Loop Diagram) ก่อนฝึกเขียนจากเรื่องที่พบในพื้นที่"}</p>
           ${state.exportMode ? "" : `<div class="st2-actions">
             <button type="button" class="st2-btn st2-field-btn" data-st2-go="1">พื้นฐาน CLD</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
@@ -924,8 +924,8 @@
           ${slide.maxSteps ? `<span class="st2-mobile-counter">ขั้น ${state.subStep}/${slide.maxSteps}</span>` : ""}
         </div>
         <div class="st2-act-pills">${actPills}</div>
-        <div class="st2-nav-group" style="font-family:var(--st2-font-mono);font-size:11px;color:var(--st2-muted);">
-          <span>←/→ · O · N · T · F</span>
+        <div class="st2-nav-group st2-advance-hint" title="O ภาพรวม · N บทบรรยาย · T ธีม · F เต็มจอ">
+          <span>คลิกขวาเพื่อไปต่อ · Space · ← / →</span>
         </div>
       </div>
 
@@ -938,7 +938,36 @@
     requestAnimationFrame(scaleCanvas);
   }
 
+  function wireStage(stage) {
+    // Keep a drag, a selection or a press that starts on a control out of slide navigation.
+    const interactive = "a, button, input, textarea, select, label, summary, video, audio, [contenteditable], [role=button], .st2-quiz-shell, .st2-sim-controls";
+    let origin, ignoreClick = false;
+    stage.addEventListener("pointerdown", e => {
+      origin = e;
+      ignoreClick = !e.isPrimary || !!e.target.closest(interactive);
+    });
+    stage.addEventListener("pointermove", e => {
+      if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) ignoreClick = true;
+    });
+    stage.addEventListener("pointercancel", () => { ignoreClick = true; origin = null; });
+    stage.addEventListener("pointerup", () => { origin = null; });
+    function advance(e) {
+      if (!stage.isConnected || state.dlMenuOpen || state.overviewOpen || state.blackoutActive) return;
+      if (ignoreClick || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target.closest(interactive) || window.getSelection()?.isCollapsed === false) return;
+      if (e.type === "contextmenu") {
+        // Leave touch long-press and keyboard context menus to the browser.
+        if (e.button !== 2 || e.pointerType === "touch") return;
+        e.preventDefault();
+      } else if (e.button !== 0) return;
+      step(1);
+    }
+    stage.addEventListener("click", advance);
+    stage.addEventListener("contextmenu", advance);
+  }
+
   function wireEvents(modal, slide) {
+    if (!state.exportMode) wireStage(modal.querySelector("#st2StageWrap"));
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     bind("st2CloseBtn", close);
     bind("st2PrevBtn", () => step(-1));

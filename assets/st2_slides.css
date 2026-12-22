@@ -340,6 +340,12 @@ body.st2-deck-open {
   gap: 8px;
 }
 
+.st2-advance-hint {
+  font: 500 13px/1.4 var(--st2-font-body);
+  color: var(--st2-muted);
+  white-space: nowrap;
+}
+
 .st2-counter {
   font-family: var(--st2-font-mono);
   font-size: 12.5px;

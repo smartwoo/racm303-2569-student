@@ -58,7 +58,7 @@
 }
 .alma-label { font-family: var(--st2-font-display); }
 .alma-build span { flex: 1; font-size: 14px; font-weight: 600; text-align: center; }
-.alma-pair img, .alma-board, .alma-compare svg {
+.alma-pair img, .alma-board, .alma-integrated {
   border: 1px solid var(--st2-border-strong);
   box-sizing: border-box;
   border-radius: 14px;
@@ -67,7 +67,7 @@
 .alma-board {
   display: grid;
   place-items: center;
-  aspect-ratio: 16/9;
+  aspect-ratio: 650/410;
   background: var(--st2-canvas);
   overflow-x: auto;
 }
@@ -98,4 +98,55 @@
   .st2-alma:has(video) .sw-body { padding-block: 6px; }
   .st2-alma:has(video) .sw-body :is(h2, p:not(.alma-error), small) { display: none; }
   .st2-alma video { max-height: calc(94dvh - 104px); margin: 0; }
+}
+.st2-alma .sw-body:not(:has(video)) { cursor: pointer; }
+.st2-alma footer .alma-tip { text-align: center; color: var(--st2-muted); font-size: 14px; }
+.st2-alma footer select { max-width: 425px; }
+.st2-alma footer [data-alma="advance"] { min-width: 160px; }
+.st2-alma .alma-build { min-height: 32px; }
+.st2-alma .alma-build span { flex: none; }
+.st2-alma .alma-build .sw-button { padding-block: 5px; }
+.alma-traces { display: flex; flex-wrap: wrap; margin: 6px 0; gap: 4px; }
+.alma-traces .sw-button { padding: 6px 12px; }
+.alma-traces button[aria-pressed="true"] { color: white; background: #1d4ed8; }
+.alma-traces [data-alma="mapZoom"] { margin-left: auto; }
+.alma-integrated { overflow: auto; max-height: max(340px, 60dvh); }
+.alma-integrated svg { display: block; margin: auto; width: 100%; max-height: max(340px, 55dvh); }
+.alma-integrated.is-large svg { min-width: calc(1.15 * var(--alma-width)); max-height: none; }
+.st2-alma .alma-key { font-size: 15px; }
+.st2-alma .alma-key strong { color: var(--st2-b); }
+.st2-alma .alma-reading p { line-height: 1.45; font-size: 15px; }
+@media (max-width: 900px) {
+  .st2-alma footer .alma-tip { display: none; }
+  .st2-alma footer:not(:has(select)) { justify-content: space-between; }
+  .st2-alma .alma-integrated svg { min-width: calc(0.75 * var(--alma-width)); max-height: none; }
+  .st2-alma .alma-integrated.is-large svg { min-width: var(--alma-width); }
+  .st2-alma footer [data-alma="advance"] { min-width: 0; }
+  .st2-alma .alma-traces .sw-button { padding: 6px; }
+  .st2-alma header { gap: 8px; }
+  .st2-alma .alma-traces { gap: 2px; }
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .st2-alma :is(header,footer) { padding-block: 4px; }
+  .st2-alma .sw-body { padding-block: 10px; }
+  .st2-alma h2 { font-size: 23px; }
+  .st2-alma .alma-label { min-height: 32px; }
+  .st2-alma .alma-label .sw-button { padding-block: 3px; }
+  .st2-alma .alma-pair { margin-top: 2px; }
+  .st2-alma:not(.alma-zoom) .alma-board { aspect-ratio: auto; }
+  .st2-alma:not(.alma-zoom) .alma-board svg, .st2-alma .alma-pair img { max-height: 41dvh; object-fit: contain; }
+}
+.alma-bridge {
+  margin-block: clamp(16px,4dvh,40px);
+  display: grid;
+  gap: clamp(16px,3vw,42px);
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+}
+.alma-bridge img { border: 1px solid var(--st2-border); border-radius: 14px; }
+.st2-alma .alma-bridge p { margin: 0; font: 600 clamp(22px, 2.5vw, 36px)/1.52 var(--st2-font-display); color: var(--st2-ink); }
+.alma-bridge strong { display: block; color: var(--st2-b); }
+@media (max-width: 760px) {
+  .alma-bridge { grid-template-columns: 1fr; margin-block: 14px; }
+  .st2-alma .alma-bridge p { font-size: clamp(18px, 5vw, 24px); }
 }
