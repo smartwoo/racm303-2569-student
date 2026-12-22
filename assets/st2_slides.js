@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v13";
+  const ASSET_VER = "20261222st2v15";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -285,12 +285,14 @@
   function nextAction(slide) {
     if (slide.layout === "cover") return "ดูวาระ";
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
-    if (slide.id === "intentions" && state.subStep === slide.maxSteps) return "ชมคลิป";
-    if (slide.id === "borneo") return "ชวนคิด";
-    if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
+    if (slide.id === "stories" || (slide.id === "intentions" && state.subStep === slide.maxSteps)) return "ชมคลิป";
+    if (slide.layout === "video") return "ชวนคิด";
+    if (slide.id === "iceberg" && state.subStep === slide.maxSteps) return "ดูผลย้อนกลับ";
+    if (slide.id === "circular" && state.subStep === slide.maxSteps) return "พื้นฐาน CLD";
     const labels = {
       orientation: ["มุมร่วมสร้าง"], shared: ["เป้าหมายร่วม"],
-      tension: ["ความจริงวันนี้", "ช่องว่าง", "เปลี่ยนมุมมอง"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
+      tension: ["ความจริงวันนี้", "แรงตึง", "มุมมอง Gap", "มุมมอง OFI"], iceberg: ["ดูสิ่งที่เกิดซ้ำ", "ดูโครงสร้าง"],
+      circular: ["ตามการตัดสินใจ", "ผลระยะแรก", "คนปรับตัว", "ปิดวง"],
       problemTypes: ["วิธีทำ", "ผู้เชี่ยวชาญ", "ทำซ้ำ"],
       whySystems: ["เทียบคำตอบ", "ลองเปลี่ยน"],
       quote: ["ชวนคิด"]
@@ -452,20 +454,20 @@
 
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
-    "st2-agenda", "st2-tension", "st2-stories", "st2-borneo", "st2-thinking",
-    "st2-problem-types", "st2-why-systems", "st2-iceberg", "st2-fixes-reflection"
+    "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems"];
+  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
   }
 
   function renderVideo(slide, part) {
-    const poster = `<img src="assets/st2_borneo.svg" width="1172" height="485" alt="">
+    const poster = `<img src="${esc(slide.poster)}" width="1172" height="485" alt="">
       <span class="st2-play-icon" aria-hidden="true"></span>`;
     return `<section class="st2-study st2-film">
       <header>
@@ -543,6 +545,41 @@
     </svg>`;
   }
 
+  // A sequence of events before the lesson on signed causal links.
+  function renderFeedbackStory(slide, stage) {
+    const closed = stage === slide.maxSteps;
+    const positions = [[288,33], [473,190], [288,353], [97,190]];
+    const arcs = [
+      "M358 58 A148 148 0 0 1 430 146", "M430 234 A148 148 0 0 1 366 316",
+      "M210 316 A148 148 0 0 1 146 234", "M146 146 A148 148 0 0 1 218 58"
+    ];
+    const events = slide.stages.slice(0,stage);
+    const arc = (d,i) => {
+      const draw = !state.exportMode && i === stage-2;
+      return `<g class="st2-link${draw ? " is-drawing" : ""}">
+        <path class="st2-arc" pathLength="1" d="${d}" marker-end="url(#st2-event-tip)" stroke="currentColor" stroke-width="4" fill="none"/>
+        <path class="st2-moving-tip" display="none" fill="currentColor" d="M-18 -8 L1 0 L-18 8 L-14 0 Z" style="offset-path:path('${d}')"/>
+      </g>`;
+    };
+    return `<div class="st2-feedback-story">
+      <div><h3>คิดเป็นเส้นตรง <span lang="en">(Linear Thinking)</span></h3>
+        <div class="st2-story-line">${slide.linear.map(([title,body]) =>
+          `<div><b>${title}</b>${body}</div>`).join("")}</div>
+        <p>${esc(slide.shortTerm)}</p>
+      </div>
+      <div><h3>มองทั้งระบบ <span lang="en">(Systems Reality)</span></h3>
+        <svg viewBox="0 0 576 380" role="img" aria-label="${events.map(e=>e.join(" ")).join(" → ")}${closed ? " → " + esc(slide.stages[0].join(" ")) : ""}">
+          <defs><marker id="st2-event-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10L2 5Z" fill="var(--st2-b)"/></marker></defs>
+          ${arcs.slice(0,stage-1).map(arc).join("")}
+          ${events.map((lines,i) => `<text text-anchor="middle" fill="var(--st2-ink)" font-size="21" font-weight="650">${lines.map((line,n) =>
+            `<tspan x="${positions[i][0]}" y="${positions[i][1]+7+(n-(lines.length-1)/2)*28}">${line}</tspan>`).join("")}</text>`).join("")}
+          <text text-anchor="middle" fill="currentColor" font-size="21" font-weight="700" x="288" y="184">${closed ? "ผลย้อนกลับ" : "แล้วเกิดอะไรต่อ?"}</text>
+          <text text-anchor="middle" fill="currentColor" font-size="17" x="288" y="210">${closed ? "(Feedback)" : "ในเมือง A"}</text>
+        </svg>
+      </div>
+    </div>`;
+  }
+
   function renderWorkshop(slide, step) {
     const { layout, title, subtitle } = slide;
     const part = partAt(slideIndex(slide.id));
@@ -560,7 +597,12 @@
       </button>`).join("")}</div>
     </section>`;
     let content = "";
-    if (layout === "orientation") {
+    if (layout === "whenSystems") {
+      content = `<ol class="st2-signals">${slide.signals.map(([topic,question],i) =>
+        `<li><span>${partNumber(i+1)}</span><div><h3>${topic}</h3><p>${question}</p></div></li>`).join("")}</ol>`;
+    } else if (layout === "circular") {
+      content = renderFeedbackStory(slide, stage);
+    } else if (layout === "orientation") {
       content = `<div class="st2-orient">${slide.questions.map(([th,en,q1,q2],i) =>
         `<div ${hidden(i+1)}>${orientationGraphic(i===1)}
           <div><h3>${th} <span lang="en">(${en})</span></h3><p>${q1}</p><p>${q2}</p></div>
@@ -583,9 +625,13 @@
           <svg width="36" height="168" viewBox="0 0 36 140" aria-hidden="true">
             <path fill="currentColor" d="M18 0L32 24H21V116H32L18 140L4 116H15V24H4Z"/>
           </svg>
-          <div class="st2-reframe">
-            <div><b>ช่องว่าง <span lang="en">(Gap)</span></b>${esc(slide.rows[2][1])}</div>
-            <div ${hidden(4)}><b>โอกาสในการพัฒนา <span lang="en">(Opportunity for Improvement: OFI)</span></b>${esc(slide.rows[3][1])}</div>
+          <div class="st2-tension-core">
+            <h3>${slide.rows[2][1]} <span lang="en">(Creative Tension)</span></h3>
+            <p>เราจะมองแรงตึงนี้อย่างไร? <span lang="en">(Reframe)</span></p>
+            <div class="st2-reframe">
+              <div ${hidden(4)}><b>ช่องว่าง <span lang="en">(Gap)</span></b>${slide.rows[3][1]}</div>
+              <div ${hidden(5)}><b>โอกาสในการพัฒนา <span lang="en">(Opportunity for Improvement: OFI)</span></b>${slide.rows[4][1]}</div>
+            </div>
           </div>
         </div>
         ${endpoint(1,"Current Reality")}
@@ -631,7 +677,9 @@
         <figure><img src="${flow.image}" width="560" height="480" alt="ยอดภูเขาน้ำแข็งอยู่เหนือผิวน้ำ ส่วนรูปแบบและโครงสร้างอยู่ลึกลงไป">
           ${flow.levels.map((l,i) => `<div ${hidden(i+1)}><b>${l.th}</b><span lang="en">(${l.en})</span></div>`).join("")}
         </figure>
-        <div class="st2-ice-questions"><strong>${flow.context}</strong>
+        <div class="st2-ice-questions"><strong>${flow.context}
+          <a href="${esc(DATA.SLIDES[slideIndex("traffic")].url)}" target="_blank" rel="noopener">ดูคลิปอีกครั้ง</a>
+        </strong>
           ${flow.levels.map((l,i) => `<div ${hidden(i+1)}>
             <h3>${l.question}</h3><p>${l.body}</p>${l.feedback ? `<p>${l.feedback}</p>` : ""}
           </div>`).join("")}
@@ -640,7 +688,7 @@
       content = `<figure class="st2-whole">
         <blockquote>${esc(slide.thai)}</blockquote>
         <p lang="en">“${esc(slide.quote)}”</p><figcaption>${esc(slide.credit)}</figcaption>
-        <div ${hidden(2)}>เราช่วยคนที่กำลังรอได้ทันที พร้อมกับตรวจดูว่าเมื่อเราเปลี่ยนวิธีใช้งบ ใครได้ประโยชน์ ใครรับภาระ และผลนั้นจะย้อนกลับมาเมื่อไร</div>
+        <div ${hidden(2)}>ถ้าดูแค่ความเร็วของรถ เราอาจมองข้ามคนที่เดินเท้า คนที่รอรถโดยสาร และคนที่เปลี่ยนมาขับรถหลังขยายถนน</div>
       </figure>`;
     } else if (layout === "inquiry") {
       content = `<div class="st2-thinking">
@@ -653,7 +701,7 @@
     return `<section class="st2-study is-${layout}">
       <header><div lang="en">${partNumber(part)} &nbsp; / &nbsp; ${esc(subtitle)}</div><h2>${esc(title)}</h2></header>
       <div class="st2-study-figure">${content}</div>
-      ${prompt ? `<div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "จุดคานงัด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>` : ""}
+      ${prompt ? `<div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "ทดสอบสมมติฐาน" : layout==="circular" && stage===slide.maxSteps ? "ข้อคิด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>` : ""}
     </section>`;
   }
 
@@ -1110,8 +1158,8 @@
           <span>RACM 303 · ST2 WORKSHOP</span>
           <span>·</span>
           <span>อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์</span>
-          ${slide.layout === "problemTypes" ? `<span>· ${esc(slide.credit)}</span>` :
-            workshop && idx < agenda[4].index && partAt(idx) !== 3 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
+          ${["problemTypes","whenSystems","circular"].includes(slide.layout) ? `<span>· ${esc(slide.credit)}</span>` :
+            workshop && slide.layout !== "video" && idx < agenda[4].index && partAt(idx) !== 3 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
         </div>
         <span>${String(idx + 1).padStart(2, "0")} / ${slides.length}</span>
       </footer>
