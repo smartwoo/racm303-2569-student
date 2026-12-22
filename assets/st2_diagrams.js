@@ -50,6 +50,8 @@
         loop("B2", 462, 142, [0,2], names[1]),
         loop("R1", 340, 227, [0,1,3,2], names[2])]
   });
+  // B4 follows one ellipse through the transit, car ownership and traffic boxes.
+  const transitArc = (start, end) => ({cx:936, cy:318, rx:365, ry:211, start, end});
   const graphs = {
     traffic: {
       viewBox: "1400 554",
@@ -59,13 +61,13 @@
         variable(88, 306, "การสร้างถนน", 152),
         variable(232, 462, "ความจุของถนน", 160),
         variable(612, 199, "ความน่าดึงดูด\nของการขับรถ", 184),
-        variable(795, 317, "จำนวนเที่ยวต่อวัน", 154),
-        variable(609, 469, "ปริมาณการจราจร", 166),
-        variable(991, 317, "ระยะทางเฉลี่ย\nต่อเที่ยว", 164),
+        variable(750, 317, "จำนวนเที่ยวต่อวัน", 146),
+        variable(609, 453, "ปริมาณการจราจร", 166),
+        variable(1011, 317, "ระยะทางเฉลี่ย\nต่อเที่ยว", 144),
         variable(1088, 120, "จำนวนผู้ใช้\nขนส่งสาธารณะ", 170),
         variable(1301, 314, "จำนวนรถต่อคน", 154),
         variable(1062, 509, "จำนวนรถในพื้นที่", 168),
-        variable(1300, 460, "ประชากรและ\nเศรษฐกิจในพื้นที่", 180),
+        variable(1300, 493, "ประชากรและ\nเศรษฐกิจในพื้นที่", 180),
         variable(220, 42, "เวลาเดินทางเป้าหมาย", 186),
         variable(459, 58, "ค่าโดยสารสาธารณะ", 174),
         variable(770, 49, "ความเพียงพอของ\nขนส่งสาธารณะ", 194)
@@ -73,12 +75,13 @@
       edges: [
         edge(0, 1, "+", -45, "b"), edge(1, 2, "+", -39, "b"),
         edge(2, 3, "+", -48, "b", { delay: true }), edge(3, 0, "−", -46, "b", { inside: true }),
-        edge(0, 4, "−", 49, "k", { inside: true }), edge(4, 5, "+", 41, "k", { inside: true }),
-        edge(5, 6, "+", 44, "k", { inside: true }), edge(6, 0, "+", 50, "k"),
-        edge(4, 7, "+", 73, "k"), edge(7, 6, "+", 75, "k", { inside: true }),
-        edge(4, 8, "−", 51, "k", { delay: true, ports: [.86,-1,-1,0] }),
-        edge(8, 9, "−", 54, "k"), edge(9, 10, "+", -14, "k", { inside: true }),
-        edge(10, 6, "+", 29, "k", { ports: [-1,0,1,.74] }),
+        edge(0, 4, "−", 49, "k", { inside: true }), edge(4, 5, "+", 32, "k", { inside: true }),
+        edge(5, 6, "+", 32, "k", { inside: true }), edge(6, 0, "+", 50, "k"),
+        edge(4, 7, "+", 73, "k"), edge(7, 6, "+", 46, "k", { inside: true, ports: [-.37,1,1,-.16] }),
+        edge(4, 8, "−", 0, "k", { delay:true, ellipse:transitArc(-131.3,-80.4) }),
+        edge(8, 9, "−", 0, "k", { ellipse:transitArc(-48.2,-9.9) }),
+        edge(9, 10, "+", 0, "k", { ellipse:transitArc(8.1,53.65), inside:true }),
+        edge(10, 6, "+", 0, "k", { ellipse:transitArc(84.4,130.7) }),
         edge(12, 1, "−", -26, "k", { signDistance: 21 }),
         edge(11, 9, "+", 19, "k", { signDistance: 20, ports: [.48,-1,.44,1] }),
         edge(13, 4, "+", -28, "d", { ports: [.18,1,-.64,-1], signDistance: 26, inside: true }),
@@ -87,8 +90,8 @@
       loops: [
         loop("B1", 235, 290, [0,1,2,3], "ขยายถนน"),
         loop("B2", 607, 309, [0,4,5,6], "ขับบ่อยขึ้น"),
-        loop("B3", 965, 155, [0,4,7,6], "ขับไกลขึ้น"),
-        loop("B4", 1151, 302, [0,4,8,9,10,6], "เลือกใช้รถสาธารณะ")
+        loop("B3", 881, 303, [0,4,7,6], "ขับไกลขึ้น"),
+        loop("B4", 1154, 303, [0,4,8,9,10,6], "เลือกใช้รถสาธารณะ")
       ]
     },
     farm: {
@@ -470,7 +473,22 @@
 
   // Trim the arc to the label boxes. Only the delay crosses the line.
   // Offset the polarity along the radius so it stays upright beside the arrow.
-  function arc(a, b, {bend, ports}, signDistance, signOffset = 0, allowDelay = false) {
+  function ellipseArc({cx,cy,rx,ry,start,end}, signDistance, signOffset) {
+    // Offset the sign from the tangent, so it stays clear of the arrowhead.
+    function at(t, normal = 0) {
+      const a = (start + (end-start)*t) * Math.PI / 180;
+      const angle = Math.atan2(ry*Math.cos(a), -rx*Math.sin(a));
+      return { x:cx+rx*Math.cos(a)+normal*Math.sin(angle),
+        y:cy+ry*Math.sin(a)-normal*Math.cos(angle), tangent:angle*180/Math.PI };
+    }
+    const p=at(0), q=at(1);
+    const gap=Math.min(.5,signDistance/Math.hypot(q.x-p.x,q.y-p.y));
+    return {at, d:`M${p.x} ${p.y} A${rx} ${ry} 0 0 1 ${q.x} ${q.y}`,
+      polarity:at(1-gap,signOffset), delay:at(.36)};
+  }
+
+  function arc(a, b, {bend, ports, ellipse}, signDistance, signOffset = 0, allowDelay = false) {
+    if (ellipse) return ellipseArc(ellipse,signDistance,signOffset);
     // In dense layouts choose a free side of each box, then draw the arc
     // between those ports. ±1 denotes the corresponding box boundary.
     if (ports) {

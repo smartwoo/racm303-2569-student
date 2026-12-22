@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v19";
+  const ASSET_VER = "20261222st2v20";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -29,7 +29,7 @@
     slideIdx: 0,
     subStep: 1,
     mapZoom: false,
-    almaPresented: false,
+    almaStatus: "new",
     theme: loadTheme(),
     notesOpen: false,
     overviewOpen: false,
@@ -304,7 +304,7 @@
       quote: ["ชวนคิด"]
     };
     if (labels[slide.layout]?.[state.subStep - 1]) return labels[slide.layout][state.subStep - 1];
-    if (slide.layout === "cldBasics" && state.subStep === slide.maxSteps && !state.almaPresented) return "ชม Alma";
+    if (slide.layout === "cldBasics" && state.subStep === slide.maxSteps && state.almaStatus !== "presented") return "ชม Alma";
     if (!slide.maxSteps || state.subStep >= slide.maxSteps) return "ถัดไป";
     if (slide.lessons) return slide.lessons[state.subStep].tag;
     const next = SVG.graphs[slide.svgKind]?.steps[state.subStep - (isCase(slide) ? caseSteps : 0)];
@@ -403,7 +403,7 @@
         <div class="st2-lesson-tip">${lesson.tip}</div>
         ${state.exportMode ? "" : `<div class="st2-actions">
           <button type="button" class="st2-btn" data-st2-step="${Math.max(1, step - 1)}" ${step === 1 ? "disabled" : ""}>‹ ย้อน</button>
-          ${last ? `<button type="button" class="st2-btn is-active" data-st2-alma>${state.almaPresented ? "ทบทวน Alma" : "ชม Alma · 02:20"} →</button>` : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${nextAction(slide)} →</button>`}
+          ${last ? `<button type="button" class="st2-btn is-active" data-st2-alma>${state.almaStatus === "presented" ? "ทบทวน Alma" : state.almaStatus === "paused" ? "ชม Alma ต่อ" : "ชม Alma · 02:20"} →</button>` : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${nextAction(slide)} →</button>`}
         </div>`}
       </div>`}
     </div>`;
@@ -635,7 +635,7 @@
     if (node) return ["ตัวแปร", name(node) + " วัดได้อย่างไร? ตัวแปรนี้เชื่อมกับอะไรในภาพ?"];
     if (edge) return ["ทายเครื่องหมาย", "ถ้า" + name(graph.nodes[edge.from]) + "เพิ่มขึ้น " + name(graph.nodes[edge.to]) + "จะเพิ่มหรือลด เมื่อปัจจัยอื่นคงเดิม?"];
     if (polarity) return ["ผลของลูกศร " + polarity.sign, slide.effects[graph.edges.indexOf(polarity)]];
-    if (loop) return [loop.id + " · ปรับสมดุล", "วงนี้มีเครื่องหมายลบ " + loop.negatives + " ตัว ผลย้อนกลับจึงถ่วงการเปลี่ยนแปลงเดิม ลองตั้งชื่อวงนี้"];
+    if (loop) return [loop.id + " · ชวนคิด", slide.loopQuestions[graph.loops.indexOf(loop)]];
     return [loopName.id + " · " + loopName.name, slide.readLoops[graph.loops.indexOf(loopName)]];
   }
 
@@ -818,7 +818,7 @@
     return `<section class="st2-study is-${layout}">
       <header><div lang="en">${partNumber(part)} &nbsp; / &nbsp; ${esc(subtitle)}</div><h2>${esc(title)}</h2></header>
       <div class="st2-study-figure">${content}</div>
-      ${prompt ? `<div class="st2-story-prompt" aria-live="polite"><strong>${layout==="iceberg" && stage===3 ? "ทดสอบสมมติฐาน" : layout==="circular" && stage===slide.maxSteps ? "ข้อคิด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>` : ""}
+      ${prompt ? `<div class="st2-story-prompt" aria-live="polite"><strong>${["iceberg","circular"].includes(layout) && stage===slide.maxSteps ? "ข้อคิด" : "ชวนคิด"}</strong><span>${esc(prompt)}</span></div>` : ""}
     </section>`;
   }
 
@@ -1557,11 +1557,16 @@
   // The case study sits between the stress loops and the farm exercise.
   // Closing it leaves the final example available for review, without a replay loop.
   function showAlma(play) {
-    const resume = state.almaPresented;
-    state.almaPresented = true;
+    const resume = state.almaStatus !== "new";
+    state.almaStatus = "presented";
     state.subStep = DATA.SLIDES[state.slideIdx].maxSteps;
     render();
-    alma.open(ensureModal(), { play, resume, version: ASSET_VER });
+    alma.open(ensureModal(), { play, resume, version: ASSET_VER, onBack() {
+      // Back pauses the lesson. Unlike closing it, the next step resumes the clip.
+      state.almaStatus = "paused";
+      render();
+      ensureModal().querySelector("[data-st2-alma]")?.focus({ preventScroll: true });
+    } });
   }
 
   function step(dir) {
@@ -1569,7 +1574,7 @@
     const maxS = cur.maxSteps || 1;
     if (dir > 0) {
       if (state.subStep < maxS) { state.subStep += 1; render(); return; }
-      if (cur.layout === "cldBasics" && !state.exportMode && !state.almaPresented) return showAlma(true);
+      if (cur.layout === "cldBasics" && !state.exportMode && state.almaStatus !== "presented") return showAlma(true);
       if (state.slideIdx < DATA.SLIDES.length - 1) { goTo(state.slideIdx + 1); render(); }
     } else {
       if (state.subStep > 1) { state.subStep -= 1; render(); return; }
@@ -1584,7 +1589,7 @@
   function open(initialIdx, opts) {
     const o = opts || {};
     state.isOpen = true;
-    state.almaPresented = false;
+    state.almaStatus = "new";
     state.exportMode = Boolean(o.exportMode);
     if (o.theme) state.theme = o.theme;
     goTo(typeof initialIdx === "number" ? initialIdx : 0);

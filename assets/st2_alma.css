@@ -1,5 +1,25 @@
 .st2-alma img { display: block; width: 100%; height: auto; }
 .st2-alma { width: min(1250px, 96vw); }
+.st2-alma .alma-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  color: var(--st2-b);
+  background: var(--st2-b-bg);
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.st2-alma .alma-back:hover { color: white; background: #1d4ed8; }
+.st2-alma .alma-range { white-space: nowrap; }
+@media (max-width: 600px) {
+  .st2-alma .alma-back { width: 40px; padding: 0; }
+  .st2-alma .alma-back span { display: none; }
+}
 .st2-alma .sw-body { padding-block: clamp(12px, 2vh, 24px); }
 .st2-alma a { font-weight: 600; color: var(--st2-b); font-size: 15px; }
 .st2-alma video {

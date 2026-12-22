@@ -21,11 +21,17 @@
     const find = s => dialog.querySelector(s);
     const handout = `<a href="exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${options.version}" target="_blank" rel="noopener">PDF</a> <a href="exports/pptx/RACM303_2569_ST2_Alma.pptx?v=${options.version}" download>PowerPoint</a>`;
 
-    function page(title, stage, content, nav) {
+    function page(title, stage, content, nav, backLabel = "") {
       dialog.classList.remove("alma-zoom");
       const oldVideo = find("video");
       if (oldVideo) oldVideo.pause();
       dialog.innerHTML = `<header>
+        ${backLabel ? `<button type="button" data-alma="back" class="alma-back"
+          aria-label="${backLabel}" title="${backLabel} (←)" aria-keyshortcuts="ArrowLeft PageUp">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          <span>ย้อนกลับ</span>
+        </button>` : ""}
         <div class="sw-kicker">ALMA &nbsp; / &nbsp; ${stage}</div>
         ${watched ? handout : ""}
         <button type="button" data-action="close" data-alma="close" aria-label="ปิดกิจกรรม Alma">×</button>
@@ -38,11 +44,12 @@
       find("h2").focus({ preventScroll: true });
     }
 
-    function film(startPlaying, review = false) {
+    function film(startPlaying, origin = "deck") {
+      const review = origin === "scene";
       const scene = scenes[index];
       const [minutes, seconds] = scene.time.split(":").map(Number);
       const from = review ? Math.max(0, minutes * 60 + seconds - 9) : position;
-      page(review ? scene.title : "Alma กับโครงการวัคซีนฟรี", review ? "ย้อนดูฉาก " + scene.time : "01 &nbsp; ช่วง 00:00–02:20",
+      page(review ? scene.title : "Alma กับโครงการวัคซีนฟรี", review ? "ย้อนดูฉาก " + scene.time : '01 &nbsp; ช่วง <span class="alma-range">00:00–02:20</span>',
         `${review ? "" : "<p>ลองสังเกตว่าผลลัพธ์ใดทำให้ Alma แปลกใจ เก็บคำอธิบายไว้คุยกันหลังจบคลิป</p>"}
         <video playsinline controls preload="metadata" poster="assets/alma/poster.webp" aria-label="Alma ช่วงต้นถึง 02:20 พร้อมคำบรรยายไทยและอังกฤษ" src="assets/alma/alma-intro.mp4"></video>
         <p class="alma-error" role="alert" hidden>เครื่องนี้เล่นวิดีโอไม่ได้ ลองเปิดต้นฉบับจาก Drive แล้วกลับมาที่นี่เมื่อถึง 02:20</p>
@@ -51,9 +58,10 @@
         <span class="alma-tip">${review ? "คลิกขวาเพื่อกลับไปดูแผนภาพ" : "คลิกขวาเพื่อไปสไลด์ถัดไป"}</span>${review ?
           action("return", "กลับไปดูแผนภาพ", true) : watched ?
           action("return", "ทบทวนฉากคู่ CLD", true) :
-          action("external", "ดูถึง 02:20 แล้ว") }${action("play", "เล่นคลิป", true)}`);
+          action("external", "ดูถึง 02:20 แล้ว") }${action("play", "เล่นคลิป", true)}`,
+        review ? "ย้อนกลับไปยังแผนภาพเดิม" : origin === "replay" ? "ย้อนกลับไปยังหน้าหลังชมคลิป" : "ย้อนกลับไปยังสไลด์พื้นฐาน CLD");
       const video = find("video");
-      video.toggleAttribute("data-review", review);
+      video.dataset.origin = origin;
       if (from) video.currentTime = from;
       video.addEventListener("playing", () => {
         if (video.isConnected) find('[data-alma="play"]').hidden = true;
@@ -73,7 +81,7 @@
 
     function finishFilm(video) {
       if (!dialog.open || !video.isConnected) return;
-      if (video.hasAttribute("data-review")) pair();
+      if (video.dataset.origin === "scene") pair();
       else bridge();
     }
 
@@ -270,8 +278,18 @@
 
     // A click, a slide remote and the footer use the same reversible sequence.
     function move(direction) {
-      if (find("video")) return;
       const forward = direction > 0;
+      const video = find("video");
+      if (video) {
+        if (forward) return finishFilm(video);
+        if (video.dataset.origin === "scene") return pair();
+        if (video.dataset.origin === "replay") return bridge();
+        video.pause();
+        position = video.currentTime;
+        watched = false;
+        dialog.close();
+        return options.onBack();
+      }
       if (find(".alma-integrated")) {
         if (!forward) return pair();
         if (index === scenes.length - 1) return dynamicComplexity();
@@ -313,7 +331,9 @@
       pair();
     });
     dialog.addEventListener("keydown", e => {
-      if (e.ctrlKey || e.altKey || e.metaKey || find("video") || e.target.closest("input,select,textarea")) return;
+      if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input,select,textarea")) return;
+      // Leave the player's own seek and playback controls available when focused.
+      if (find("video") && e.key !== "PageUp" && (e.key !== "ArrowLeft" || e.target.closest("video"))) return;
       if (e.key === " " && e.target.closest("button, a") && !e.target.closest('[data-alma="advance"]')) return;
       if (!["ArrowRight", "ArrowLeft", "PageDown", "PageUp", " "].includes(e.key)) return;
       e.preventDefault();
@@ -331,8 +351,7 @@
       const video = find("video");
       if (!e.target.closest(".sw-body") && !(video && e.target.closest("header,footer"))) return;
       e.preventDefault();
-      if (video) finishFilm(video);
-      else move(1);
+      move(1);
     }, {capture:true});
     dialog.addEventListener("click", e => {
       const trace = e.target.closest("[data-trace]");
@@ -356,8 +375,8 @@
         case "play": find("video").play().catch(() => find("video")?.focus()); break;
         case "external": bridge(); break;
         case "return": pair(); break;
-        case "replay": position = 0; film(true); break;
-        case "review": film(true, true); break;
+        case "replay": position = 0; film(true, "replay"); break;
+        case "review": film(true, "scene"); break;
         case "advance": move(1); break;
         case "back": move(-1); break;
         case "all": step = scenes[index].steps.length; draw(); break;
