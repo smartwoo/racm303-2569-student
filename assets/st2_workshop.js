@@ -239,7 +239,11 @@
       find('[data-action="compare"]').hidden = draft.revealed;
       if (!draft.revealed) return;
       const sample = window.RACM_ST2_SVG.renderCLD(kind, {
-        uid: "sw-example", loopNames: current.loopNames, labels: current.items.map(item => item.example)
+        uid: "sw-example",
+        loopNames: current.loopNames,
+        loopNameEn: current.loopNamesEn,
+        labels: current.items.map(item => item.example),
+        labelEn: current.items.map(item => item.exampleEn)
       });
       feedback.innerHTML = `<div>
         <span class="sw-kicker">${draft.guess === kind ? "มองเห็นแม่แบบเดียวกัน" : "ลองพิจารณาอีกคำอธิบาย"}</span>

@@ -1,21 +1,19 @@
 /* Show just the opening vaccine story, then introduce the diagram. */
 (function (root) {
   "use strict";
-  const { scenes, videoUrl, render, source, overview } = root.RACM_ST2_ALMA;
+  const { scenes, videoUrl, render, source, overview, debrief } = root.RACM_ST2_ALMA;
+  const bilingual = (thai, en) => thai.replace(/\n/g, " ") + (en ? " (" + en.replace(/\n/g, " ") + ")" : "");
   const credit = "© The University of Melbourne · Nossal Institute for Global Health ร่วมกับ UNICEF · ใช้เพื่อการศึกษา";
   const action = (id, label, primary = false, disabled = false) =>
     `<button type="button" class="sw-button${primary ? " sw-primary" : ""}" data-alma="${id}"${disabled ? " disabled" : ""}>${label}</button>`;
   const prompt = '<span class="alma-tip">คลิกขวาทีละขั้น · Space · ← / →</span>';
   let watched = false, index = 0, step = 0, position = 0;
-  const cover = () => `<div class="st2-cover-art">
-    <button class="alma-cover" type="button" data-st2-alma>
-      <img src="assets/alma/poster.webp" width="1280" height="720" alt="Alma ผู้วางแผนงานสุขภาพ">
-      <span><b>▶︎ &nbsp;${watched ? "ทบทวน 8 ภาพและ CLD" : "ชมเรื่องของ Alma"}</b><strong>02:20</strong></span>
-    </button>
-    <span>เสียงอังกฤษ · คำบรรยายไทยและอังกฤษ</span>
-  </div>`;
   function open(parent, options) {
     if (parent.querySelector("dialog[open]")) return;
+    if (!options.resume) {
+      watched = false;
+      index = step = position = 0;
+    }
     const dialog = document.createElement("dialog");
     dialog.className = "st2-workshop st2-alma";
     dialog.setAttribute("aria-labelledby", "almaTitle");
@@ -100,7 +98,7 @@
           <div><b>02 &nbsp; ลูกศร</b><p>เมื่อปัจจัยอื่นคงเดิม ถ้าต้นทางเพิ่ม ปลายทางจะสูงขึ้น (+) หรือต่ำลง (−) กว่าที่ควรจะเป็น?</p></div>
           <div><b>03 &nbsp; วงจร</b><p>ผลย้อนถึงตัวแรกหรือยัง? ถ้าย้อนถึงแล้ว การเปลี่ยนแปลงเดิมถูกขยาย (R) หรือถูกถ่วง (B)?</p></div>
         </div>
-        <p>ลองวาดเองก่อนดูคำอธิบาย เราจะใช้ภาพ 8 ภาพจากคลิปค่อย ๆ ต่อเป็นแผนภาพวงจรเหตุและผล (CLD) ของ Alma</p>
+        <p>ลองวาดเองก่อนดูคำอธิบาย คลิกขวาครั้งแรกเพื่อดูลูกศร ลองทายว่าปลายทางจะเปลี่ยนอย่างไร แล้วคลิกอีกครั้งเพื่อดูเครื่องหมาย</p>
         <small>${source}</small>`,
         action("back", "← ย้อน") + prompt + action("advance", "เปิดภาพแรก →", true));
     }
@@ -134,26 +132,37 @@
       const s = scenes[index], max = s.steps.length;
       const now = s.steps[step - 1], done = step === max;
       const text = i => s.labels[i].replace("\n", " ");
-      const link = now?.edge;
+      const link = now?.edge || now?.polarity;
+      const next = s.steps[step];
       const hint = done && s.shortcut ? "ตัดลูกศรลัดออก · กลไกยังไม่ครบ"
-        : link ? `${text(link.from)} → (${link.sign}) ${text(link.to)}`
-        : now ? "ตัวแปร · " + now.node.label.replace("\n", " ") : "คลิกขวา แตะภาพ หรือกด → เพื่อเริ่ม";
+        : link ? `${text(link.from)} → ${now.polarity ? "(" + link.sign + ") " : ""}${text(link.to)}`
+        : now?.loop ? "ลองตั้งชื่อวงจรนี้"
+        : now?.loopName ? "ชื่อวงจร"
+        : now?.node ? "ตัวแปร · " + bilingual(now.node.label, now.node.en) : "คลิกขวา แตะภาพ หรือกด → เพื่อเริ่ม";
       const board = find(".alma-board");
+      // Keep remote/keyboard navigation active when a reveal replaces the focused button.
+      if (board.contains(document.activeElement) || find(".alma-build").contains(document.activeElement)) {
+        find("h2").focus({preventScroll: true});
+      }
       const continued = !!(s.keep || s.known);
       board.innerHTML = step || continued ? render(index, step) :
         `<div><b>ตัวแปรแรกของคุณคืออะไร?</b><p>ตั้งชื่อให้เพิ่มหรือลดได้ แล้วลองบอกว่ามันส่งผลต่ออะไร</p>${action("advance", "เปิดตัวแปรแรก →", true)}</div>`;
       const zoom = find('[data-alma="zoom"]');
       zoom.hidden = !step && !continued;
       if (!dialog.classList.contains("alma-zoom")) zoom.textContent = "ขยายภาพ";
-      const next = s.steps[step]?.edge;
-      const nextLabel = done ? index < 2 ? "ภาพถัดไป" : "ต่อเข้าภาพรวม" : next ? "เปิดลูกศร" : "เปิดตัวแปร";
+      const nextLabel = done ? index < 2 ? "ภาพถัดไป" : "ต่อเข้าภาพรวม"
+        : next.loop ? "เปิดรหัสวงจร" : next.loopName ? "เปิดชื่อวงจร"
+        : next.polarity ? "เปิดเครื่องหมาย" : next.edge ? "เปิดลูกศร" : "เปิดตัวแปร";
       find('footer [data-alma="advance"]').textContent = nextLabel + " →";
       find(".alma-build").innerHTML = `<span>ขั้น ${step} / ${max}</span>` +
         (done ? action("reset", "เริ่มวาดใหม่") : action("all", "เปิดครบทุกเส้น"));
-      const predict = s.shortcut && next ? "เรารู้กลไกมากพอที่จะลากลูกศรตรงระหว่างตัวแปรสองตัวนี้หรือยัง?"
-        : next ? `ถ้า${text(next.from)}เพิ่มขึ้น ${text(next.to)}จะสูงขึ้นหรือต่ำลงเมื่อปัจจัยอื่นคงเดิม?`
+      const predict = s.shortcut && next?.polarity ? "ลูกศรนี้สมมติว่าผลเปลี่ยนทางไหน และข้ามกลไกใดไปบ้าง?"
+        : next?.polarity ? `ถ้า${text(link.from)}เพิ่มขึ้น ${text(link.to)}จะสูงขึ้นหรือต่ำลงเมื่อปัจจัยอื่นคงเดิม?`
+        : next?.loop ? "ลองนับเครื่องหมายลบรอบวง ผลที่ย้อนกลับมาถ่วงหรือเสริมการเปลี่ยนแปลงเดิม?"
+        : next?.loopName ? "ถ้าจะเล่ากลไกของวงนี้ด้วยคำสั้น ๆ จะตั้งชื่อว่าอะไร?"
+        : next?.edge ? "ตัวแปรใดเป็นเหตุ ตัวแปรใดเป็นผล ลองชี้ทิศลูกศรก่อนคลิก"
         : "ตัวแปรไหนน่าจะเปลี่ยนไปด้วย เพราะอะไร?";
-      find(".alma-reading").innerHTML = `<b>${hint}</b>${done ? `<p><strong>${s.id || ""} ${s.name}</strong> &nbsp;${s.mechanism}</p>
+      find(".alma-reading").innerHTML = `<b>${hint}</b>${done ? `<p><strong>${s.id || ""} ${bilingual(s.name, s.en)}</strong> &nbsp;${s.mechanism}</p>
         <p><strong>ชวนตรวจสอบ</strong> &nbsp;${s.test}</p>` : step ? `<p>${predict}</p>` : ""}`;
       if (dialog.classList.contains("alma-zoom")) {
         const item = board.querySelector(".is-new");
@@ -172,13 +181,13 @@
       const trace = scenes.slice(2, index + 1);
       const tabs = [{id:"", name:"ทุกเส้น"}, ...trace].map(s => {
         const key = s.id ?? "shock";
-        return `<button type="button" class="sw-button" aria-pressed="${key === highlight}" data-trace="${key}" title="${s.name}">${key === "shock" ? "น้ำท่วม" : key || s.name}</button>`;
+        return `<button type="button" class="sw-button" aria-pressed="${key === highlight}" data-trace="${key}" title="${bilingual(s.name, s.en)}">${key === "shock" ? "น้ำท่วม" : key || s.name}</button>`;
       }).join("");
       page(final ? "แผนภาพงานของ Alma ทั้ง 5 วงจร" : "นำเส้นที่เพิ่งวาดมาเชื่อมกับระบบ", "04 &nbsp; A CLD of Alma’s Work",
         `<div class="alma-traces" aria-label="เลือกเส้นทางเพื่อเน้น">${tabs}${action("mapZoom","ขยายภาพ")}</div>
         <div class="alma-integrated" tabindex="0" aria-label="เลื่อนดูแผนภาพรวม"></div>
         <p class="alma-key" aria-live="polite"></p><small>${source}</small>`,
-        action("back", "← ย้อน") + prompt + action("advance", final ? "เชื่อมกับภาคสนาม →" : "ภาพถัดไป →", true));
+        action("back", "← ย้อน") + prompt + action("advance", final ? "อธิบายสิ่งที่เห็น →" : "ภาพถัดไป →", true));
       traceMap(highlight);
     }
 
@@ -188,7 +197,7 @@
       board.innerHTML = overview(index, highlight);
       board.style.setProperty("--alma-width", board.querySelector("svg").viewBox.baseVal.width + "px");
       dialog.querySelectorAll("[data-trace]").forEach(b => b.setAttribute("aria-pressed", b.dataset.trace === highlight));
-      find(".alma-key").innerHTML = current ? `<strong>${current.id || ""} ${current.name}</strong> &nbsp;${current.mechanism}` :
+      find(".alma-key").innerHTML = current ? `<strong>${current.id || ""} ${bilingual(current.name, current.en)}</strong> &nbsp;${current.mechanism}` :
         "เลือกชื่อวงเพื่อไล่ลูกศรทีละวง" + (index >= 5 ? " เส้นสีส้มแสดงผลของน้ำท่วมต่อเวลารอฉีดวัคซีน" : "");
       if (board.scrollWidth > board.clientWidth) {
         const focus = current?.id ? [...board.querySelectorAll(".st2-loop")].find(x => x.querySelector(".st2-loop-id").textContent === highlight) :
@@ -198,8 +207,55 @@
       }
     }
 
+    function dynamicComplexity() {
+      const { title, lead, items, question } = debrief[0];
+      page(title, "05 &nbsp; มองผลที่เปลี่ยนไปตามเวลา",
+        `<p class="alma-lead">${lead}</p>
+        <div class="alma-effects">${items.map(({scene, heading, body}) => {
+          const s = scenes[scene];
+          return `<section>
+            <img src="${s.image}" width="1280" height="720" alt="${s.observed}">
+            <h3><span>${s.time}</span> ${heading}</h3>
+            <p>${body}</p>
+          </section>`;
+        }).join("")}</div>
+        <div class="alma-question"><b>${question}</b></div><small>${credit}</small>`,
+        action("back", "← ภาพรวม") + prompt + action("advance", "ทำไมต้องใช้ CLD? →", true));
+    }
+
+    function whyCLD() {
+      const { title, lead, items, question } = debrief[1];
+      page(title, "06 &nbsp; Why CLD for Dynamic Complexity?",
+        `<p class="alma-lead">${lead}</p>
+        <div class="alma-why">
+          <div>
+            <div class="alma-example" aria-live="polite"></div>
+            ${action("exampleZoom", "ขยายภาพ")}
+          </div>
+          <div>${items.map(({scene, heading, body}) => `
+            <section>
+              <h3><button type="button" data-example="${scene}" data-type="${scenes[scene].id[0]}">
+                <span>${scenes[scene].id}</span> ${heading}
+              </button></h3>
+              <p>${body}</p>
+            </section>`).join("")}</div>
+        </div>
+        <div class="alma-question"><b>${question}</b></div>
+        <small>เลือกหัวข้อ B1, R1 หรือ R3 เพื่อดูวงจรประกอบคำถาม</small>`,
+        action("back", "← ย้อน") + prompt + action("advance", "เชื่อมกับภาคสนาม →", true));
+      showExample(items[0].scene);
+    }
+
+    function showExample(scene) {
+      const board = find(".alma-example");
+      board.innerHTML = render(scene);
+      board.scrollLeft = (board.scrollWidth - board.clientWidth) / 2;
+      dialog.querySelectorAll("[data-example]").forEach(button =>
+        button.setAttribute("aria-pressed", Number(button.dataset.example) === scene));
+    }
+
     function transfer() {
-      page("ตอนลงภาคสนาม เคยเจอเหตุการณ์คล้ายกับ Alma ไหม?", "05 &nbsp; เชื่อมกับภาคสนาม",
+      page("ตอนลงภาคสนาม เคยเจอเหตุการณ์คล้ายกับ Alma ไหม?", "07 &nbsp; เชื่อมกับภาคสนาม",
         `<p>เลือกหนึ่งมาตรการในพื้นที่ แล้วลองวาดวงจรที่อธิบายทั้งผลที่ตั้งใจและผลที่ตามมา</p>
         <div class="alma-recall">
           <div><b>ผลที่ตั้งใจ · B1</b><p>มาตรการนี้ตั้งใจลดอะไร? ใครต้องทำอะไรบ้างจึงจะเกิดผล?</p></div>
@@ -208,7 +264,7 @@
         </div>
         <div class="alma-question"><b>มีเหตุภายนอกแบบน้ำท่วมเข้ามาที่ตัวแปรไหน?</b>
         <p>วงลูกศรที่ยังไม่แน่ใจหนึ่งเส้น ระบุว่าจะไปถามใครหรือดูข้อมูลอะไร แล้วเลือกแม่แบบที่อธิบายโครงสร้างนี้ได้</p></div>`,
-        action("back", "← ภาพรวม") + "<span></span>" + action("basics", "พื้นฐาน CLD") +
+        action("back", "← ย้อน") + "<span></span>" + action("continue", "เรียนต่อ →") +
         action("field", "เปิดป้ายภาคสนาม") + action("compare", "ฝึกเขียน 11 แม่แบบ →", true));
     }
 
@@ -218,17 +274,19 @@
       const forward = direction > 0;
       if (find(".alma-integrated")) {
         if (!forward) return pair();
-        if (index === scenes.length - 1) return transfer();
+        if (index === scenes.length - 1) return dynamicComplexity();
         index++;
         step = 0;
         return pair();
       }
       if (!find(".alma-pair")) {
         if (find(".alma-bridge")) return forward ? recall() : film(false);
+        if (find(".alma-effects")) return forward ? whyCLD() : map();
+        if (find(".alma-why")) return forward ? transfer() : dynamicComplexity();
         if (!find('[data-alma="field"]')) return forward ? pair() : bridge();
-        if (!forward) return map();
+        if (!forward) return whyCLD();
         dialog.close();
-        return root.RACM_ST2_DECK.goTo(1);
+        return root.RACM_ST2_DECK.goTo(2);
       }
       const max = scenes[index].steps.length;
       if (forward && step === max) {
@@ -279,6 +337,12 @@
     dialog.addEventListener("click", e => {
       const trace = e.target.closest("[data-trace]");
       if (trace) return traceMap(trace.dataset.trace);
+      const example = e.target.closest("[data-example]");
+      if (example) {
+        showExample(Number(example.dataset.example));
+        if (matchMedia("(max-width: 800px)").matches) find(".alma-example").scrollIntoView({block:"nearest"});
+        return;
+      }
       const btn = e.target.closest("[data-alma]");
       if (!btn) {
         if (!find("video") && e.target.closest(".sw-body") && !e.target.closest(control) && !e.defaultPrevented &&
@@ -298,6 +362,12 @@
         case "back": move(-1); break;
         case "all": step = scenes[index].steps.length; draw(); break;
         case "reset": step = 0; dialog.classList.remove("alma-zoom"); draw(); break;
+        case "exampleZoom": {
+          const board = find(".alma-example");
+          btn.textContent = board.classList.toggle("is-large") ? "ย่อภาพ" : "ขยายภาพ";
+          board.scrollLeft = (board.scrollWidth - board.clientWidth) / 2;
+          break;
+        }
         case "zoom":
           btn.textContent = dialog.classList.toggle("alma-zoom") ? "ย่อภาพ" : "ขยายภาพ";
           find(".alma-explain").scrollIntoView({block:"nearest"});
@@ -308,10 +378,11 @@
           traceMap(find('[data-trace][aria-pressed="true"]').dataset.trace);
           break;
         }
-        case "basics": case "field": case "compare":
+        case "continue": move(1); break;
+        case "field": case "compare":
           dialog.close();
-          if (btn.dataset.alma === "basics") root.RACM_ST2_DECK.goTo(1);
-          else if (btn.dataset.alma === "field") parent.querySelector("[data-st2-field]").click();
+          root.RACM_ST2_DECK.goTo(2);
+          if (btn.dataset.alma === "field") parent.querySelector("[data-st2-field]").click();
           else root.RACM_ST2_WRITER.open(parent);
           break;
       }
@@ -319,13 +390,11 @@
     dialog.addEventListener("close", () => {
       find("video")?.pause();
       dialog.remove();
-      const button = parent.querySelector("[data-st2-alma]");
-      if (button && watched) button.querySelector("b").textContent = "▶︎  ทบทวน 8 ภาพและ CLD";
-      if (location.hash === "#st2-alma") history.replaceState(null, "", "#st2");
+      if (location.hash === "#st2-alma" || location.hash === "#st2-alma-video") history.replaceState(null, "", "#st2");
     }, { once: true });
     dialog.showModal();
     if (watched && options.play) pair();
     else film(options.play);
   }
-  root.RACM_ST2_ALMA_LESSON = { open, cover, hasWatched: () => watched };
+  root.RACM_ST2_ALMA_LESSON = { open };
 })(window);

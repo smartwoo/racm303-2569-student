@@ -35,7 +35,7 @@
   const variable = (x, y, label, w = 148) => ({ x, y, label, w, h: 54 });
   // Use the inner side where adjacent arrows converge or the arc hugs the frame.
   const edge = (from, to, sign, bend, tone, options) => ({ from, to, sign, bend, tone, delay: false, ...options });
-  const loop = (id, x, y, route, name, compact = false) => ({ id, x, y, route, name, compact });
+  const loop = (id, x, y, route, name, compact = false, en) => ({ id, x, y, route, name, compact, en });
   const dual = (a, b, c, y = 180) => [
     variable(340, y, a), variable(96, y, b), variable(584, y, c)
   ];
@@ -48,7 +48,7 @@
     ],
     loops: [loop("B1", 218, 142, [0,1], names[0]),
         loop("B2", 462, 142, [0,2], names[1]),
-        loop("R1", 340, 247, [0,1,3,2], names[2])]
+        loop("R1", 340, 227, [0,1,3,2], names[2])]
   });
   const graphs = {
     coping: {
@@ -82,32 +82,33 @@
         variable(440, 324, "การลงทุน\nเพิ่มกำลังบริการ"), variable(475, 42, "มาตรฐานบริการ")
       ],
       edges: [
-        edge(0, 1, "+", 102, "r"), edge(1, 0, "+", 56, "r"),
+        edge(0, 1, "+", 121, "r"), edge(1, 0, "+", 14, "r", { inside: true, ports: [-1, .6, 1, .5] }),
         edge(0, 2, "+", -42, "b"), edge(2, 1, "−", -22, "b", { inside: true, signDistance: 38 }),
-        edge(1, 3, "−", 28, "b", { inside: true }), edge(3, 4, "+", 46, "b"), edge(4, 1, "+", 26, "b", { delay: true, inside: true }),
-        edge(5, 3, "+", 51, "b"), edge(3, 5, "−", 35, "b"), edge(1, 5, "+", 45, "r", { delay: true })
+        edge(1, 3, "−", 15, "b", { inside: true, ports: [1, -.1, -1, -.1] }), edge(3, 4, "+", 46, "b"), edge(4, 1, "+", 26, "b", { delay: true, inside: true }),
+        edge(5, 3, "+", 67, "b"), edge(3, 5, "−", 44, "b"), edge(1, 5, "+", 45, "r", { delay: true })
       ],
       loops: [
-        loop("R1", 194, 106, [0,1], "ขยายงาน"),
-        loop("B1", 194, 256, [1,0,2], "งานล้น", true),
+        loop("R1", 194, 84, [0,1], "ขยายงาน"),
+        loop("B1", 194, 238, [1,0,2], "งานล้น", true),
         loop("B2", 440, 228, [1,3,4], "ลงทุนเพิ่ม"),
-        loop("B3", 559, 105, [3,5], "ลดเกณฑ์", true),
-        loop("R2", 407, 96, [1,5,3,4], "งบตามเป้า")
+        loop("B3", 559, 91, [3,5], "ลดเกณฑ์", true),
+        loop("R2", 400, 87, [1,5,3,4], "งบตามเป้า")
       ]
     },
     attractivenessPrinciple: {
+      viewBox: "680 416",
       nodes: [
-        variable(153, 185, "แรงดึงดูด\nของบริการ"), variable(527, 185, "จำนวนผู้รับบริการ"),
-        variable(340, 43, "เวลารอคิว"), variable(340, 322, "แรงกดดัน\nต่อคุณภาพ")
+        variable(153, 204, "แรงดึงดูด\nของบริการ"), variable(527, 204, "จำนวนผู้รับบริการ"),
+        variable(340, 39, "เวลารอคิว"), variable(340, 373, "แรงกดดัน\nต่อคุณภาพ")
       ],
       edges: [
         edge(0, 1, "+", 48, "r"), edge(1, 0, "+", 48, "r"),
         edge(1, 2, "+", -46, "b"), edge(2, 0, "−", -46, "b"),
         edge(1, 3, "+", 46, "b"), edge(3, 0, "−", 46, "b", { delay: true })
       ],
-      loops: [loop("R1", 340, 175, [0,1], "แรงดึงดูด"),
-        loop("B2", 340, 94, [0,1,2], "คิวยาว", true),
-        loop("B3", 340, 255, [0,1,3], "คุณภาพลด", true)]
+      loops: [loop("R1", 340, 186, [0,1], "แรงดึงดูด"),
+        loop("B2", 340, 90, [0,1,2], "คิวยาว", true),
+        loop("B3", 340, 279, [0,1,3], "คุณภาพลด", true)]
     },
     fixesThatFail: {
       nodes: [
@@ -115,11 +116,11 @@
         variable(340, 324, "ผลข้างเคียง\nที่ไม่ตั้งใจ", 184)
       ],
       edges: [
-        edge(0, 1, "+", 127, "b"), edge(1, 0, "−", 65, "b"),
+        edge(0, 1, "+", 127, "b"), edge(1, 0, "−", 43, "b"),
         edge(1, 2, "+", 65, "r", { delay: true }), edge(2, 0, "+", 65, "r")
       ],
       loops: [loop("B1", 340, 126, [0,1], "บรรเทาอาการ"),
-        loop("R1", 340, 246, [0,1,2], "ปัญหาย้อนกลับ")]
+        loop("R1", 340, 226, [0,1,2], "ปัญหาย้อนกลับ")]
     },
     shiftingTheBurden: relief("ความรุนแรง\nของปัญหา", "การแก้ปลายเหตุ", "การแก้ที่ต้นเหตุ", "ศักยภาพในการ\nแก้ที่ต้นเหตุ", ["แก้ปลายเหตุ", "แก้ต้นเหตุ", "พึ่งทางลัด"]),
     erodingGoals: {
@@ -137,18 +138,18 @@
     },
     capabilityTrap: {
       nodes: [
-        variable(340, 46, "ช่องว่างผลงาน"), variable(104, 177, "การเร่งทำงาน\nWork Harder"),
-        variable(576, 94, "เวลาปรับปรุงงาน\nWork Smarter", 172), variable(576, 274, "ขีดความสามารถ\nของระบบ", 172),
+        variable(340, 46, "ช่องว่างผลงาน"), variable(104, 177, "การเร่งทำงาน"),
+        variable(576, 94, "เวลาปรับปรุงงาน", 172), variable(576, 274, "ขีดความสามารถ\nของระบบ", 172),
         variable(340, 321, "ผลงานจริง")
       ],
       edges: [
         edge(0, 1, "+", -67, "b"), edge(1, 4, "+", -67, "b"), edge(4, 0, "−", 30, "b"),
         edge(0, 2, "+", 39, "b"), edge(2, 3, "+", 46, "b", { delay: true }), edge(3, 4, "+", 39, "b", { inside: true }),
-        edge(1, 2, "−", -19, "r")
+        edge(1, 2, "−", -44, "r")
       ],
       loops: [loop("B1", 207, 214, [0,1,4], "เร่งทำงาน"),
-        loop("B2", 452, 200, [0,2,3,4], "พัฒนาทักษะ"),
-        loop("R1", 230, 116, [0,1,2,3,4], "ยิ่งเร่งยิ่งพลาด")]
+        loop("B2", 443, 189, [0,2,3,4], "พัฒนาทักษะ"),
+        loop("R1", 224, 96, [0,1,2,3,4], "ยิ่งเร่งยิ่งพลาด")]
     },
     escalation: {
       nodes: [
@@ -183,7 +184,7 @@
         edge(0, 1, "+", -86, "r"), edge(1, 0, "+", -78, "r"),
         edge(2, 3, "+", 86, "r"), edge(3, 2, "+", 78, "r"),
         edge(0, 4, "+", 43, "b", { inside: true }), edge(2, 4, "+", -43, "b", { inside: true }),
-        edge(4, 5, "−", 14, "b", { delay: true }), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
+        edge(4, 5, "−", 32, "b", { delay: true, inside: true }), edge(5, 1, "+", 43, "b"), edge(5, 3, "+", -43, "b")
       ],
       loops: [loop("R1", 112, 184, [0,1], "ผลได้ของ A"),
         loop("R2", 568, 184, [2,3], "ผลได้ของ B"),
@@ -201,10 +202,10 @@
         edge(1, 3, "−", -50, "b"), edge(3, 1, "+", -53, "b"),
         edge(2, 1, "−", 83, "r", { delay: true }), edge(3, 0, "−", 83, "r", { delay: true })
       ],
-      loops: [loop("R1", 340, 173, [0,1], "ช่วยกันทำงาน"),
-        loop("B1", 209, 107, [0,2], "A แก้ด่วน", true),
-        loop("B2", 471, 245, [1,3], "B แก้ด่วน", true),
-        loop("R2", 350, 75, [0,2,1,3], "ขัดขากัน")]
+      loops: [loop("R1", 340, 163, [0,1], "ช่วยกันทำงาน"),
+        loop("B1", 209, 101, [0,2], "A แก้ด่วน", true),
+        loop("B2", 471, 239, [1,3], "B แก้ด่วน", true),
+        loop("R2", 335, 56, [0,2,1,3], "ขัดขากัน")]
     },
     krtThailand: {
       nodes: [
@@ -214,22 +215,90 @@
       ],
       edges: [
         edge(0, 1, "+", 41, "d"), edge(1, 2, "+", 97, "b"), edge(2, 1, "−", 72, "b"),
-        edge(2, 3, "−", 46, "r", { delay: true }), edge(3, 4, "−", 35, "r", { inside: true }), edge(4, 1, "+", 34, "r", { inside: true }),
-        edge(1, 5, "−", 27, "r"), edge(5, 1, "−", 87, "r", { delay: true })
+        edge(2, 3, "−", 46, "r", { delay: true }), edge(3, 4, "−", 16, "r", { inside: true, ports: [-1, 0, 1, 0] }), edge(4, 1, "+", 34, "r", { inside: true }),
+        edge(1, 5, "−", 39, "r"), edge(5, 1, "−", 87, "r", { delay: true })
       ],
       loops: [loop("B1", 462, 116, [1,2], "ผ่อนเกณฑ์"),
-        loop("R1", 462, 241, [1,2,3,4], "ภาระแทรกซ้อน"),
+        loop("R1", 462, 230, [1,2,3,4], "ภาระแทรกซ้อน"),
         loop("R2", 185, 154, [1,5], "ลดงบ PD")]
     },
     districtNcdEr: relief("ความแออัด\nในห้องฉุกเฉิน", "ชั่วโมง OT\nในห้องฉุกเฉิน", "การดูแล NCD\nในชุมชน", "เวลาที่ทีมมี\nสำหรับเยี่ยมบ้าน", ["เพิ่มเวร", "ดูแลชุมชน", "พึ่งโอที"])
   };
+
+  // English captions follow the node and loop order of each diagram.
+  const english = {
+    coping: {
+      nodes: ["Job stress level", "Coping strategy use"],
+      loops: ["Stress relief"]
+    },
+    rumination: {
+      nodes: ["Job stress level", "Time spent ruminating"],
+      loops: ["Stress spiral"]
+    },
+    limitsToGrowth: {
+      nodes: ["Expansion effort", "Service performance", "Capacity pressure", "Resource shortage"],
+      loops: ["Service growth", "Growth limits"]
+    },
+    growthUnderinvestment: {
+      nodes: ["Expansion effort", "Actual performance", "Work overload", "Performance gap", "Capacity investment", "Service standard"],
+      loops: ["Expansion", "Overload", "Investment", "Lower target", "Funding by goal"]
+    },
+    attractivenessPrinciple: {
+      nodes: ["Service appeal", "Number of users", "Waiting time", "Pressure on quality"],
+      loops: ["Appeal", "Long waits", "Quality loss"]
+    },
+    fixesThatFail: {
+      nodes: ["Problem severity", "Quick fixes", "Unintended effects"],
+      loops: ["Symptom relief", "Recurrence"]
+    },
+    shiftingTheBurden: {
+      nodes: ["Problem severity", "Symptomatic solution", "Fundamental solution", "Capacity to fix causes"],
+      loops: ["Symptom relief", "Lasting fix", "Dependence"]
+    },
+    erodingGoals: {
+      nodes: ["Performance gap", "Improvement effort", "Actual performance", "Pressure to lower goal", "Target level"],
+      loops: ["Improvement", "Standards slip"]
+    },
+    capabilityTrap: {
+      nodes: ["Performance gap", "Work harder", "Work smarter", "System capability", "Actual performance"],
+      loops: ["Working harder", "Skill building", "Cost of haste"]
+    },
+    escalation: {
+      nodes: ["Threat felt by A", "A’s response", "Threat felt by B", "B’s response"],
+      loops: ["A’s defense", "B’s defense", "Tit for tat"]
+    },
+    successToSuccessful: {
+      nodes: ["A/B resource ratio", "A’s success", "B’s success"],
+      loops: ["A’s advantage", "B’s advantage"]
+    },
+    tragedyOfCommons: {
+      nodes: ["A’s activity", "A’s gains", "B’s activity", "B’s gains", "Total resource use", "Resources left"],
+      loops: ["A’s gains", "B’s gains", "Limits on A", "Limits on B"]
+    },
+    accidentalAdversaries: {
+      nodes: ["A’s performance", "B’s performance", "A’s quick fix", "B’s quick fix"],
+      loops: ["Cooperation", "A’s fix", "B’s fix", "Mutual harm"]
+    },
+    krtThailand: {
+      nodes: ["Access to HD", "Patients awaiting HD", "Relaxation of QA rules", "HD service quality", "Complication burden", "Investment in PD"],
+      loops: ["Easing QA rules", "Complications", "PD budget cuts"]
+    },
+    districtNcdEr: {
+      nodes: ["ER crowding", "ER overtime hours", "Community NCD care", "Time for home visits"],
+      loops: ["Extra shifts", "Community care", "Reliance on OT"]
+    }
+  };
+  for (const [kind, graph] of Object.entries(graphs)) {
+    graph.nodes.forEach((node, i) => { node.en = english[kind].nodes[i]; });
+    graph.loops.forEach((loop, i) => { loop.en = english[kind].loops[i]; });
+  }
 
   // Follow the arcs around the label, including two-node loops and crossed routes.
   // The SVG y-axis runs downwards, so positive winding means clockwise.
   function runsClockwise(label, links, nodes) {
     let turn = 0;
     for (const e of links) {
-      const { at } = arc(nodes[e.from], nodes[e.to], e.bend, 0);
+      const { at } = arc(nodes[e.from], nodes[e.to], e, 0);
       let a = at(0);
       for (let i = 1; i <= 16; i++) {
         const b = at(i / 16);
@@ -246,47 +315,72 @@
   const LOOP_CHECKS = {};
   function prepareGraph(graph) {
     const { nodes, edges, loops } = graph;
-    graph.steps = [];
-    for (const e of edges) {
-      for (const i of [e.from, e.to]) {
-        const n = nodes[i];
-        if (!n.step) n.step = graph.steps.push({ node: n });
-      }
-      e.step = e.known ? -1 : graph.steps.push({ edge: e });
-    }
-    return loops.map(l => {
+    // Reserve space before computing any clipping points so arrows stay put.
+    nodes.forEach(n => {
+      if (n.en) n.h = graph.width ? 82 : (n.label.includes("\n") ? 66 : 54) + (n.en.includes("\n") ? 14 : 0);
+    });
+    // One link can close several loops. Reveal each ID and its name separately.
+    const closing = new Map();
+    const checks = loops.map(l => {
       const links = l.route.map((from, i, route) =>
         edges.find(e => e.from === from && e.to === route[(i + 1) % route.length]));
       l.clockwise = runsClockwise(l, links, nodes);
       const signs = links.map(e => e.sign);
       l.negatives = signs.filter(s => s === "−").length;
       const type = l.negatives % 2 ? "B" : "R";
-      l.step = Math.max(...links.map(e => e.step));
+      const last = Math.max(...links.map(e => e.known ? -1 : edges.indexOf(e)));
+      if (last < 0) l.step = l.nameStep = -1;
+      else {
+        if (!closing.has(last)) closing.set(last, []);
+        closing.get(last).push(l);
+      }
       const desc = links.map(e => nodes[e.from].label + " →(" + e.sign + ") ").join("") + nodes[l.route[0]].label;
       return { id: l.id, type, signs, desc };
     });
+    graph.steps = [];
+    edges.forEach((e, index) => {
+      for (const i of [e.from, e.to]) {
+        const n = nodes[i];
+        if (!n.step) n.step = graph.steps.push({ node: n });
+      }
+      e.step = e.known ? -1 : graph.steps.push({ edge: e });
+      e.polarityStep = e.known ? -1 : graph.steps.push({ polarity: e });
+      for (const l of closing.get(index) || []) {
+        l.step = graph.steps.push({ loop: l });
+        l.nameStep = graph.steps.push({ loopName: l });
+      }
+    });
+    return checks;
   }
 
   for (const [kind, graph] of Object.entries(graphs)) LOOP_CHECKS[kind] = prepareGraph(graph);
 
   // Case studies can keep known variables and links as a starting point.
   // The same node IDs work for both an isolated path and the combined map.
-  function sequenceDiagram({ uid, viewBox, positions, labels, links, loops, known = [] }) {
+  function sequenceDiagram({ uid, viewBox, positions, labels, labelEn, links, loops, known = [] }) {
     const nodes = [];
     for (const [id, point] of Object.entries(positions)) {
       nodes[id] = variable(point[0], point[1], labels[id], point[2] || 180);
+      nodes[id].en = labelEn?.[id];
       if (known.includes(Number(id))) nodes[id].step = -1;
     }
     const graph = { nodes, viewBox, loops: loops.map(l => loop(...l)), edges: links.map(e => edge(...e)) };
     prepareGraph(graph);
     return { steps: graph.steps, render: step => renderGraph(graph, uid, {
-      step, neutral: step < graph.steps.length
+      step, neutral: step < graph.steps.length && !graph.steps[step - 1]?.loop
     }) };
   }
 
   // Trim the arc to the label boxes. Only the delay crosses the line.
   // Offset the polarity along the radius so it stays upright beside the arrow.
-  function arc(a, b, bend, signDistance, signOffset = 0, allowDelay = false) {
+  function arc(a, b, {bend, ports}, signDistance, signOffset = 0, allowDelay = false) {
+    // In dense layouts choose a free side of each box, then draw the arc
+    // between those ports. ±1 denotes the corresponding box boundary.
+    if (ports) {
+      const port = (n, u, v) => ({ x: n.x + u * (n.w / 2 + 6), y: n.y + v * (n.h / 2 + 6) });
+      a = port(a, ports[0], ports[1]);
+      b = port(b, ports[2], ports[3]);
+    }
     const dx = b.x - a.x, dy = b.y - a.y, chord = Math.hypot(dx, dy);
     const offset = (chord * chord / (8 * bend) - bend / 2) / chord;
     const cx = (a.x + b.x) / 2 - dy * offset, cy = (a.y + b.y) / 2 + dx * offset;
@@ -307,7 +401,7 @@
       }
       return outside;
     }
-    const first = boundary(a, 0, 1), last = boundary(b, 1, 0);
+    const first = ports ? 0 : boundary(a, 0, 1), last = ports ? 1 : boundary(b, 1, 0);
     const p = at(first), q = at(last);
     const length = radius * Math.abs(span) * (last - first);
     const large = length > Math.PI * radius ? 1 : 0;
@@ -324,17 +418,29 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function renderEdge(graph, e, uid, current, options) {
-    const {d, polarity, delay, at} = arc(graph.nodes[e.from], graph.nodes[e.to], e.bend,
+  function renderEdge(graph, e, uid, step, options) {
+    const drawing = step === e.step;
+    const current = drawing || step === e.polarityStep;
+    const {d, polarity, delay, at} = arc(graph.nodes[e.from], graph.nodes[e.to], e,
       graph.width ? 40 : e.signDistance ?? 30, graph.width ? 27 : e.inside ? -18 : 18,
       options.annotations && e.delay);
-    const tone = options.neutral || (options.labels && options.hideLoops) ? "k" : e.tone;
+    const tone = drawing || options.neutral || (options.labels && options.hideLoops) ? "k" : e.tone;
     const color = tone === "k" ? "var(--st2-ink-2)" : tone === "d" ? "var(--st2-delay)" : `var(--st2-${tone})`;
     const width = graph.width ? 4 : current ? 3.6 : 2.7;
     const size = graph.width ? 34 : 23;
+    const arrow = `<path class="st2-arc" d="${d}" pathLength="1" stroke="${color}" stroke-width="${width}" fill="none"
+      stroke-linecap="round" marker-end="url(#${uid}-arr-${tone})"/>`;
+    if (drawing) {
+      // A travelling arrowhead follows the same arc as the stroke. The marker
+      // remains the fallback for static exports and reduced motion.
+      return `<g data-link="${e.from}-${e.to}" class="st2-link is-new is-drawing">
+        ${arrow}
+        <path class="st2-moving-tip" display="none" fill="${color}" d="M-18 -8 L1 0 L-18 8 L-14 0 Z"
+          style="offset-path:path('${d}')"/>
+      </g>`;
+    }
     return `<g data-link="${e.from}-${e.to}" class="st2-link${current ? " is-new" : ""}">
-      <path class="st2-arc" d="${d}" pathLength="1" stroke="${color}" stroke-width="${width}" fill="none"
-        stroke-linecap="round" marker-end="url(#${uid}-arr-${tone})"/>
+      ${arrow}
       <g class="st2-polarity" transform="translate(${polarity.x} ${polarity.y})">
         <text text-anchor="middle" y="${size * 0.32}" font-size="${size}" font-weight="800" fill="${color}">${options.blank ? "?" : e.sign}</text>
       </g>
@@ -362,22 +468,39 @@
     return [text.slice(0, split).trim(), text.slice(split).trim()];
   }
 
+  function englishCaption(cls, en, baseline, size, color, width) {
+    if (!en) return "";
+    const lines = ("(" + en + ")").split("\n");
+    const text = lines.map((line, i) => {
+      const fit = width && line.length * size * .52 > width ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : "";
+      return `<tspan x="0" y="${baseline + i * (size + 2)}"${fit}>${escapeXml(line)}</tspan>`;
+    }).join(" ");
+    return `<text class="${cls}" lang="en" text-anchor="middle" font-size="${size}" font-weight="500" fill="${color}">${text}</text>`;
+  }
+
   function renderVariable(n, index, options, current, basic) {
     const {x, y, w, h} = n;
     const custom = options.labels && options.labels[index];
+    const en = options.blank ? "" : options.labels ? options.labelEn?.[index] : n.en;
     const lines = options.blank ? [""] : custom ? wrapVariable(String(custom)) : n.label.split("\n");
     const size = basic ? 19 : 15;
+    const captionSize = basic ? 15 : 12;
+    const lineHeight = en ? size + 4 : size + 5;
+    const shift = en ? en.split("\n").length * (captionSize + 2) / 2 + 1 : 0;
+    const yStart = size * .34 - (lines.length - 1) * lineHeight / 2 - shift;
+    const captionY = yStart + (lines.length - 1) * lineHeight + captionSize + 5;
     const stroke = current ? "var(--st2-b)" : "var(--st2-border-strong)";
     const label = lines.map((line, i) => {
       const length = Array.from(line.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,"")).length;
       const fit = custom && length * size * 0.62 > w - 16 ? ` textLength="${w-16}" lengthAdjust="spacingAndGlyphs"` : "";
-      return `<tspan x="0" y="${(i - (lines.length - 1) / 2) * (size + 5) + size * 0.34}"${fit}>${escapeXml(line)}</tspan>`;
+      return `<tspan x="0" y="${yStart + i * lineHeight}"${fit}>${escapeXml(line)}</tspan>`;
     }).join("");
     return `<g transform="translate(${x} ${y})" class="st2-variable${current ? " is-new" : ""}" data-node="${index}">
       ${current ? `<rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="16" fill="var(--st2-b-bg)" stroke="var(--st2-b-bd)"/>` : ""}
       ${basic && !current ? "" : `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="12"
         fill="var(--st2-canvas)" stroke="${stroke}" stroke-width="${current ? 2.4 : 1.6}" ${options.blank ? 'stroke-dasharray="5 4"' : ""}/>`}
       <text text-anchor="middle" font-family="var(--st2-font-display)" font-size="${size}" font-weight="700" fill="var(--st2-ink)">${label}</text>
+      ${englishCaption("st2-variable-en", en, captionY, captionSize, "var(--st2-ink-2)", w - 12)}
     </g>`;
   }
 
@@ -396,7 +519,7 @@
     const nameY = basic ? 65 : l.compact ? 31 : 37;
     const name = draft ? shortName(l.name) : l.name;
     const fit = draft && name.length > 5 ? ` textLength="${l.compact ? 48 : 72}" lengthAdjust="spacingAndGlyphs"` : "";
-    const title = [l.id, l.name, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" · ");
+    const title = [l.id, l.name, l.en, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].filter(Boolean).join(" · ");
     return `<g class="st2-loop${current ? " is-new" : ""}" transform="translate(${l.x} ${l.y})"
         data-direction="${l.clockwise ? "cw" : "ccw"}" aria-label="${escapeXml(title)}">
       <circle r="${scale * 18}" fill="${bg}"/>
@@ -406,7 +529,8 @@
       </g>
       <text class="st2-loop-id" text-anchor="middle" font-size="${basic ? 36 : l.compact ? 14 : 16}" font-weight="800" y="${basic ? 12 : 5.5}" fill="${color}">${escapeXml(l.id)}</text>
       ${blank ? `<path d="M-27 ${nameY}h54" stroke="var(--st2-muted)" stroke-dasharray="3 3" fill="none"/>` :
-        name ? `<text class="st2-loop-name" text-anchor="middle" y="${nameY}" font-size="${basic ? 21 : l.compact ? 13 : 14}" font-weight="650" fill="${color}"${fit}>${escapeXml(name)}</text>` : ""}
+        name ? `<text class="st2-loop-name${l.revealName ? " is-new" : ""}" text-anchor="middle" y="${nameY}" font-size="${basic ? 21 : l.compact ? 13 : 14}" font-weight="650" fill="${color}"${fit}>${escapeXml(name)}</text>` : ""}
+      ${englishCaption("st2-loop-name-en", l.en, nameY + (basic ? 22 : 15), basic ? 16 : l.compact ? 10.5 : 11.5, color, l.compact ? 68 : 0)}
     </g>`;
   }
 
@@ -424,20 +548,23 @@
     const loops = options.hideLoops ? [] : graph.loops.slice(0, options.loopLimit).map((l, i) => ({
       ...l,
       id: options.blank ? "?" : answers ? (answers.loops[i] || "?") : l.id,
-      name: options.blank ? "" : answers ? (answers.loopNames?.[i]?.trim() || "") : (options.loopNames?.[i] || l.name)
+      revealName: st === l.nameStep,
+      en: options.blank || answers || st < l.nameStep ? "" : options.loopNames ? options.loopNameEn?.[i] : l.en,
+      name: options.blank || st < l.nameStep ? "" : answers ? (answers.loopNames?.[i]?.trim() || "") : (options.loopNames?.[i] || l.name)
     })).filter(l => l.step <= st);
     const linkText = edges.filter(e => e.step <= st).map(e =>
-      [nodes[e.from].label, e.sign, nodes[e.to].label, e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
-    const shown = nodes.filter(n => n.step <= st).map(n => n.label);
+      [nodes[e.from].label, e.polarityStep <= st ? e.sign : "ส่งผลต่อ", nodes[e.to].label,
+        e.polarityStep <= st && e.delay && !options.hideDelay ? "มีความล่าช้า" : ""].join(" "));
+    const shown = nodes.filter(n => n.step <= st).map(n => n.label + (n.en ? " (" + n.en + ")" : ""));
     const description = options.description || (options.blank || options.labels ? "แม่แบบแผนภาพวงจรเหตุและผล" : [...shown, ...linkText].join(" · "));
-    const alt = [description, ...loops.map(l => [l.id, l.name, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" "))].join(" · ");
+    const alt = [description, ...loops.map(l => [l.id, l.name, l.en, l.clockwise ? "ตามเข็มนาฬิกา" : "ทวนเข็มนาฬิกา"].join(" "))].join(" · ");
     const guides = basic ? edges.filter(e => e.step > st).map(e =>
-      `<path d="${arc(nodes[e.from], nodes[e.to], e.bend, 52).d}" stroke="var(--st2-border-strong)"
+      `<path d="${arc(nodes[e.from], nodes[e.to], e, 52).d}" stroke="var(--st2-border-strong)"
         stroke-width="2" fill="none" stroke-dasharray="5 7"/>`).join("") : "";
     return `<svg viewBox="0 0 ${graph.viewBox || [(graph.width || 680), (graph.height || 368)].join(" ")}" class="st2-map"
       xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(alt)}">${defs(uid)}
       ${guides}
-      ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, active?.edge === e, options)).join("")}
+      ${edges.filter(e => e.step <= st).map(e => renderEdge(graph, e, uid, st, options)).join("")}
       ${nodes.map((n, i) => n.step <= st ? renderVariable(n, i, options, active?.node === n || options.focusNode === i, basic) : "").join("")}
       ${loops.map(l => renderBadge(l, basic, options.blank, l.step === st, !!answers)).join("")}
     </svg>`;

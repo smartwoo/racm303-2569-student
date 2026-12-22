@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v8";
+  const ASSET_VER = "20261222st2v10";
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
   const PDF_SUMMARY_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Summary.pdf?v=${ASSET_VER}`;
@@ -28,6 +28,7 @@
     slideIdx: 0,
     subStep: 1,
     mapZoom: false,
+    almaPresented: false,
     theme: loadTheme(),
     notesOpen: false,
     overviewOpen: false,
@@ -260,33 +261,61 @@
     </div>`;
   }
 
+  function loopQuestion(graph, next) {
+    if (next?.loop) {
+      const path = next.loop.route.map(i => esc(graph.nodes[i].label.replace(/\n/g, " ")));
+      return `<strong>${path.join(" → ")} → ${path[0]}</strong><br>ผลย้อนกลับมาขยายหรือถ่วงการเปลี่ยนแปลงแรก? ลองนับเครื่องหมายลบในเส้นทางนี้`;
+    }
+    if (next?.loopName) return "ลองตั้งชื่อวงสั้น ๆ ให้เพื่อนเข้าใจว่าอะไรเกิดขึ้นซ้ำและส่งผลอย่างไร";
+    return "";
+  }
+
   function nextQuestion(slide, graph, step) {
     const guide = reflection(slide);
     const next = graph.steps[step];
     if (!next) return esc(guide.beliefs[0]) + " " + esc(guide.beliefs[1]);
     if (next.node) return esc(guide.nodes[graph.nodes.indexOf(next.node)]);
+    if (next.polarity) return esc(guide.edges[graph.edges.indexOf(next.polarity)]);
+    if (next.loop || next.loopName) return loopQuestion(graph, next);
     const {from, to} = next.edge;
     const name = i => esc(graph.nodes[i].label.replace(/\n/g, " "));
-    return `<strong>${name(from)} → ${name(to)}</strong><br>${esc(guide.edges[graph.edges.indexOf(next.edge)])} ถ้าเหตุเพิ่ม ผลจะเปลี่ยนทางใดและเมื่อไร?`;
+    return `<strong>${name(from)} กับ ${name(to)}</strong><br>จากเรื่องที่เล่า ลูกศรควรเริ่มที่ตัวแปรไหนและชี้ไปที่ตัวแปรไหน?`;
+  }
+
+  function nextAction(slide) {
+    if (slide.layout === "cover") return ["เปิดเรื่อง", "ชวนคิด", "เริ่มพื้นฐาน CLD"][state.subStep - 1] || "ถัดไป";
+    if (slide.layout === "cldBasics" && state.subStep === slide.maxSteps && !state.almaPresented) return "ชม Alma";
+    if (!slide.maxSteps || state.subStep >= slide.maxSteps) return "ถัดไป";
+    if (slide.lessons) return slide.lessons[state.subStep].tag;
+    const next = SVG.graphs[slide.svgKind]?.steps[state.subStep - (isCase(slide) ? caseSteps : 0)];
+    if (next?.loop) return "เปิด R/B";
+    if (next?.loopName) return "เปิดชื่อวง";
+    if (next?.polarity) return "เปิดเครื่องหมาย";
+    if (next?.edge) return "เปิดลูกศร";
+    if (next?.node) return "เปิดตัวแปร";
+    return "ขั้นถัดไป";
   }
 
   function renderWalkthrough(slide, step) {
     const graph = SVG.graphs[slide.svgKind];
-    const last = step === graph.steps.length;
+    const next = graph.steps[step];
+    const named = graph.steps[step - 1].loopName;
+    const prompt = !next ? "เบื้องหลังการตัดสินใจ" : next.loop ? "ลองทาย R หรือ B" :
+      next.loopName ? "ชวนตั้งชื่อวง" : next.polarity ? "ลองทายเครื่องหมาย" : "ชวนคิดก่อนวาดขั้นต่อไป";
     return `<div class="st2-arch-grid st2-walkthrough">
       ${renderMap(slide, step)}
       <div class="st2-arch-rail">
         <div class="st2-plot">${storyGraph(slide)}</div>
         <div class="st2-info-card is-case">
-          <strong class="st2-ic-lbl">${graph.loops.some(l => l.step === step) ? "ปิดวงแล้ว ลองอธิบาย" : "ทวนเรื่องจากพื้นที่"}</strong>
-          <p>${esc(graph.loops.map((loop,i) => loop.step === step ? reflection(slide).loops[i] : "").filter(Boolean).join(" ") || slide.openingStory)}</p>
+          <strong class="st2-ic-lbl">${named ? "ปิดวงแล้ว ลองอธิบาย" : "ทวนเรื่องจากพื้นที่"}</strong>
+          <p>${esc(named ? reflection(slide).loops[graph.loops.indexOf(named)] : slide.openingStory)}</p>
         </div>
         <div class="st2-info-card is-exit">
-          <strong class="st2-ic-lbl">${last ? "เบื้องหลังการตัดสินใจ" : "ชวนคิดก่อนวาดขั้นต่อไป"}</strong>
+          <strong class="st2-ic-lbl">${prompt}</strong>
           <p>${nextQuestion(slide, graph, step)}</p>
         </div>
         <button type="button" class="st2-btn is-active" data-st2-step="${state.subStep + 1}">
-          ${last ? "เปิดชื่อแม่แบบและแนวทางแก้" : graph.steps[step].edge ? "เปิดลูกศรถัดไป" : "เปิดตัวแปรถัดไป"} →</button>
+          ${next ? nextAction(slide) : "เปิดชื่อแม่แบบและแนวทางแก้"} →</button>
       </div>
     </div>`;
   }
@@ -304,9 +333,9 @@
           "", `ฝึกเขียน CLD · ใบงานหน้า ${worksheetPage(slide)}`,
           "1 · เรื่องใดเกิดซ้ำแม้เราพยายามแก้แล้ว แนวโน้มเปลี่ยนไปอย่างไร?",
           "2 · ตั้งชื่อตัวแปรที่วัดได้", list(guide.nodes),
-          "3 · ถ้าเหตุเพิ่ม ผลจะเปลี่ยนทางใด เมื่อไร? ใส่ + หรือ − และ || ตรงที่รอผล",
+          "3 · คลิกเปิดลูกศร ถ้าเหตุเพิ่ม ผลจะเปลี่ยนทางใด เมื่อไร? คลิกอีกครั้งเพื่อดูเครื่องหมายและระยะหน่วง",
           list(guide.edges.map((q,i) => `ตัวแปร ${graph.edges[i].from+1} → ${graph.edges[i].to+1} · ${q}`)),
-          "4 · ตามลูกศรกลับมาที่จุดเริ่ม ระบุ R/B และตั้งชื่อวง", list(guide.loops),
+          "4 · ตามลูกศรกลับมาที่จุดเริ่ม ทาย R/B ก่อนคลิกเปิดชนิดวง แล้วตั้งชื่อก่อนคลิกเปิดชื่อตัวอย่าง", list(guide.loops),
           "5 · ทบทวนความเชื่อ", ...guide.beliefs, "6 · " + guide.goal, "7 · " + guide.change,
           "ดัดแปลงจาก Stroh & Paul (2025), Systems Thinking for Climate Action, หน้า 33–44"
         ].join("\n");
@@ -325,16 +354,18 @@
 
   function renderBasics(slide, step) {
     const lesson = slide.lessons[step - 1];
-    const isR = step === slide.maxSteps;
+    // Debrief the first loop, then keep the stress variable for the second example.
+    const firstEnd = SVG.graphs.coping.steps.length;
+    const isR = !state.exportMode && step > firstEnd;
+    const last = step === slide.maxSteps;
     const map = SVG.renderCLD(isR ? "rumination" : "coping", {
-      uid: "st2-basics", step: step <= 4 ? step : undefined,
-      hideLoops: step < 6, hideDelay: step < 5
+      uid: "st2-basics", step: isR ? step - firstEnd + 1 : step
     });
     return `<div class="st2-arch-grid st2-basics">
       <div class="st2-cld-card">
         <div class="st2-cld-card-head">
           <span class="st2-cld-card-label">${isR ? "คิดวนเรื่องงาน" : "การรับมือความเครียด"}</span>
-          ${state.exportMode ? "" : `<button type="button" class="st2-btn" data-st2-step="${isR ? 6 : 7}">${isR ? "เทียบกับวง B" : "เทียบกับวง R"}</button>`}
+          ${last ? `<button type="button" class="st2-btn" data-st2-step="${firstEnd}">ย้อนดูวงแรก</button>` : ""}
         </div>
         <div class="st2-svg-wrap">${map}</div>
         <div class="st2-basics-key"><span><b>+</b> ทิศเดียวกัน</span><span><b>−</b> ทิศตรงข้าม</span><span><b>||</b> ผลล่าช้า</span></div>
@@ -352,7 +383,7 @@
         <div class="st2-lesson-tip">${lesson.tip}</div>
         <div class="st2-actions">
           <button type="button" class="st2-btn" data-st2-step="${Math.max(1, step - 1)}" ${step === 1 ? "disabled" : ""}>‹ ย้อน</button>
-          ${isR ? fieldButton("", "เปิดป้ายภาคสนาม") : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${slide.lessons[step].tag} →</button>`}
+          ${last ? `<button type="button" class="st2-btn is-active" data-st2-alma>${state.almaPresented ? "ทบทวน Alma" : "ชม Alma · 02:20"} →</button>` : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${nextAction(slide)} →</button>`}
         </div>
       </div>`}
     </div>`;
@@ -365,20 +396,27 @@
     const debrief = isCase(slide) && !investigating(slide);
     if (active || (debrief && !state.exportMode)) {
       const name = n => esc(n.label.replace(/\n/g, " "));
-      const {node, edge} = active || {};
+      const {node, edge, polarity, loop, loopName} = active || {};
       let title, detail;
       if (debrief) {
         title = esc(reflection(slide).change);
         detail = "เราจะดูอะไรเพื่อรู้ว่าดีขึ้น และต้องระวังผลข้างเคียงใด?";
       } else if (node) {
-        title = `ตัวแปร · ${name(node)}`;
+        title = `ตัวแปร · ${name(node)} (${esc(node.en)})`;
         detail = "เขียนเป็นคำนามที่เพิ่มหรือลดได้ แล้วระบุว่าจะวัดจากอะไร";
-      } else {
-        const closed = graph.loops.filter(l => l.step === step)
-          .map(l => `${l.id} · ${esc(l.name)} (${l.clockwise ? "ตามเข็ม" : "ทวนเข็ม"} ลบ ${l.negatives} เส้น)`).join(" และ ");
-        title = `${name(graph.nodes[edge.from])} → (${edge.sign}) ${name(graph.nodes[edge.to])}`;
-        detail = (edge.sign === "+" ? "เหตุเพิ่ม ผลมีแนวโน้มเพิ่ม" : "เหตุเพิ่ม ผลมีแนวโน้มลด")
-          + (edge.delay ? " · || เห็นผลล่าช้า" : "") + (closed ? " · ปิดวง " + closed : "");
+      } else if (edge) {
+        title = `${name(graph.nodes[edge.from])} → ${name(graph.nodes[edge.to])}`;
+        detail = "ถ้าต้นทางเพิ่มและปัจจัยอื่นคงที่ ปลายทางจะสูงขึ้นหรือต่ำลง? ต้องรอผลไหม?";
+      } else if (polarity) {
+        title = `${name(graph.nodes[polarity.from])} → (${polarity.sign}) ${name(graph.nodes[polarity.to])}`;
+        detail = (polarity.sign === "+" ? "เหตุเพิ่ม ผลมีแนวโน้มเพิ่ม" : "เหตุเพิ่ม ผลมีแนวโน้มลด")
+          + (polarity.delay ? " · || เห็นผลล่าช้า" : "");
+      } else if (loop) {
+        title = `${loop.id} · ${loop.negatives % 2 ? "วงจรปรับสมดุล" : "วงจรเสริมแรง"}`;
+        detail = `มีเครื่องหมายลบ ${loop.negatives} ตัว · อ่าน${loop.clockwise ? "ตามเข็ม" : "ทวนเข็ม"}นาฬิกา · คุณจะตั้งชื่อวงนี้ว่าอะไร?`;
+      } else if (loopName) {
+        title = `${loopName.id} · ${esc(loopName.name)} (${esc(loopName.en)})`;
+        detail = "ชื่อนี้เล่าพฤติกรรมของวงจรเหมือนหรือต่างจากชื่อที่กลุ่มตั้งไว้อย่างไร?";
       }
       hint = `<div class="st2-step-hint-bar" aria-live="polite">
         <span class="st2-step-tag">${state.subStep} / ${slide.maxSteps}</span>
@@ -402,20 +440,46 @@
     </div>`;
   }
 
+  function renderOpening(reveal) {
+    const o = DATA.OPENING;
+    return `<div class="st2-opening">
+      <h2>${esc(o.title)} <span lang="en">${esc(o.subtitle)}</span></h2>
+      <div class="st2-opening-pair">
+        <div>
+          <div class="st2-headlines">
+            <div class="st2-news-logo" lang="en" aria-hidden="true"><b>BREAKING</b><b>NEWS</b></div>
+            ${o.headlines.map(h => `<p>${esc(h)}</p>`).join("")}
+          </div>
+          <small>${esc(o.source)}</small>
+        </div>
+        <figure>
+          <img src="${o.image}" width="700" height="533" alt="${esc(o.alt)}">
+          <figcaption>${esc(o.caption)}</figcaption>
+          <small><a href="${o.url}" target="_blank" rel="noopener">${esc(o.credit)}</a></small>
+        </figure>
+      </div>
+      <div class="st2-story-prompt" aria-live="polite">
+        <strong>${reveal ? "ผลย้อนกลับ" : "ชวนคุย"}</strong>
+        <span>${esc(reveal ? o.bridge : o.prompt)}</span>
+      </div>
+    </div>`;
+  }
+
   function renderSlideBody(slide, idx) {
     const step = state.exportMode ? 99 : state.subStep;
     const isCover = slide.layout === "cover";
     const isDiv = slide.layout === "divider";
 
     if (isCover) {
+      if (!state.exportMode && step > 1) return renderOpening(step === 3);
       return `<div class="st2-cover">
         <div>
           <div class="st2-cover-badge">${esc(slide.kicker)}</div>
           <h1 class="st2-cover-h1"><span>ST2 ·</span> ${esc(slide.title)}</h1>
           <div class="st2-cover-th">${esc(slide.titleTh).replace(/\n/g, "<br>")}</div>
-          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "ชม Alma ช่วง 00:00–02:20 แล้วคลิกขวาหรือแตะสไลด์ทีละขั้น ลองเขียนปรากฏการณ์จากโครงการวัคซีนฟรีเป็นแผนภาพวงจรเหตุและผล (Causal Loop Diagram) ก่อนฝึกเขียนจากเรื่องที่พบในพื้นที่"}</p>
+          <p class="st2-cover-desc">${state.exportMode ? esc(slide.desc) : "เปรียบเทียบพาดหัวข่าว 5 เรื่อง ฝึกอ่านแผนภาพวงจรเหตุและผล (CLD) แล้วชม Alma ช่วง 00:00–02:20 ก่อนลองวาดจากเรื่องที่พบในภาคสนาม"}</p>
           ${state.exportMode ? "" : `<div class="st2-actions">
-            <button type="button" class="st2-btn st2-field-btn" data-st2-go="1">พื้นฐาน CLD</button>
+            <button type="button" class="st2-btn is-active" data-st2-step="2">เปิดเรื่อง →</button>
             ${fieldButton("", "เปิดป้ายภาคสนาม")}
             ${writerButton()}
           </div>`}
@@ -423,7 +487,10 @@
             ${slide.meta.map((m) => `<div class="st2-meta-item"><strong>${esc(m.k)}</strong><span>${esc(m.v)}</span></div>`).join("")}
           </div>
         </div>
-        ${state.exportMode ? `<div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>` : alma.cover()}
+        ${state.exportMode ? `<div class="st2-cover-art">${SVG.renderCLD("coping", { uid: "cover-loop" })}<span>วงจรปรับสมดุล · Balancing loop</span></div>` : `<div class="st2-cover-art">
+          <img class="st2-news-cover" width="700" height="533" src="${DATA.OPENING.image}" alt="${esc(DATA.OPENING.alt)}">
+          <a class="st2-news-source" href="${DATA.OPENING.url}" target="_blank" rel="noopener">${esc(DATA.OPENING.credit)}</a>
+        </div>`}
       </div>`;
     }
 
@@ -491,13 +558,21 @@
     }
 
     if (slide.layout === "archetypeWide") {
+      // In the worked examples, save the interpretation and proposed actions for the completed map.
+      const complete = step >= slide.maxSteps;
+      const loopPrompt = loopQuestion(SVG.graphs[slide.svgKind], SVG.graphs[slide.svgKind].steps[step]);
+      const bullets = complete ? slide.bullets : [
+        { k: "สถานการณ์", v: esc(slide.caseContext) },
+        { k: loopPrompt ? "ลองคิดก่อนเปิดดู" : "ชวนตรวจสอบ", v: loopPrompt || esc(slide.traceQuestion) }
+      ];
       return `<div class="st2-arch-grid" style="grid-template-columns:1.38fr 1fr;">
         ${renderMap(slide, step)}
         <div class="st2-arch-rail" style="justify-content:center;gap:11px;">
-          ${slide.bullets.map((b, bi) => `<div class="st2-info-card ${bi === 3 ? "is-exit" : bi === 1 ? "is-trap" : bi === 2 ? "is-warn" : "is-case"}">
+          ${bullets.map((b, bi) => `<div class="st2-info-card ${bi === 3 ? "is-exit" : bi === 1 ? "is-trap" : bi === 2 ? "is-warn" : "is-case"}">
             <strong class="st2-ic-lbl">${esc(b.k)}</strong>
             <p>${b.v}</p>
           </div>`).join("")}
+          ${complete ? "" : `<button type="button" class="st2-btn is-active" data-st2-step="${step + 1}">${nextAction(slide)} →</button>`}
         </div>
       </div>`;
     }
@@ -765,7 +840,7 @@
     if (frame.closest(".st2-reading") && window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches) {
       frame.style.transform = "none";
       const panel = frame.querySelector(".st2-svg-wrap.is-large");
-      const active = panel?.querySelector(".st2-link.is-new, .st2-variable.is-new");
+      const active = panel?.querySelector(".st2-link.is-new .st2-polarity") || panel?.querySelector(".st2-map .is-new");
       if (active) {
         const target = active.getBoundingClientRect();
         panel.scrollLeft += target.left + target.width / 2 - panel.getBoundingClientRect().left - panel.clientWidth / 2;
@@ -826,7 +901,8 @@
 
     modal.classList.toggle("st2-reading", ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
     const inquiry = investigating(slide);
-    const heading = !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
+    const opening = slide.layout === "cover" && state.subStep > 1 && !state.exportMode;
+    const heading = opening ? DATA.OPENING.title : !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
       : state.subStep === 2 ? "ถ้าวาดสิ่งที่เกิดขึ้นตามเวลา เส้นจะเป็นอย่างไร?"
       : "อะไรส่งผลต่ออะไร แล้วผลย้อนกลับมาอย่างไร?";
     const kicker = inquiry ? "ST2 · กรณีศึกษา " + String(slides.slice(0, idx+1).filter(isCase).length).padStart(2, "0") : slide.kicker;
@@ -851,6 +927,8 @@
     </article>`;
 
     const dlItems = `
+      <a href="exports/pptx/RACM303_2569_ST2_Alma.pptx?v=${ASSET_VER}" download><span>พื้นฐาน CLD และ Alma</span><span class="st2-dd-tag">PPTX</span></a>
+      <a href="exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}" target="_blank" rel="noopener"><span>ใบงาน CLD และ Alma</span><span class="st2-dd-tag">PDF</span></a>
       <a href="${PDF_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์การสอน (16:9)</span><span class="st2-dd-tag">PDF</span></a>
       <a href="${PPTX_SLIDES_HREF}" target="_blank" rel="noopener"><span>สไลด์พร้อม Notes</span><span class="st2-dd-tag">PPTX</span></a>
       <a href="${PDF_SUMMARY_HREF}" target="_blank" rel="noopener"><span>ใบสรุปผู้เรียน (11 แม่แบบ)</span><span class="st2-dd-tag">PDF</span></a>
@@ -919,7 +997,7 @@
         <div class="st2-nav-group">
           <button type="button" class="st2-btn" id="st2PrevBtn" ${idx === 0 && state.subStep <= 1 ? "disabled" : ""}>‹ ย้อน</button>
           <span class="st2-counter">${idx + 1} / ${slides.length}</span>
-          <button type="button" class="st2-btn is-active" id="st2NextBtn" ${idx === slides.length - 1 ? "disabled" : ""}>${slide.maxSteps && state.subStep < slide.maxSteps ? "ขั้นถัดไป" : "ถัดไป"} ›</button>
+          <button type="button" class="st2-btn is-active" id="st2NextBtn" ${idx === slides.length - 1 ? "disabled" : ""}>${nextAction(slide)} ›</button>
           ${stepDots}
           ${slide.maxSteps ? `<span class="st2-mobile-counter">ขั้น ${state.subStep}/${slide.maxSteps}</span>` : ""}
         </div>
@@ -972,8 +1050,7 @@
     bind("st2CloseBtn", close);
     bind("st2PrevBtn", () => step(-1));
     bind("st2NextBtn", () => step(1));
-    modal.querySelector("[data-st2-alma]")?.addEventListener("click", () =>
-      alma.open(modal, { play: true, version: ASSET_VER }));
+    modal.querySelector("[data-st2-alma]")?.addEventListener("click", () => showAlma(true));
     bind("st2ZoomMap", () => {
       state.mapZoom = !state.mapZoom;
       render();
@@ -1134,15 +1211,22 @@
     state.subStep = state.exportMode ? 99 : 1;
   }
 
+  // The case study sits between the two CLD examples and the course roadmap.
+  // Closing it leaves the final example available for review, without a replay loop.
+  function showAlma(play) {
+    const resume = state.almaPresented;
+    state.almaPresented = true;
+    state.subStep = DATA.SLIDES[state.slideIdx].maxSteps;
+    render();
+    alma.open(ensureModal(), { play, resume, version: ASSET_VER });
+  }
+
   function step(dir) {
     const cur = DATA.SLIDES[state.slideIdx];
     const maxS = cur.maxSteps || 1;
     if (dir > 0) {
-      if (!state.slideIdx && !state.exportMode && !alma.hasWatched()) {
-        alma.open(ensureModal(), { play: true, version: ASSET_VER });
-        return;
-      }
       if (state.subStep < maxS) { state.subStep += 1; render(); return; }
+      if (cur.layout === "cldBasics" && !state.exportMode && !state.almaPresented) return showAlma(true);
       if (state.slideIdx < DATA.SLIDES.length - 1) { goTo(state.slideIdx + 1); render(); }
     } else {
       if (state.subStep > 1) { state.subStep -= 1; render(); return; }
@@ -1157,9 +1241,11 @@
   function open(initialIdx, opts) {
     const o = opts || {};
     state.isOpen = true;
+    state.almaPresented = false;
     state.exportMode = Boolean(o.exportMode);
     if (o.theme) state.theme = o.theme;
     goTo(typeof initialIdx === "number" ? initialIdx : 0);
+    if (o.opening && state.slideIdx === 0) state.subStep = 2;
     if (o.jumpQuiz) {
       const qi = DATA.SLIDES.findIndex((s) => s.id === "s30-quiz-hub");
       if (qi >= 0) goTo(qi);
@@ -1181,7 +1267,7 @@
     const m = document.getElementById("st2DeckModal");
     if (m) { m.hidden = true; m.innerHTML = ""; }
     const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
+    if (h.startsWith("st2-reflection") || h === "st2-field" || h === "st2-cld" || h === "st2-alma" || h === "st2-alma-video" || h === "st2" || h === "st2-slides" || h === "st2-quiz") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
@@ -1248,10 +1334,10 @@
       open(idx, { exportMode: true, theme: params.get("theme") || "light" });
       return;
     }
-    if (h === "st2-alma") {
+    if (h === "st2-alma" || h === "st2-alma-video") {
       setTimeout(() => {
-        open(0);
-        alma.open(ensureModal(), { play: false, version: ASSET_VER });
+        if (h === "st2-alma") open(0, {opening: true});
+        else { open(1); showAlma(false); }
       }, 60);
       return;
     }
