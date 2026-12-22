@@ -1855,9 +1855,10 @@ body.st2-deck-open {
 }
 .st2-story-prompt strong { color: var(--st2-b); white-space: nowrap; }
 @media (max-width: 760px) and (orientation: portrait) {
+  .st2-opening { display: flex; flex-direction: column; }
   .st2-opening h2 { font-size: clamp(22px, 6.6vw, 30px); }
   .st2-opening h2 span { display: block; font-size: 16px; margin: 4px 0 0; }
-  .st2-opening-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .st2-opening-pair { order: 1; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .st2-opening img { height: auto; }
   .st2-opening figcaption { font-size: 16px; }
   .st2-headlines {
@@ -1877,5 +1878,5 @@ body.st2-deck-open {
     padding-inline: 10px;
     font-size: clamp(14px, 4.1vw, 18px);
   }
-  .st2-story-prompt { display: grid; padding: 14px; gap: 4px; font-size: 16px; }
+  .st2-story-prompt { display: grid; margin-top: 12px; padding: 14px; gap: 4px; font-size: 16px; }
 }
