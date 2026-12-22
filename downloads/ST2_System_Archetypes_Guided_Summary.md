@@ -32,6 +32,24 @@
 
 ST2 ดัดแปลงจาก Kim และ Anderson (1998) บทที่ 2–11 โดยรวมการหาแม่แบบและพิจารณาแม่แบบร่วมไว้ในขั้นที่ 5 ป้าย 01–08 เรียงตามบทที่ 2–9 ส่วนป้าย 09–11 ใช้แม่แบบเสริมของรายวิชา
 
+## ชื่อไทย 3 แบบของ 11 แม่แบบเชิงระบบ
+
+คลิกชื่ออังกฤษเพื่อเปิดแผนภาพ CLD ทีละขั้น แล้วลองทายรูปกราฟ BOT ก่อนดูเฉลย สำนวนในตารางใช้ช่วยจำกลไกของแต่ละเรื่อง
+
+| ลำดับ | แม่แบบ | ชื่อวิชาการ | ภาษาพูด | สำนวน |
+|---|---|---|---|---|
+| 1 | [Limits to Success](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-limits-to-growth) | ขีดจำกัดของความสำเร็จ | ยิ่งโตยิ่งช้า | ชนเพดาน |
+| 2 | [Growth & Underinvestment](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-growth-underinvestment) | การเติบโตที่ลงทุนไม่เพียงพอ | โตแต่ไม่ลงทุนขยายฐาน | ตัวโตแต่เสื้อคับ |
+| 3 | [Attractiveness Principle](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-attractiveness-principle) | หลักความดึงดูด | ข้อจำกัดหลายด้านพร้อมกัน | กดหัว ท้ายกระดก |
+| 4 | [Fixes That Fail](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-fixes-that-fail) | การแก้ปัญหาที่ส่งผลย้อนกลับ | ยิ่งแก้ยิ่งแย่ | ลิงแก้แห |
+| 5 | [Shifting the Burden](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-shifting-the-burden) | การผลักภาระ | พึ่งทางลัดจนติด | กินยาแก้ปวดจนลืมรักษา |
+| 6 | [Drifting / Eroding Goals](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-eroding-goals) | การลดระดับเป้าหมาย | มาตรฐานค่อย ๆ ลดลง | เลื่อนเส้นชัยเข้าหาตัว |
+| 7 | [Capability Trap](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-capability-trap) | กับดักขีดความสามารถเสื่อมถอย | ยิ่งเร่งยิ่งพัฒนาไม่ทัน | ไม่มีเวลาลับเลื่อย |
+| 8 | [Escalation](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-escalation) | การตอบโต้บานปลาย | ต่างฝ่ายต่างเกทับ | ขิงก็รา ข่าก็แรง |
+| 9 | [Success to the Successful](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-success-to-successful) | ความได้เปรียบสะสมของผู้ชนะ | คนได้ก่อนยิ่งได้เพิ่ม | ผู้ชนะกินรวบ |
+| 10 | [Tragedy of the Commons](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-tragedy-of-commons) | โศกนาฏกรรมทรัพยากรส่วนรวม | ยิ่งแย่งใช้ยิ่งขาด | ต่างคนต่างตักจนบ่อแห้ง |
+| 11 | [Accidental Adversaries](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v18#st2-accidental-adversaries) | พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ | ต่างฝ่ายต่างขัดขากัน | จากคู่คิดเป็นคู่กรณี |
+
 ## ชื่อและประโยคจำสั้นของ 11 แม่แบบเชิงระบบ (Micro-Summary)
 
 เลข 1–11 เรียงตามครอบครัวในสไลด์ ลองอ่านธีมแล้วเล่าเหตุการณ์จากพื้นที่ก่อนเทียบกับประโยคจำสั้น

@@ -47,7 +47,8 @@
             const t = TERMS[key];
             return `<button type="button" data-writer-kind="${key}">
               <span>${num(kinds.indexOf(key))}</span>
-              <strong>${esc(t.thai)} <small>(${esc(t.english)})</small></strong>
+              <strong>${esc(t.names[0])} <small>(${esc(t.english)})</small>
+                <small>${esc(t.names.slice(1).join(" · "))}</small></strong>
               <em>${drafts.has(key) ? "ทำต่อ" : "›"}</em></button>`;
           }).join("")}</section>`).join("")}</div>${source}`;
     }
@@ -57,8 +58,8 @@
       return `<div class="sw-reflect">
         <div class="sw-scene">
           <span class="sw-kicker">แม่แบบ ${num(index())} · ${pageLink()}</span>
-          <h2 id="writerTitle">${esc(t.title)}</h2>
-          <strong>${esc(t.theme)}</strong><p>${esc(t.micro)}</p>
+          <h2 id="writerTitle">${esc(t.names[0])} (${esc(t.english)})</h2>
+          <strong>${esc(t.names.slice(1).join(" · "))}</strong><p>${esc(t.micro)}</p>
           <hr><strong>ยังนึกเรื่องไม่ออก?</strong><p>${esc(window.RACM_ST2_CASES[kind].scene)}</p>
         </div>
         <div class="sw-infer">

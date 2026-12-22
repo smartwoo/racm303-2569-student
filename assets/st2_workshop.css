@@ -332,3 +332,18 @@
   border-left: 3px solid var(--st2-b);
 }
 .st2-workshop .sw-map + .sbt-preview { margin-top: 14px; }
+
+.st2-workshop .sw-theory-guide {margin:10px 0 0}
+.st2-workshop .sw-theory-guide dl>div {display:grid;grid-template-columns:minmax(210px,30%) 1fr;gap:18px;padding:10px 0;border-top:1px solid var(--st2-border)}
+.st2-workshop .sw-theory-guide dt {font-weight:650;color:var(--st2-b)}
+.st2-workshop .sw-theory-guide dd {margin:0}
+.st2-workshop .sw-theory {background:var(--st2-canvas);border-left:3px solid var(--st2-b);padding:13px 16px;margin:16px 0}
+.st2-workshop .sw-theory h3 {font-size:20px;margin-top:4px}
+.st2-workshop .sw-theory p {font-size:16px;line-height:1.55}
+.st2-workshop .sw-theory button {margin-top:10px}
+@media (max-width:690px) {
+  .st2-workshop .sw-theory-guide dl>div {display:block}
+}
+.st2-workshop .sw-aliases {font-size:16px;line-height:1.5;margin:10px 0}
+.st2-workshop .sw-aliases div {display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px}
+.st2-workshop .sw-aliases div span {color:var(--st2-b);min-width:85px}

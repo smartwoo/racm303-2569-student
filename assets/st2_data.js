@@ -41,6 +41,22 @@
     accidentalAdversaries: term("พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ", "Accidental Adversaries",
       "แก้บ้านเราแต่ไปพังบ้านเพื่อน", "เริ่มจากจับมือเป็นคู่ค้า แต่ทางลัดแก้ปัญหาของแต่ละฝ่ายดันไปทำลายกันเอง")
   };
+  // ชื่อวิชาการ ภาษาพูด และสำนวนช่วยจำของห้องเรียนนี้
+  const thaiNames = {
+    limitsToGrowth: ["ขีดจำกัดของความสำเร็จ", "ยิ่งโตยิ่งช้า", "ชนเพดาน"],
+    growthUnderinvestment: ["การเติบโตที่ลงทุนไม่เพียงพอ", "โตแต่ไม่ลงทุนขยายฐาน", "ตัวโตแต่เสื้อคับ"],
+    attractivenessPrinciple: ["หลักความดึงดูด", "ข้อจำกัดหลายด้านพร้อมกัน", "กดหัว ท้ายกระดก"],
+    fixesThatFail: ["การแก้ปัญหาที่ส่งผลย้อนกลับ", "ยิ่งแก้ยิ่งแย่", "ลิงแก้แห"],
+    shiftingTheBurden: ["การผลักภาระ", "พึ่งทางลัดจนติด", "กินยาแก้ปวดจนลืมรักษา"],
+    erodingGoals: ["การลดระดับเป้าหมาย", "มาตรฐานค่อย ๆ ลดลง", "เลื่อนเส้นชัยเข้าหาตัว"],
+    capabilityTrap: ["กับดักขีดความสามารถเสื่อมถอย", "ยิ่งเร่งยิ่งพัฒนาไม่ทัน", "ไม่มีเวลาลับเลื่อย"],
+    escalation: ["การตอบโต้บานปลาย", "ต่างฝ่ายต่างเกทับ", "ขิงก็รา ข่าก็แรง"],
+    successToSuccessful: ["ความได้เปรียบสะสมของผู้ชนะ", "คนได้ก่อนยิ่งได้เพิ่ม", "ผู้ชนะกินรวบ"],
+    tragedyOfCommons: ["โศกนาฏกรรมทรัพยากรส่วนรวม", "ยิ่งแย่งใช้ยิ่งขาด", "ต่างคนต่างตักจนบ่อแห้ง"],
+    accidentalAdversaries: ["พันธมิตรเป็นศัตรูโดยไม่ตั้งใจ", "ต่างฝ่ายต่างขัดขากัน", "จากคู่คิดเป็นคู่กรณี"]
+  };
+  for (const [kind,names] of Object.entries(thaiNames)) TERMS[kind].names = names;
+  const atlasCell = t => `<strong>${t.names[0]}</strong> (${t.english})<br><span class="st2-alias">${t.names.slice(1).join(" · ")}</span>`;
   const titleCell = t => `<strong>${t.thai}</strong> (${t.english})`;
 
   // Stable targets keep the agenda and direct links independent of slide numbers.
@@ -850,16 +866,16 @@
       durationMin: 3,
       kicker: "MASTER TAXONOMY · 3 FAMILIES · 11 ARCHETYPES",
       title: "แผนที่ 11 แม่แบบใน 3 ครอบครัว",
-      subtitle: "อ่านชื่อไทยก่อน แล้วลองนึกถึงเรื่องที่เคยพบในพื้นที่ แต่ละครอบครัวมีพฤติกรรมร่วมกันอย่างไร?",
+      subtitle: "ชื่อไทยเรียงจากชื่อวิชาการ ตามด้วยภาษาพูดและสำนวน ลองเลือกชื่อที่ทำให้นึกถึงเรื่องที่เคยพบในพื้นที่",
       cards: [
         {
           tone: "is-b",
           k: `ครอบครัว A · ${TERMS.A.theme}`,
           h: TERMS.A.title,
           items: [
-            `1. ${titleCell(TERMS.limitsToGrowth)}`,
-            `2. ${titleCell(TERMS.growthUnderinvestment)}`,
-            `3. ${titleCell(TERMS.attractivenessPrinciple)}`
+            `1. ${atlasCell(TERMS.limitsToGrowth)}`,
+            `2. ${atlasCell(TERMS.growthUnderinvestment)}`,
+            `3. ${atlasCell(TERMS.attractivenessPrinciple)}`
           ],
           foot: TERMS.A.micro
         },
@@ -868,10 +884,10 @@
           k: `ครอบครัว B · ${TERMS.B.theme}`,
           h: TERMS.B.title,
           items: [
-            `4. ${titleCell(TERMS.fixesThatFail)}`,
-            `5. ${titleCell(TERMS.shiftingTheBurden)}`,
-            `6. ${titleCell(TERMS.erodingGoals)}`,
-            `7. ${titleCell(TERMS.capabilityTrap)}`
+            `4. ${atlasCell(TERMS.fixesThatFail)}`,
+            `5. ${atlasCell(TERMS.shiftingTheBurden)}`,
+            `6. ${atlasCell(TERMS.erodingGoals)}`,
+            `7. ${atlasCell(TERMS.capabilityTrap)}`
           ],
           foot: TERMS.B.micro
         },
@@ -880,10 +896,10 @@
           k: `ครอบครัว C · ${TERMS.C.theme}`,
           h: TERMS.C.title,
           items: [
-            `8. ${titleCell(TERMS.escalation)}`,
-            `9. ${titleCell(TERMS.successToSuccessful)}`,
-            `10. ${titleCell(TERMS.tragedyOfCommons)}`,
-            `11. ${titleCell(TERMS.accidentalAdversaries)}`
+            `8. ${atlasCell(TERMS.escalation)}`,
+            `9. ${atlasCell(TERMS.successToSuccessful)}`,
+            `10. ${atlasCell(TERMS.tragedyOfCommons)}`,
+            `11. ${atlasCell(TERMS.accidentalAdversaries)}`
           ],
           foot: TERMS.C.micro
         }
@@ -915,7 +931,7 @@
         keyMessage: "เริ่มด้วยเรื่องที่พบซ้ำ แยกสิ่งที่เห็นออกจากคำอธิบายที่ยังต้องทดสอบ",
         script: "ให้แต่ละคู่เลือกป้ายเดียว ผลัดกันเล่าว่าใครเจออะไร ทีมทำอะไรไปแล้ว และเกิดอะไรตามมา ให้ผู้ฟังทวนเรื่องหนึ่งประโยคแล้วถามว่าเข้าใจตรงกันไหม ถ้ายังไม่มีประสบการณ์ตรงให้ใช้เรื่องบนป้ายได้ครับ",
         prompt: "ให้สองคู่แชร์สั้น ๆ คู่ละ 20 วินาที ประโยคไหนเป็นสิ่งที่สังเกตได้ ประโยคไหนเป็นข้อสันนิษฐาน?",
-        transition: "เก็บเรื่องกับข้อสันนิษฐานนี้ไว้กลับมาทดลองในกิจกรรมภาคสนามครับ"
+        transition: "เก็บข้อสันนิษฐานนี้ไว้ แล้วเทียบกับกลไกที่คาดว่าจะทำให้เกิดรูปแบบซ้ำตามเวลา"
       }
     },
 
@@ -939,9 +955,9 @@
       notes: {
         timing: "0:20 – 0:21 (1 นาที)",
         keyMessage: "ใช้เวลา 45 นาทีสำรวจ 7 แม่แบบที่เจอบ่อยที่สุดในคลินิกและโรงพยาบาลชุมชน",
-        script: "เริ่มทีละเรื่อง ให้ผู้เรียนเล่าจุดเปลี่ยนและลองร่างกราฟตามเวลาก่อนเปิดกราฟตัวอย่าง ชวนตั้งชื่อตัวแปร แล้วตามลูกศรทีละเส้นจนกลับมาจุดเริ่ม ให้กลุ่มเสนอชื่อแม่แบบพร้อมหลักฐานก่อนเฉลย",
+        script: "แต่ละเรื่องเริ่มจากโครงสร้าง เปิดตัวแปร ลูกศร และเครื่องหมายทีละขั้น ให้กลุ่มทายกราฟก่อนดูผล แล้วเทียบตัวอย่างจากแหล่งอ่านกับเหตุการณ์ในหน่วยบริการ",
         prompt: "ถ้าตัวแปรต้นเพิ่ม โดยอย่างอื่นคงเดิม ตัวแปรปลายจะสูงขึ้นหรือต่ำกว่าที่ควรเป็น? เห็นผลทันทีไหม?",
-        transition: "เริ่มจากเรื่องคลินิกเบาหวานที่เปิดเพิ่มวันเสาร์ครับ"
+        transition: "เริ่มจากวงเติบโตและข้อจำกัด ดูตัวอย่างยอดขาย ImagePhone แล้วลองใช้กับคลินิกเบาหวานวันเสาร์"
       }
     },
     {

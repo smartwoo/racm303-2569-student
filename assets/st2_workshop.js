@@ -39,6 +39,32 @@
           placeholder="${escape(placeholder)}">${escape(draft.notes[key])}</textarea>
       </label>`;
 
+    const book = window.RACM_ST2_BOOK;
+    function theoryGuide() {
+      return `<details class="sw-theory-guide">
+        <summary>เทียบแม่แบบและสมมติฐาน · Archetypes as Dynamic Theories</summary>
+        <p>ลองอธิบายเหตุการณ์เดียวกันด้วยสองแม่แบบ แล้วดูว่าคำอธิบายไหนตรงกับสิ่งที่เกิดขึ้นตามเวลา</p>
+        <dl>${Object.entries(book.theories).map(([key,[,mechanism]])=>
+          `<div><dt>${escape(book.name(key))}${["capabilityTrap","attractivenessPrinciple"].includes(key)?" *":""}</dt><dd><strong>${escape(book.names(key).join(" · "))}</strong><br>${escape(mechanism)}</dd></div>`).join("")}</dl>
+        <small>${escape(book.reference)} · * แม่แบบเสริม ST2</small>
+      </details>`;
+    }
+    function hypothesis(showName = false) {
+      const [idea, mechanism, challenge] = book.theories[kind];
+      const slide = window.RACM_ST2_DATA.SLIDES.find(s=>s.patternKind===kind);
+      const aliases = `<div class="sw-aliases"><strong>${escape(book.name(kind))}</strong>
+        ${book.names(kind).map((word,i) => `<div><span>${["ชื่อวิชาการ","ภาษาพูด","สำนวน"][i]}</span>${escape(word)}</div>`).join("")}</div>`;
+      return `<aside class="sw-theory">
+        <span class="sw-kicker">สมมติฐานที่ลองตรวจสอบได้</span>
+        <h3>${escape(idea)}</h3>
+        <p>${escape(mechanism)}</p>
+        <p><strong>${escape(challenge)}</strong></p>
+        ${showName ? aliases : `<details><summary>ดูชื่อไทย 3 แบบของแม่แบบนี้</summary>${aliases}</details>`}
+        ${showName ? `<small>${escape(slide.credit)}</small>
+        ${button("book","ดูโครงสร้าง CLD และกราฟ BOT ›")}` : ""}
+      </aside>`;
+    }
+
     function picker() {
       return `<h2 id="st2WorkTitle">ตอนลงภาคสนาม เคยเจอเหตุการณ์แบบนี้ไหม?</h2>
         <p>เลือกเปิด 1 ป้ายที่ชวนให้นึกถึงพื้นที่ของคุณ แล้วลองเล่าเรื่อง วาดกราฟ และเขียนวงจร</p>
@@ -46,6 +72,7 @@
           <a href="${window.RACM_ST2_DECK.worksheetHref}#page=6" target="_blank" rel="noopener">ใบงานหน้า 6–7 ↗</a>
         </small>
         ${button("writer", "มีเรื่องของตัวเองแล้ว? เลือกแม่แบบเพื่อฝึกเขียน CLD ›")}
+        ${theoryGuide()}
         <div class="sw-tiles">
           ${kinds.map((key, i) => `
             <button type="button" class="sw-tile" data-kind="${key}">
@@ -84,6 +111,7 @@
           <span class="sw-kicker">ป้าย ${number(kinds.indexOf(kind))} · เหตุการณ์สมมติ</span>
           <h2 id="st2WorkTitle">${escape(current.title)}</h2>
           <p>${escape(current.scene)}</p>
+          ${hypothesis()}
           <hr><strong>${escape(current.prompt)}</strong>
           <small>ใช้เรื่องบนป้ายหรือประสบการณ์ของคุณ งดข้อมูลที่ระบุตัวบุคคลได้</small>
         </div>
@@ -248,7 +276,7 @@
       feedback.innerHTML = `<div>
         <span class="sw-kicker">${draft.guess === kind ? "มองเห็นแม่แบบเดียวกัน" : "ลองพิจารณาอีกคำอธิบาย"}</span>
         <h3>${escape(nameOf(kind))}</h3>
-        <p><strong>${escape(window.RACM_ST2_DATA.TERMS[kind].micro)}</strong></p>
+        ${hypothesis(true)}
         <p>${escape(current.reason)}</p>
         <p>นี่เป็นวิธีหนึ่งในการอธิบายเหตุการณ์บนป้าย ถ้าใช้เรื่องจากพื้นที่ ลองตรวจสมมติฐานของคุณกับคนที่เกี่ยวข้อง</p>
         ${source()}
@@ -407,6 +435,11 @@
         case "zoom":
           target.textContent = target.closest(".sw-map").querySelector(".sw-graph").classList.toggle("is-large") ? "ย่อภาพ" : "ขยายภาพ";
           return;
+        case "book": {
+          const slide = window.RACM_ST2_DATA.SLIDES.find(s=>s.patternKind===kind);
+          dialog.close();
+          return window.RACM_ST2_DECK.goToId(slide.id);
+        }
         case "study": dialog.close(); return onStudy(kind);
         default: return;
       }

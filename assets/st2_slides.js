@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261222st2v17";
+  const ASSET_VER = "20261222st2v18";
   const PDF_ALMA_HREF = `exports/pdf/RACM303_2569_ST2_Alma.pdf?v=${ASSET_VER}`;
   const PDF_SLIDES_HREF = `exports/pdf/RACM303_2569_ST2_System_Archetypes_Slides.pdf?v=${ASSET_VER}`;
   const PPTX_SLIDES_HREF = `exports/pptx/RACM303_2569_ST2_System_Archetypes_Slides.pptx?v=${ASSET_VER}`;
@@ -284,6 +284,7 @@
   }
 
   function nextAction(slide) {
+    if (slide.layout === "bookPattern") return window.RACM_ST2_BOOK.next(slide, state.subStep);
     if (slide.layout === "cover") return "ดูวาระ";
     if (slide.layout === "agenda") return "เริ่มกิจกรรม";
     if (slide.id === "stories" || (slide.id === "shared" && state.subStep === slide.maxSteps)) return "ชมคลิป";
@@ -461,13 +462,14 @@
 
   const slideIndex = id => DATA.SLIDES.findIndex(s => s.id === id);
   const slideHashes = new Set([
-    "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
+    ...DATA.SLIDES.filter(s=>s.layout==="bookPattern" || s.layout==="theory").map(s=>"st2-"+s.id),
+    "st2-s06-atlas-11", "st2-agenda", "st2-tension", "st2-stories", "st2-traffic", "st2-borneo", "st2-thinking",
     "st2-problem-types", "st2-why-systems", "st2-when-systems", "st2-iceberg", "st2-circular", "st2-city-a", "st2-city-b", "st2-city-cld", "st2-farm", "st2-farm-solution", "st2-fixes-reflection"
   ]);
   const agenda = DATA.AGENDA.map(item => ({...item, index: slideIndex(item.id)}));
   const partAt = i => agenda.filter(item => i >= item.index).length;
   const partNumber = n => String(n).padStart(2, "0");
-  const workshopLayouts = ["agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
+  const workshopLayouts = ["bookPattern", "theory", "agenda", "orientation", "tension", "shared", "stories", "iceberg", "inquiry", "quote", "fixesComic", "video", "problemTypes", "whySystems", "whenSystems", "circular", "farm", "farmSolution", "cityConcept", "cityMap"];
 
   function videoLink(slide) {
     return `<a href="${esc(slide.url)}" target="_blank" rel="noopener">เปิดบน YouTube</a>`;
@@ -801,6 +803,7 @@
 
   function renderSlideBody(slide, idx) {
     const step = state.exportMode ? 99 : state.subStep;
+    if (slide.layout === "bookPattern" || slide.layout === "theory") return window.RACM_ST2_BOOK.lesson(slide, state);
     if (workshopLayouts.includes(slide.layout)) return renderWorkshop(slide, step);
     const isCover = slide.layout === "cover";
     const isDiv = slide.layout === "divider";
@@ -1157,7 +1160,12 @@
     }
     if (frame.closest(".st2-reading") && window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches) {
       frame.style.transform = "none";
-      const panel = frame.querySelector(".st2-svg-wrap.is-large, .st2-farm-map.is-large, .st2-city-figure.is-large");
+      const book = frame.querySelector(".st2-book");
+      if (book && state.subStep > 1) {
+        const region = book.querySelector("#st2BotReplay") ? ".st2-book-bot" : ".st2-book-cld";
+        book.querySelector(region).scrollIntoView({block:"nearest",behavior:"instant"});
+      }
+      const panel = frame.querySelector(".st2-svg-wrap.is-large, .st2-farm-map.is-large, .st2-city-figure.is-large, .st2-book-graph.is-large");
       const active = panel?.querySelector(".st2-farm-map .st2-delay, .st2-link.is-new .st2-polarity") || panel?.querySelector(".st2-map .is-new");
       if (active) {
         const target = active.getBoundingClientRect();
@@ -1220,7 +1228,8 @@
 
     modal.classList.toggle("st2-reading", workshop || ["cover", "cldBasics", "archetype", "archetypeWide"].includes(slide.layout) || slide.id === "s07-warmup");
     const inquiry = investigating(slide);
-    const heading = !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
+    const term = !inquiry && isCase(slide) ? DATA.TERMS[slide.svgKind] : null;
+    const heading = term ? term.names[0]+" ("+term.english+")" : !inquiry ? slide.title : state.subStep === 1 ? "เรื่องนี้เกิดอะไรขึ้นบ้าง?"
       : state.subStep === 2 ? "ถ้าวาดสิ่งที่เกิดขึ้นตามเวลา เส้นจะเป็นอย่างไร?"
       : "อะไรส่งผลต่ออะไร แล้วผลย้อนกลับมาอย่างไร?";
     const kicker = inquiry ? "ST2 · กรณีศึกษา " + String(slides.slice(0, idx+1).filter(isCase).length).padStart(2, "0") : slide.kicker;
@@ -1231,7 +1240,7 @@
           ${slide.durationMin > 0 ? `<span class="st2-time-badge">⏱ ${slide.durationMin} น.</span>` : `<span class="st2-time-badge">REF / BONUS</span>`}
         </div>
         <h2 class="st2-title">${esc(heading)}</h2>
-        ${!inquiry && slide.subtitle ? `<p class="st2-subtitle">${slide.theme ? `<strong>${esc(slide.theme)}</strong> · ` : ""}${slide.subtitle}</p>` : ""}
+        ${term ? `<p class="st2-subtitle"><strong>${esc(term.names.slice(1).join(" · "))}</strong> · ${slide.subtitle}</p>` : !inquiry && slide.subtitle ? `<p class="st2-subtitle">${slide.theme ? `<strong>${esc(slide.theme)}</strong> · ` : ""}${slide.subtitle}</p>` : ""}
       </header>`}
       <div class="st2-content">${renderSlideBody(slide, idx)}</div>
       <footer class="st2-ftr">
@@ -1239,7 +1248,8 @@
           <span>RACM 303 · ST2 WORKSHOP</span>
           <span>·</span>
           <span>อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์</span>
-          ${["problemTypes","whenSystems","circular"].includes(slide.layout) ? `<span>· ${esc(slide.credit)}</span>` :
+          ${slide.pattern?.url ? `<a href="${esc(slide.pattern.url)}" target="_blank" rel="noopener">· ${esc(slide.credit)} ↗</a>` :
+            ["problemTypes","whenSystems","circular","bookPattern","theory"].includes(slide.layout) ? `<span>· ${esc(slide.credit)}</span>` :
             ["cityConcept", "cityMap"].includes(slide.layout) ? "<span>· ดัดแปลงจาก Morecroft, System Dynamics (2020), หน้า 25–88</span>" :
             workshop && slide.layout !== "video" && idx < agenda[4].index && partAt(idx) !== 2 ? "<span>· ดัดแปลงจาก Stroh &amp; Paul (2025) · Bridgeway Partners</span>" : ""}
         </div>
@@ -1377,6 +1387,9 @@
     bind("st2NextBtn", () => step(1));
     bind("st2PlayFilm", () => playFilm(modal, slide));
     modal.querySelector("[data-st2-alma]")?.addEventListener("click", () => showAlma(true));
+    bind("st2BotReplay", () => {
+      modal.querySelectorAll(".st2-book-plot svg *").forEach(el => el.getAnimations().forEach(a => {a.currentTime = 0; a.play();}));
+    });
     bind("st2ZoomMap", () => {
       state.mapZoom = !state.mapZoom;
       render();

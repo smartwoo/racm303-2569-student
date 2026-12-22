@@ -886,7 +886,24 @@
     return `<svg viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">${ax}${maps[kind] || ""}</svg>`;
   }
 
+  // Each book example has its own variables, delays and loop numbers.
+  // Keep them separate from the editable fieldwork diagrams.
+  function bookDiagram(data, uid = "st2-book") {
+    const graph = {
+      viewBox: data.viewBox,
+      nodes: data.nodes.map(([x,y,label,w,en]) => ({...variable(x,y,label,w), en})),
+      edges: data.edges.map(link => edge(...link)),
+      loops: data.loops.map(([id,x,y,route,name,en]) => loop(id,x,y,route,name,true,en))
+    };
+    const checks = prepareGraph(graph);
+    for (const {id,type} of checks) {
+      if (!id.startsWith(type)) throw new Error(data.title + " · " + id + " ≠ " + type);
+    }
+    return { graph, render: (step = 99) => renderGraph(graph, uid, { step }) };
+  }
+
   root.RACM_ST2_SVG = {
+    bookDiagram,
     graphs,
     sequenceDiagram,
     renderCLD,
