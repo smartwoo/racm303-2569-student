@@ -1,6 +1,6 @@
 # ST2 · จากเรื่องเล่าสู่โครงสร้างระบบ
 
-[พิมพ์ใบงานพร้อมพื้นที่วาดกราฟและวงจร](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28) · [เปิดแผ่นป้ายและฝึกเติมกล่องบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-field)
+[พิมพ์ใบงานพร้อมพื้นที่วาดกราฟและวงจร](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29) · [เปิดแผ่นป้ายและฝึกเติมกล่องบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-field)
 
 **ตอนลงภาคสนาม เคยเจอเหตุการณ์คล้ายเรื่องไหนบ้าง?** เลือก 1 เรื่องจาก A1–A4 แล้วเติมด้วยเหตุการณ์ที่พบในพื้นที่ โดยเว้นข้อมูลที่ระบุตัวบุคคลได้
 
@@ -19,7 +19,7 @@
   - A4 · งานขยายตัวเร็วกว่าฐานรองรับ (Growth & Underinvestment)
 - **ส่วนที่ 2 · วิเคราะห์เรื่องที่ยังไม่ระบุแม่แบบ (Exercise B)** เลือกเรื่องจากบริการสุขภาพไทย B1–B3 แล้ววิเคราะห์ 7 ขั้นโดยยังไม่รู้ชื่อแม่แบบ
 - **ส่วนที่ 3 · สังเคราะห์เรื่องจากพื้นที่ (Exercise C)** ทำงานกลุ่ม **90 นาที** แล้วนำเสนอกลุ่มละ **7 นาที** แยกจากเวลาทำงานกลุ่ม
-  - [เปิดใบงานหน้า 4](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=4) · [เปิดตารางจับคู่ 11 แม่แบบ](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-field-match) · [เปิดคู่มือ](https://drive.google.com/drive/folders/1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI?usp=sharing) · [ส่งภาพ CLD ของกลุ่ม](https://drive.google.com/drive/folders/1G97yUwAYyoez93_hmaRKufer-GLp7lkU?usp=sharing)
+  - [เปิดใบงานหน้า 4](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=4) · [เปิดตารางจับคู่ 11 แม่แบบ](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-field-match) · [เปิดคู่มือ](https://drive.google.com/drive/folders/1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI?usp=sharing) · [ส่งภาพ CLD ของกลุ่ม](https://drive.google.com/drive/folders/1G97yUwAYyoez93_hmaRKufer-GLp7lkU?usp=sharing)
 - **ใบฝึกคู่ หน้า 6–7** ลองวิเคราะห์เรื่องคิวรับยาตามคำถาม 7 ขั้นด้านล่าง แล้วสลับกันเล่าวงจรให้เพื่อนฟัง
 
 ## งานกลุ่ม 90 นาที · จากเรื่องจริง 1 เรื่องสู่ CLD ของกลุ่ม
@@ -47,7 +47,7 @@
 
 ### นาทีที่ 20–70 · สังเคราะห์เป็น CLD
 
-[เปิดคู่มือ](https://drive.google.com/drive/folders/1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI?usp=sharing) แล้วใช้ [ใบงานหน้า 4](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=4) บันทึกคำตอบร่วมกัน ใช้คำถามของแม่แบบที่เลือกในหน้า 8–18 ช่วยไล่เหตุและผล
+[เปิดคู่มือ](https://drive.google.com/drive/folders/1W4jvbWLa-VuQEqD2uZdppo8Sr7FgFpYI?usp=sharing) แล้วใช้ [ใบงานหน้า 4](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=4) บันทึกคำตอบร่วมกัน ใช้คำถามของแม่แบบที่เลือกในหน้า 8–18 ช่วยไล่เหตุและผล
 
 - ขั้น 2 · ตั้งชื่อตัวแปร 5–8 ตัวด้วยคำนามที่เพิ่มหรือลดได้ อะไรที่สังเกตหรือวัดได้จริง?
 - ขั้น 3 · วาดกราฟพฤติกรรมตามเวลา (BOT) ระบุช่วงเวลา แล้วชี้ว่าตรงไหนเป็นสิ่งที่เห็นจริง ตรงไหนเป็นสิ่งที่คาด
@@ -61,7 +61,7 @@
 
 ### นาทีที่ 80–90 · ถ่ายภาพและส่ง
 
-ถ่ายภาพ CLD ให้เห็นทั้งวง อ่านชื่อตัวแปรและเครื่องหมายได้ ตรวจชื่อไฟล์และนำข้อมูลระบุตัวบุคคลออก แล้ว [ส่งภาพ CLD ของกลุ่ม](https://drive.google.com/drive/folders/1G97yUwAYyoez93_hmaRKufer-GLp7lkU?usp=sharing) และตรวจว่าเปิดไฟล์ได้
+ถ่ายภาพ CLD ให้เห็นทั้งวง อ่านชื่อตัวแปรและเครื่องหมายได้ นำข้อมูลที่ระบุตัวบุคคลออก ตั้งชื่อไฟล์ว่า `ชื่อกลุ่ม.jpg` แล้ว [ส่งภาพ CLD ของกลุ่ม](https://drive.google.com/drive/folders/1G97yUwAYyoez93_hmaRKufer-GLp7lkU?usp=sharing) และตรวจว่าเปิดไฟล์ได้
 
 ### หลังส่งงาน · นำเสนอกลุ่มละ 7 นาที
 
@@ -159,7 +159,7 @@ ________________________________________________________________________
 
 ### 01 · เติบโตจนชนเพดานข้อจำกัด (Limits to Success)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-limits-to-growth) · [ใบงานหน้า 8](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=8) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-1)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-limits-to-growth) · [ใบงานหน้า 8](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=8) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-1)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -209,7 +209,7 @@ ________________________________________________________________________
 
 ### 02 · งานขยายตัวเร็วกว่าฐานรองรับ (Growth & Underinvestment)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-growth-underinvestment) · [ใบงานหน้า 9](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=9) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-2)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-growth-underinvestment) · [ใบงานหน้า 9](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=9) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-2)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -269,7 +269,7 @@ ________________________________________________________________________
 
 ### 03 · ข้อจำกัดหลายด้านพร้อมกัน (Attractiveness Principle)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-attractiveness-principle) · [ใบงานหน้า 10](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=10) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-3)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-attractiveness-principle) · [ใบงานหน้า 10](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=10) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-3)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -321,7 +321,7 @@ ________________________________________________________________________
 
 ### 04 · ทางแก้เฉพาะหน้าที่ทิ้งผลกระทบตามมา (Fixes That Fail)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-fixes-that-fail) · [ใบงานหน้า 11](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=11) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-4)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-fixes-that-fail) · [ใบงานหน้า 11](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=11) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-4)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -369,7 +369,7 @@ ________________________________________________________________________
 
 ### 05 · การพึ่งพาทางแก้ระยะสั้นจนคุ้นชิน (Shifting the Burden)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-shifting-the-burden) · [ใบงานหน้า 12](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=12) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-5)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-shifting-the-burden) · [ใบงานหน้า 12](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=12) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-5)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -421,7 +421,7 @@ ________________________________________________________________________
 
 ### 06 · เป้าหมายที่ค่อย ๆ ปรับลดลงตามแรงกดดัน (Drifting / Eroding Goals)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-eroding-goals) · [ใบงานหน้า 13](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=13) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-6)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-eroding-goals) · [ใบงานหน้า 13](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=13) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-6)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -473,7 +473,7 @@ ________________________________________________________________________
 
 ### 07 · ภาระงานเร่งด่วนเบียดบังเวลาพัฒนา (Capability Trap)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-capability-trap) · [ใบงานหน้า 14](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=14) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-7)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-capability-trap) · [ใบงานหน้า 14](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=14) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-7)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -527,7 +527,7 @@ ________________________________________________________________________
 
 ### 08 · การแข่งขันตอบโต้จนตึงเครียดทั้งสองฝ่าย (Escalation)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-escalation) · [ใบงานหน้า 15](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=15) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-8)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-escalation) · [ใบงานหน้า 15](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=15) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-8)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -579,7 +579,7 @@ ________________________________________________________________________
 
 ### 09 · ทรัพยากรไหลไปรวมที่ผู้มีแต้มต่อ (Success to the Successful)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-success-to-successful) · [ใบงานหน้า 16](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=16) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-9)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-success-to-successful) · [ใบงานหน้า 16](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=16) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-9)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -627,7 +627,7 @@ ________________________________________________________________________
 
 ### 10 · ทรัพยากรส่วนรวมร่อยหรอจากการต่างคนต่างใช้ (Tragedy of the Commons)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-tragedy-of-commons) · [ใบงานหน้า 17](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=17) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-10)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-tragedy-of-commons) · [ใบงานหน้า 17](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=17) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-10)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
@@ -685,7 +685,7 @@ ________________________________________________________________________
 
 ### 11 · คู่ร่วมงานที่กระทบกันโดยไม่ตั้งใจ (Accidental Adversaries)
 
-[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-accidental-adversaries) · [ใบงานหน้า 18](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v28#page=18) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-11)
+[ดูโครงสร้าง](https://smartwoo.github.io/racm303-2569-student/?v=20261222st2v28#st2-accidental-adversaries) · [ใบงานหน้า 18](https://smartwoo.github.io/racm303-2569-student/exports/pdf/RACM303_2569_ST2_System_Archetypes_Worksheet.pdf?v=20261222st2v29#page=18) · [ฝึกบนเว็บ](https://smartwoo.github.io/racm303-2569-student/#st2-reflection-11)
 
 **เหตุการณ์ที่พบ** เราและคนที่เกี่ยวข้องทำอะไร แล้วเกิดอะไรซ้ำ? ____________________________________
 
