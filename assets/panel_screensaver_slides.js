@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261223panel10";
+  const ASSET_VER = "20261224policy1";
   const IMG_DIR = "assets/images/panel_screensaver";
   const MODERATOR_PPTX_HREF = "";
 
@@ -1128,7 +1128,21 @@
   };
 
   const equity = window.RACM_EQUITY_PANEL;
-  if (equity) PANEL_DECKS[equity.id] = equity;
+  const policy = window.RACM_POLICY_PANEL;
+  const CUSTOM_STAGE_DECKS = [equity, policy].filter(Boolean);
+  CUSTOM_STAGE_DECKS.forEach((d) => {
+    PANEL_DECKS[d.id] = d;
+  });
+
+  function getCustomStageDeck(deckOrId) {
+    if (!deckOrId) return null;
+    const id = typeof deckOrId === "string" ? deckOrId : deckOrId.id;
+    return CUSTOM_STAGE_DECKS.find((d) => d.id === id) || null;
+  }
+
+  function isCustomStageDeck(deckOrId) {
+    return Boolean(getCustomStageDeck(deckOrId));
+  }
 
   /* ---------- Runtime State ---------- */
   const state = {
@@ -1238,9 +1252,9 @@
   }
 
   function getQaScanUrl() {
-    const isEq = Boolean(equity && state.deckId === equity.id);
-    const slug = isEq ? equity.qaSlug : QA_HASH_SLUG;
-    const qVal = isEq ? "panel-6bb" : "1";
+    const custom = getCustomStageDeck(state.deckId);
+    const slug = custom ? custom.qaSlug : QA_HASH_SLUG;
+    const qVal = custom ? (custom.qaParamKey || custom.hashSlug) : "1";
     try {
       const host = window.location.hostname || "";
       if (host === "localhost" || host === "127.0.0.1") {
@@ -1622,12 +1636,10 @@
 
   let peerActiveDeckId = "";
   function getPeerHostIdsForDeck(deckId) {
-    if (equity && deckId === equity.id) {
-      return [
-        "racm303-2569-pqa-6bb-1",
-        "racm303-2569-pqa-6bb-2",
-        "racm303-2569-pqa-6bb-3"
-      ];
+    const custom = getCustomStageDeck(deckId);
+    if (custom) {
+      const pfx = custom.peerHostPrefix || (custom === equity ? "racm303-2569-pqa-6bb" : `racm303-2569-pqa-${custom.hashSlug}`);
+      return [`${pfx}-1`, `${pfx}-2`, `${pfx}-3`];
     }
     return PEER_HOST_IDS;
   }
@@ -2086,7 +2098,7 @@
     }
 
     const isRail = body.classList.contains("is-railway-mode");
-    const isEquity = getCurrentDeck() === equity;
+    const isEquity = isCustomStageDeck(getCurrentDeck());
     const isMobileStack = isEquity && !isRail
       ? (window.innerWidth <= 760 || window.innerHeight > window.innerWidth)
       : window.innerWidth <= 960;
@@ -2334,7 +2346,7 @@
   }
 
   function renderSlideInnerHtml(deck, slide) {
-    if (deck === equity && slide.type !== "timeline" && !useLiveQaLayout(slide)) {
+    if (isCustomStageDeck(deck) && typeof deck.render === "function" && slide.type !== "timeline" && !useLiveQaLayout(slide)) {
       return deck.render(slide, { esc, buildQrSvg, qaUrl: getQaScanUrl() });
     }
     if (slide.type === "cover") {
@@ -2848,8 +2860,46 @@
   }
 
   /* ---------- Faculty-Only Moderator Cue Drawer ---------- */
-  function renderModeratorDrawerHtml() {
-    return "";
+  function renderModeratorDrawerHtml(slide) {
+    if (ROLE !== "faculty") return "";
+    const mn = slide && slide.moderatorNotes;
+    if (!mn && slide && slide.notes) {
+      return `
+        <div class="psv-mod-sec">
+          <div class="psv-mod-kicker">🎙️ โพยผู้ดำเนินการอภิปราย · ${esc(slide.navLabel || slide.title || "")}</div>
+          <p style="margin:0;white-space:pre-line;line-height:1.65">${esc(slide.notes)}</p>
+        </div>
+      `;
+    }
+    if (!mn) {
+      return `
+        <div class="psv-mod-sec">
+          <div class="psv-mod-kicker">สำหรับผู้ดำเนินการอภิปราย</div>
+          <p style="margin:0">สไลด์บรรยากาศสำหรับฉายประกอบเวทีเสวนา สามารถกด H หรือปล่อยเมาส์นิ่ง 3.5 วินาทีเพื่อซ่อนปุ่มควบคุมทั้งหมดบนจอใหญ่</p>
+        </div>
+      `;
+    }
+    const bulletsHtml = (mn.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("");
+    const refsHtml = (mn.refs || [])
+      .map((r) => `<a class="psv-mod-ref-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(r.label)} ↗</a>`)
+      .join("");
+
+    return `
+      <div class="psv-mod-sec">
+        <div class="psv-mod-kicker">🎙️ แนวทางนำวงและลำดับผู้พูด (${esc(slide.num)})</div>
+        <p style="margin:0;font-weight:600;color:#ffffff">${esc(mn.lead || "")}</p>
+      </div>
+      ${
+        bulletsHtml
+          ? `<div class="psv-mod-sec"><div class="psv-mod-kicker">💡 คำถามต่อยอด (Probing / Multi-Loop / 5 Whys)</div><ul class="psv-mod-list">${bulletsHtml}</ul></div>`
+          : ""
+      }
+      ${
+        refsHtml
+          ? `<div class="psv-mod-sec"><div class="psv-mod-kicker">📚 แหล่งอ้างอิงประจำหน้า</div><div class="psv-mod-refs">${refsHtml}</div></div>`
+          : ""
+      }
+    `;
   }
 
   /* ---------- Dedicated Mobile Scan-to-Ask Live Floor Q&A Composer (#panel-qa) ---------- */
@@ -2973,7 +3023,7 @@
         const wasStandalone = state.qaComposerStandalone;
         closeQaComposerModal(true);
         if (wasStandalone || !state.isOpen) {
-          const startIdx = equity && state.deckId === equity.id ? 0 : qaSlideIndex();
+          const startIdx = isCustomStageDeck(state.deckId) ? 0 : qaSlideIndex();
           openDeck(state.deckId, startIdx, { allowStudentSlides: true });
         }
       }
@@ -3036,7 +3086,7 @@
     clearIdleTimer();
 
     const deck = getCurrentDeck();
-    const isEqDeck = Boolean(equity && deck === equity);
+    const isEqDeck = isCustomStageDeck(deck);
     if (standalone && deck.qaSlug) {
       const curH = (window.location.hash || "").replace(/^#/, "").toLowerCase();
       if (curH !== deck.qaSlug) {
@@ -3063,11 +3113,11 @@
     const qacKicker = isEqDeck
       ? `${deck.code} · ${deck.shortTitle} · LIVE FLOOR Q&A (#${deck.qaSlug})`
       : `${deck.code} · LIVE FLOOR QUESTIONS`;
-    const qacHeading = isEqDeck
+    const qacHeading = deck.qacHeading || (deck === equity
       ? "ส่งคำถามสดขึ้นเวทีเสวนา ระบบสุขภาพชุมชนเมือง (Urban Health)"
-      : "ส่งคำถามสดขึ้นเวทีเสวนา";
+      : "ส่งคำถามสดขึ้นเวทีเสวนา");
     const qacSub = isEqDeck
-      ? `ช่องส่งคำถามเฉพาะคาบวันที่ 23 ธ.ค. 2569 (#${deck.qaSlug}) — คำถามจะแสดงบนจอกลางสไลด์ ${qaSlideIndex() + 1} แบบเรียลไทม์ กรุณางดชื่อผู้ป่วยและข้อมูลระบุตัวบุคคล`
+      ? `ช่องส่งคำถามเฉพาะคาบวันที่ ${deck.qacDateLabel || "23 ธ.ค. 2569"} (#${deck.qaSlug}) — คำถามจะแสดงบนจอกลางสไลด์ ${qaSlideIndex() + 1} แบบเรียลไทม์ กรุณางดชื่อผู้ป่วยและข้อมูลระบุตัวบุคคล`
       : `คำถามจะแสดงบนจอสไลด์ ${qaSlideIndex() + 1} และในรายการคำถามสาธารณะ กรุณางดชื่อผู้ป่วยและข้อมูลที่ระบุตัวบุคคลได้`;
 
     el.innerHTML = `
@@ -3141,7 +3191,7 @@
         if (sp.has("qa")) { sp.delete("qa"); touched = true; }
         if (sp.has("ask")) { sp.delete("ask"); touched = true; }
         const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        const clearHash = h === QA_HASH_SLUG || h === "panel-global-qa" || h === equity?.qaSlug;
+        const clearHash = h === QA_HASH_SLUG || h === "panel-global-qa" || CUSTOM_STAGE_DECKS.some((d) => h === d.qaSlug);
         if (touched || clearHash) {
           const rest = sp.toString();
           const nextHash = clearHash ? "" : window.location.hash || "";
@@ -3208,7 +3258,7 @@
         <button type="button" data-psv-act="prev" aria-label="สไลด์ก่อนหน้า">←</button>
         <button type="button" data-psv-act="full-prompt">คำถามเต็ม</button>
         <button type="button" data-psv-act="open-qr-modal">QR ถามวิทยากร</button>
-        ${ROLE === "student" ? '<button type="button" data-psv-act="toggle-stu-drawer">จดโน้ต</button>' : ""}
+        ${ROLE === "student" ? '<button type="button" data-psv-act="toggle-stu-drawer">จดโน้ต</button>' : ROLE === "faculty" ? '<button type="button" data-psv-act="toggle-mod-drawer">โพยพิธีกร</button>' : ""}
         <a class="pe-pdf" data-bypass-pdf-preview="1" download>PDF</a><a class="pe-pptx" download>PPTX</a>
         <button type="button" data-psv-act="fullscreen">เต็มจอ</button>
         <button type="button" data-psv-act="next" aria-label="สไลด์ถัดไป">→</button>
@@ -3326,12 +3376,13 @@
     modal.dataset.deck = deck.hashSlug;
     modal.dataset.layout = slide.layout || "";
     const bar = modal.querySelector(".pe-toolbar");
-    bar.hidden = deck !== equity;
-    if (deck === equity) {
+    const isCustomDeck = isCustomStageDeck(deck);
+    bar.hidden = !isCustomDeck;
+    if (isCustomDeck) {
       const detail = bar.querySelector("[data-psv-act=full-prompt]");
-      const hasPromptNotes = Boolean(slide.topic || slide.layout === "dialogue");
+      const hasPromptNotes = Boolean(slide.topic || slide.layout === "dialogue" || slide.layout === "phc-levers");
       detail.hidden = !hasPromptNotes && slide.layout !== "profile" && slide.type !== "timeline";
-      detail.textContent = hasPromptNotes ? "คำถามเต็ม" : "อ่านประวัติ";
+      detail.textContent = slide.layout === "phc-levers" ? "กรอบแนวคิดเต็ม" : hasPromptNotes ? "คำถามเต็ม" : "อ่านประวัติ";
       bar.querySelector(".pe-pdf").href = deck.pdfHref;
       bar.querySelector(".pe-pptx").href = deck.pptxHref;
       document.getElementById("psvStageViewport").scrollTop = 0;
@@ -3370,8 +3421,8 @@
       slideBody.classList.toggle("is-takeaway-mode", slide.type === "takeaway-cover" || slide.type === "takeaway-visual");
       slideBody.innerHTML = renderSlideInnerHtml(deck, slide);
       wireStudentInputs(deck);
-      if (deck === equity && typeof equity.onSlideChange === "function") {
-        equity.onSlideChange(slide, state.slideIdx);
+      if (isCustomDeck && typeof deck.onSlideChange === "function") {
+        deck.onSlideChange(slide, state.slideIdx);
       }
       const activeStop = slideBody.querySelector(".psv-rail-stop.is-active");
       if (activeStop && activeStop.scrollIntoView) {
@@ -3420,7 +3471,7 @@
             <textarea class="psv-stu-textarea" id="psvStuDrawerQa" placeholder="จดประเด็นที่ได้ยินจากวิทยากร หรือคำถามที่อยากชวนคิดต่อ…">${esc(savedQ)}</textarea>
           </div>
           <div class="psv-mod-sec">
-            <div class="psv-mod-kicker">✍️ ประโยคสะท้อนคิดของฉัน (สำหรับต่อยอดใน SRN ${deck === equity ? 2 : 1})</div>
+            <div class="psv-mod-kicker">✍️ ประโยคสะท้อนคิดของฉัน (สำหรับต่อยอดใน SRN ${isCustomDeck ? 2 : 1})</div>
             <div style="font-size:12px;color:#fde68a;margin-bottom:6px;font-weight:600">« ครั้งหน้า ฉันจะลอง… แล้วฟัง… เพื่อทบทวน »</div>
             <textarea class="psv-stu-textarea" id="psvStuDrawerRef" placeholder="วันนี้ฉันเข้าใจบทบาทแพทย์อย่างไร และอยากลองทำก้าวเล็ก ๆ อะไรเป็นก้าวแรก…">${esc(savedRef)}</textarea>
           </div>
@@ -3760,7 +3811,7 @@
         const dialog = modal.querySelector(".pe-prompt");
         const slide = getCurrentSlide();
         const parts = slide.notes.split("\n\n");
-        dialog.querySelector("h2").textContent = (slide.topic || slide.layout === "dialogue") ? parts.shift() : slide.title;
+        dialog.querySelector("h2").textContent = (slide.topic || slide.layout === "dialogue" || slide.layout === "phc-levers") ? parts.shift() : slide.title;
         dialog.querySelector("p").textContent = parts.join("\n\n");
         dialog.showModal();
         dialog.scrollTop = 0;
@@ -3888,7 +3939,8 @@
     });
 
     document.addEventListener("keydown", (ev) => {
-      if (equity && typeof equity.handleKeydown === "function" && equity.handleKeydown(ev)) return;
+      const activeDeck = getCurrentDeck();
+      if (activeDeck && typeof activeDeck.handleKeydown === "function" && activeDeck.handleKeydown(ev)) return;
       if (modal.querySelector(".pe-prompt[open]")) return;
       if (state.qaComposerOpen) {
         if (ev.key === "Escape") {
@@ -3972,7 +4024,7 @@
     if (upper === "GLOBAL" || upper === "PNL1" || s === "panel-global") return "w1-d1-global";
     if (upper === "PANEL-DHS" || upper === "DHS" || s === "panel-dhs") return "w3-d3-dhs-panel";
     if (upper === "PANEL-6BB" || upper === "6BB" || s === "panel-6bb") return "w5-d3-panel-homeless";
-    if (upper === "PANEL-HP" || upper === "PANEL-POLICY" || s === "panel-policy") return "w5-d4-policy";
+    if (upper === "PANEL-HP" || upper === "PANEL-POLICY" || upper === "POLICY" || s === "panel-policy" || s === "panel-hp") return "w5-d4-policy";
     return null;
   }
 
@@ -3991,8 +4043,8 @@
     }
 
     if (!PANEL_DECKS[targetDeckId]) return;
-    if (ROLE === "student" && equity && targetDeckId === equity.id && !options.allowStudentSlides) {
-      openQaComposerModal(equity.id, true);
+    if (ROLE === "student" && isCustomStageDeck(targetDeckId) && !options.allowStudentSlides) {
+      openQaComposerModal(targetDeckId, true);
       return;
     }
     state.deckId = targetDeckId;
@@ -4076,7 +4128,7 @@
     }
 
     let curIdx = 0;
-    const isStudentEquity = ROLE === "student" && deck === equity;
+    const isStudentEquity = ROLE === "student" && isCustomStageDeck(deck);
     const renderShelf = () => {
       const sl = deck.slides[curIdx] || deck.slides[0];
       const bgImg = sl.bg || "bg_01_bedside_horizon.jpg";
@@ -4101,7 +4153,7 @@
         "";
 
       const pptxBtnHtml =
-        (ROLE === "faculty" || deck === equity) && deck.pptxHref
+        (ROLE === "faculty" || isCustomStageDeck(deck)) && deck.pptxHref
           ? `<a class="btn sm" href="${esc(deck.pptxHref)}" download>⬇ ดาวน์โหลด .pptx</a>`
           : "";
 
@@ -4227,13 +4279,14 @@
     mountInlineShelf,
     hasDeck: (id) => Boolean(PANEL_DECKS[id] || PANEL_DECKS[resolveDeckId(id)]),
     getSlideRecord(id) {
-      if (!equity || resolveDeckId(id) !== equity.id) return null;
+      const custom = getCustomStageDeck(resolveDeckId(id));
+      if (!custom) return null;
       return {
-        sessionId: equity.id, isBuiltInPanelDeck: true, panelDeckId: equity.id,
-        fileName: `Slide เวทีเสวนา ${equity.title}`,
-        pptxHref: equity.pptxHref, pdfHref: equity.pdfHref,
-        slideCountBadge: `${equity.slides.length} SLIDES`,
-        uploadedBy: equity.moderator, uploadedAt: "ประจำรายวิชา 2569"
+        sessionId: custom.id, isBuiltInPanelDeck: true, panelDeckId: custom.id,
+        fileName: `Slide เวทีเสวนา ${custom.title}`,
+        pptxHref: custom.pptxHref, pdfHref: custom.pdfHref,
+        slideCountBadge: `${custom.slides.length} SLIDES`,
+        uploadedBy: custom.moderator, uploadedAt: "ประจำรายวิชา 2569"
       };
     },
     getDecks: () => PANEL_DECKS,
@@ -4247,13 +4300,26 @@
     const qaParam = (params.get("qa") || params.get("ask") || "").toLowerCase();
     const forceViewSlides = (params.get("view") || "").toLowerCase() === "slides";
 
-    if (equity && (h === equity.qaSlug || qaParam === "panel-6bb" || qaParam === "6bb")) {
-      openQaComposerModal(equity.id, true);
-      return;
-    }
-    if (equity && (h === equity.hashSlug || ["PANEL-6BB", "6BB"].includes(slideParam))) {
-      openDeck(equity.id, 0, { allowStudentSlides: forceViewSlides });
-      return;
+    for (const custom of CUSTOM_STAGE_DECKS) {
+      const slugKey = custom.qaParamKey || custom.hashSlug;
+      const shortCode = custom.code.replace(/^PANEL-/, "").toLowerCase();
+      if (
+        h === custom.qaSlug ||
+        qaParam === slugKey ||
+        qaParam === shortCode ||
+        (custom === policy && (qaParam === "policy" || qaParam === "panel-hp" || h === "panel-hp-qa"))
+      ) {
+        openQaComposerModal(custom.id, true);
+        return;
+      }
+      if (
+        h === custom.hashSlug ||
+        [custom.code, custom.code.replace(/^PANEL-/, ""), custom.hashSlug.toUpperCase()].includes(slideParam) ||
+        (custom === policy && (h === "panel-hp" || slideParam === "PANEL-POLICY" || slideParam === "POLICY"))
+      ) {
+        openDeck(custom.id, 0, { allowStudentSlides: forceViewSlides });
+        return;
+      }
     }
     if (h === QA_HASH_SLUG || h === "panel-global-qa" || qaParam === "global" || qaParam === "1" || qaParam === "true") {
       openQaComposerModal("w1-d1-global", true);

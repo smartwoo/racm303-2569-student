@@ -5172,7 +5172,10 @@
 
   /* ---------- Interactive Calendar Event Detail Popover Modal ---------- */
   function hasDirectPanel(session) {
-    return session.code === "PANEL-6BB" && getSessionSlideRecord(session.id)?.isBuiltInPanelDeck;
+    return (
+      (session.code === "PANEL-6BB" || session.code === "PANEL-POLICY" || session.code === "PANEL-HP" || session.id === "w5-d4-policy") &&
+      getSessionSlideRecord(session.id)?.isBuiltInPanelDeck
+    );
   }
 
   function openScheduleEntry(session) {
@@ -13752,6 +13755,8 @@
       order: 6,
       tone: "sf-6",
       code: "PANEL-HP",
+      caseModule: "HS4",
+      caseLabel: "ปฐมภูมิ & สร้างเสริมสุขภาพ",
       driveFileName: "06_PHC_and_Health_Promotion_Strengthening.md",
       kind: "panel",
       kindLabel: "Expert Panel · ปฐมภูมิ & สร้างเสริมสุขภาพ",
