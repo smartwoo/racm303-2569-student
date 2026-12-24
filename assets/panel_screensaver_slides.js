@@ -7,7 +7,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const ASSET_VER = "20261224policy3";
+  const ASSET_VER = "20261224policy5";
   const IMG_DIR = "assets/images/panel_screensaver";
   const MODERATOR_PPTX_HREF = "";
 
