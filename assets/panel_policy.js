@@ -10,7 +10,7 @@
   "use strict";
 
   const ROLE = window.PORTAL_ROLE === "faculty" ? "faculty" : "student";
-  const IMG_VER = "20261224policy2";
+  const IMG_VER = "20261224policy3";
   const IMG_DIR = "assets/images/panel_screensaver";
 
   const moderator = "อ. นพ.ณัฐวุฒิ เอี่ยงธนรัตน์";
@@ -82,10 +82,10 @@
 
   const topics = [
     {
-      label: "Six Building Blocks กับงานสร้างเสริมสุขภาพและบริการสาธารณสุข",
-      title: "รอบที่ 1 (13.50–14.20 น.) · ความเชื่อมโยงของ Six Building Blocks (คน · เงิน · ของ · ข้อมูล · อภิบาล) ต่องานสร้างเสริมสุขภาพและบริการสาธารณสุข",
+      label: "Six Building Blocks & สามเหลี่ยมเขยื้อนภูเขา",
+      title: "รอบที่ 1 (13.50–14.20 น.) · Six Building Blocks (คน · เงิน · ของ · ข้อมูล · การอภิบาล) และสามเหลี่ยมเขยื้อนภูเขา กับการขับเคลื่อนงานสร้างเสริมสุขภาพและระบบสุขภาพปฐมภูมิ",
       prompt:
-        "หากมองผ่านกรอบองค์ประกอบระบบสุขภาพทั้ง 6 ด้าน (WHO Six Building Blocks) งานสร้างเสริมสุขภาพและบริการสาธารณสุข (Health Promotion & Public Health Services) ไม่ได้เกิดขึ้นลอย ๆ ในมิติการจัดบริการ (Service Delivery) เพียงลำพัง แต่ยึดโยงและได้รับผลกระทบโดยตรงจากอีก 5 องค์ประกอบ ได้แก่ ‘คน’ (กำลังคนสุขภาพ ทีมปฐมภูมิ อสม. และภาคีชุมชน) ‘เงิน’ (กติกาการคลัง งบ P&P กองทุน กปท. และกองทุน สสส.) ‘ของ’ (ยา วัคซีน ชุดตรวจคัดกรอง/Self-care และเทคโนโลยี) ‘ข้อมูล’ (ระบบข้อมูลสุขภาพ ตัวชี้วัด และการประเมินความคุ้มค่า) และ ‘การอภิบาล’ (นโยบายสาธารณะ มาตรฐานระดับชาติ และการประสานข้ามภาคส่วน) ในประสบการณ์จริงของทั้ง 4 หน่วยงาน องค์ประกอบทั้ง 5 ด้านนี้เชื่อมโยง หนุนเสริม หรือสร้างคอขวดต่องานสร้างเสริมสุขภาพและบริการสาธารณสุขอย่างไร และจะจัดวางความเชื่อมโยงอย่างไรให้เกิดผลลัพธ์ทางสุขภาพจริง (Effective Coverage)?"
+        "หากมองผ่านกรอบองค์ประกอบระบบสุขภาพ (WHO Six Building Blocks) องค์ประกอบทั้ง 5 ด้าน ได้แก่ ‘คน’ (กำลังคนด่านหน้า ทีมสหวิชาชีพ อสม.) ‘เงิน’ (งบเหมาจ่ายรายหัว งบ P&P กองทุน กปท. และกองทุน สสส.) ‘ของ’ (ยา วัคซีน ชุดคัดกรอง/Self-care และเทคโนโลยีดิจิทัล) ‘ข้อมูล’ (ระบบข้อมูลสุขภาพ ตัวชี้วัด และการประเมินความคุ้มค่า) และ ‘การอภิบาล’ (นโยบายสาธารณะ มาตรฐานระดับชาติ และการประสานข้ามภาคส่วน) กำหนดทิศทางและผลลัพธ์ของงานสร้างเสริมสุขภาพและการขับเคลื่อนระบบสุขภาพปฐมภูมิอย่างไร? แต่ละท่านและหน่วยงานมีบทบาทหลักอยู่ในส่วนไหนบ้าง และเมื่อมองผ่านกรอบ ‘สามเหลี่ยมเขยื้อนภูเขา’ (ความรู้และหลักฐานวิชาการ · พลังสังคมและชุมชน · อำนาจรัฐ นโยบาย และการคลัง) ทั้ง 4 หน่วยงานเชื่อมพลังหนุนเสริมกันเพื่อเขยื้อนโจทย์ยากสู่ Effective Coverage จริงได้อย่างไร?"
     },
     {
       label: "คานงัดเชิงระบบ (PHC Levers) รับมือลมการเมืองและรอยต่อโครงสร้าง",
@@ -499,66 +499,60 @@
     ...speakerTimelineSlides,
     {
       layout: "phc-levers",
-      navLabel: "06 · กรอบ PHC Levers",
+      navLabel: "06 · กรอบ 6BB & เขยื้อนภูเขา",
       bg: chamberSuriyanChandra,
-      kicker: "กรอบแนวคิดเวทีเสวนา   /   LO 1 & LO 2 · PHC LEVERS IN POLITICAL TURBULENCE",
-      title: "รากฐานปฐมภูมิและคานงัด 4 กลไก ท่ามกลางลมการเมือง",
-      lo1Ribbon: [
-        {
-          code: "Ottawa Charter & HiAP",
-          desc: "นโยบายสาธารณะ & สิ่งแวดล้อมเอื้อสุขภาพ"
-        },
-        {
-          code: "COM-B Behavior",
-          desc: "ศักยภาพ · โอกาส · แรงจูงใจในวิถีชีวิตจริง"
-        },
-        {
-          code: "Primary Health Care",
-          desc: "บริการด่านหน้าใกล้บ้าน ครอบครัว & ชุมชน"
-        }
+      kicker: "กรอบแนวคิดเวทีเสวนา   /   SIX BUILDING BLOCKS  ×  สามเหลี่ยมเขยื้อนภูเขา  ×  PHC LEVERS",
+      title: "เชื่อม 6 องค์ประกอบระบบสุขภาพ & สามเหลี่ยมเขยื้อนภูเขา สู่ปฐมภูมิที่เข้มแข็ง",
+      sixBlocks: [
+        { icon: "👥", code: "คน", sub: "ทีมปฐมภูมิ · อสม." },
+        { icon: "💰", code: "เงิน", sub: "P&P · กปท. · สสส." },
+        { icon: "🩺", code: "ของ", sub: "ยา · วัคซีน · ดิจิทัล" },
+        { icon: "📊", code: "ข้อมูล", sub: "RWD · HTA · KPI" },
+        { icon: "⚖️", code: "อภิบาล", sub: "กติกา · แผนชาติ" }
       ],
-      lo1Outcome: {
-        code: "Effective Coverage (UHC)",
-        desc: "เข้าถึงจริง · คุณภาพได้มาตรฐาน · เกิดผลลัพธ์สุขภาพและลดความเหลื่อมล้ำ"
+      sixOutcome: {
+        icon: "🏥",
+        code: "สร้างเสริมสุขภาพ & บริการปฐมภูมิ",
+        sub: "Ottawa Charter · COM-B → Effective Coverage"
       },
       leverCards: [
         {
           num: "01",
-          lever: "คานงัดการคลัง & จัดซื้อบริการเชิงกลยุทธ์",
+          lever: "💰 เงิน · 🩺 ของ · ⚖️ สัญญาจัดซื้อ  |  🏛️ มุมนโยบาย & การคลัง",
           org: "สปสช. · นพ.นิธิวัชร์ แสงเรือง",
           avatar: `${IMG_DIR}/avatar_nithiwat.jpg?v=${IMG_VER}`,
           targetIdx: 1,
-          desc: "ออกแบบชุดสิทธิประโยชน์ P&P งบเหมาจ่ายรายหัว และกองทุนสุขภาพตำบล (กปท.) แปลงสิทธิบนกระดาษสู่บริการจริงแม้เปลี่ยนผ่านโครงสร้าง"
+          desc: "ออกแบบงบเหมาจ่ายรายหัว ชุดสิทธิประโยชน์ P&P และกองทุน กปท. ท้องถิ่น แปลงสิทธิบนกระดาษสู่บริการปฐมภูมิจริง"
         },
         {
           num: "02",
-          lever: "คานงัดกองทุนเชิงรุก & นวัตกรรมสังคม",
+          lever: "💰 ทุนเชิงรุก · 👥 คน/ภาคี · ⚖️ ลดเสี่ยง  |  🤝 มุมพลังสังคม & ชุมชน",
           org: "สสส. · นพ.พงศ์เทพ วงศ์วัชรไพบูลย์",
           avatar: `${IMG_DIR}/avatar_pongthep.jpg?v=${IMG_VER}`,
           targetIdx: 2,
-          desc: "ใช้ความคล่องตัวของกองทุนภาษีบาปนอกระบบราชการ ทดลองต้นแบบชุมชน สานพลังประชาสังคม และรับมือปัจจัยเสี่ยงเชิงพาณิชย์ (CDoH)"
+          desc: "ใช้กองทุนภาษีบาปนอกระบบราชการ จุดประกายนวัตกรรมชุมชน สานพลังประชาสังคม และรับมือปัจจัยเสี่ยงเชิงพาณิชย์ (CDoH)"
         },
         {
           num: "03",
-          lever: "คานงัดมาตรฐานชาติ ความร่วมมือ & ดิจิทัล",
+          lever: "⚖️ อภิบาลมาตรฐาน · 🩺 ดิจิทัล · 👥 คน  |  📚🏛️ เชื่อมความรู้สู่นโยบาย",
           org: "กรมอนามัย / IHPP · นพ.ฐิติกร โตโพธิ์ไทย",
           avatar: `${IMG_DIR}/avatar_thitikorn.jpg?v=${IMG_VER}`,
           targetIdx: 3,
-          desc: "วางร่มแผนชาติระยาว Joint KPI ข้ามกระทรวง แพลตฟอร์มดิจิทัลระดับประชากร และภาษาผลประโยชน์ร่วม (Co-benefits) กับเมืองและท้องถิ่น"
+          desc: "วางร่มแผนชาติระยาว Joint KPI ข้ามกระทรวง แพลตฟอร์ม “ก้าวท้าใจ” และภาษาผลประโยชน์ร่วม (Co-benefits) กับเมืองและท้องถิ่น"
         },
         {
           num: "04",
-          lever: "คานงัดหลักฐานความคุ้มค่า & ข้อมูลอิสระ",
+          lever: "📊 ข้อมูล · 🩺 เทคโนโลยี · ความคุ้มค่า  |  📚 มุมความรู้ & หลักฐานอิสระ",
           org: "HITAP / IMRTA · ดร. นพ.กติกา อรรฆศิลป์",
           avatar: `${IMG_DIR}/avatar_katika.jpg?v=${IMG_VER}`,
           targetIdx: 4,
-          desc: "ผสาน Real-World Data, HTA และ SROI เป็นเกราะวิชาการอิสระ คัดกรองนโยบายเร่งด่วนให้คุ้มค่า โปร่งใส และไม่ทิ้งกลุ่มเปราะบาง"
+          desc: "ผสาน Real-World Data, HTA และ SROI เป็นเข็มทิศวิชาการอิสระ คัดกรองนโยบายเร่งด่วนให้คุ้มค่า โปร่งใส และเป็นธรรม"
         }
       ],
       notes: [
-        "กรอบแนวคิดบูรณาการประจำคาบเสวนา (เชื่อมโยงวัตถุประสงค์การเรียนรู้ LO 1 และ LO 2):",
-        "LO 1 — เชื่อมโยงภารกิจสาธารณสุขและการสร้างเสริมสุขภาพ (Ottawa Charter 5 กลยุทธ์, Health in All Policies และโมเดลพฤติกรรม COM-B) เข้ากับระบบสุขภาพปฐมภูมิ (PHC) การอภิบาล และการคลังสุขภาพให้เป็นเนื้อเดียวกันกับระบบบริการสุขภาพในโลกจริง มุ่งสู่ความครอบคลุมอย่างมีประสิทธิผล (Effective Coverage)",
-        "LO 2 — วิเคราะห์การใช้กลไกคานงัดเชิงระบบ (WHO PHC Strategic & Operational Levers: กติกาอภิบาลและนโยบายสาธารณะ การคลังและจัดซื้อบริการเชิงกลยุทธ์ ความร่วมมือหลายภาคส่วน เทคโนโลยีดิจิทัล และการประเมินความคุ้มค่าอิสระ) เพื่อสร้างภูมิคุ้มกันเชิงสถาบันให้ระบบ UHC ท่ามกลางความผันผวนทางการเมืองและนโยบาย ผ่านมุมมองประสานพลังของ 4 หน่วยงานหลัก (สปสช., สสส., กรมอนามัย, HITAP)"
+        "กรอบแนวคิดบูรณาการประจำคาบเสวนา — Six Building Blocks × สามเหลี่ยมเขยื้อนภูเขา (ศ.นพ.ประเวศ วะสี) × PHC Levers:",
+        "1) มิติโครงสร้างระบบสุขภาพ (WHO Six Building Blocks): ‘คน · เงิน · ของ · ข้อมูล · การอภิบาล’ ไม่ได้แยกขาดจากกัน แต่เป็นตัวกำหนดทิศทางและผลลัพธ์ของการจัดบริการสร้างเสริมสุขภาพและระบบสุขภาพปฐมภูมิ (Service Delivery · Ottawa Charter & COM-B) เพื่อมุ่งสู่ความครอบคลุมอย่างมีประสิทธิผล (Effective Coverage)",
+        "2) มิติกลไกขับเคลื่อนการเปลี่ยนแปลง (สามเหลี่ยมเขยื้อนภูเขา): โจทย์สร้างเสริมสุขภาพและปฐมภูมิท่ามกลางความผันผวนทางการเมืองเขยื้อนได้เมื่อ 3 มุมทำงานประสานกัน — (๑) การสร้างความรู้และหลักฐานจริง [HITAP, กรมอนามัย, IHPP] · (๒) การเคลื่อนไหวทางสังคมและพลังชุมชน [สสส., อสม., เครือข่ายปฐมภูมิและท้องถิ่น] · (๓) อำนาจรัฐ นโยบาย กติกากฎหมาย และการคลัง [สปสช., กรมอนามัย/สธ.]"
       ].join("\n\n")
     },
     {
@@ -571,19 +565,14 @@
       groups: [
         {
           num: "01",
-          tag: "Six Building Blocks กับงานสร้างเสริมสุขภาพ",
+          tag: "Six Building Blocks & สามเหลี่ยมเขยื้อนภูเขา",
           wide: true,
+          visualFramework: true,
           blocks: [
             {
-              q: "“คน · เงิน · ของ” เชื่อมโยงและส่งผลต่องานสร้างเสริมสุข\u2060ภาพและบริการสาธารณสุขอย่างไร?",
+              q: "“คน · เงิน · ของ · ข้อมูล · การอภิบาล” กำหนดทิศทางและผลลัพธ์งานสร้างเสริมสุข\u2060ภาพและการขับเคลื่อนระบบสุข\u2060ภาพปฐมภูมิอย่างไร?",
               subs: [
-                "กำลังคนด่านหน้า–อสม. (คน) · กติกางบ P&P/กปท./สสส. (เงิน) · ยา วัคซีน ชุดคัดกรอง & เทคโนโลยี (ของ) หนุนเสริมหรือติดคอขวดตรงไหน?"
-              ]
-            },
-            {
-              q: "“ข้อมูล” และ “การอภิบาล” กำหนดทิศทางและผลลัพธ์งานสร้างเสริมสุข\u2060ภาพอย่างไร?",
-              subs: [
-                "ระบบข้อมูล ตัวชี้วัด การประเมินความคุ้มค่า และกติกาอภิบาลข้ามภาคส่วน เชื่อมอีก 4 องค์ประกอบสู่ Effective Coverage จริงได้อย่างไร?"
+                "แต่ละท่านมีบทบาทหลักในส่วนไหนบ้าง และเชื่อมพลังตาม “สามเหลี่ยมเขยื้อนภูเขา” เขยื้อนโจทย์ยากร่วมกันอย่างไร?"
               ]
             }
           ]
@@ -923,20 +912,99 @@
     return `<h2>${esc(slide.title)}</h2>`;
   }
 
+  function renderMountainTriangleSvg(compact) {
+    if (compact) {
+      return `
+        <svg class="pe-tri-svg is-compact" viewBox="0 0 520 228" role="img" aria-label="แผนภาพสามเหลี่ยมเขยื้อนภูเขา">
+          <defs>
+            <linearGradient id="peTriMtnCompact" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.12" />
+            </linearGradient>
+            <marker id="peArrGoldC" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ffcf80" />
+            </marker>
+          </defs>
+          <polygon points="260,64 128,162 392,162" fill="rgba(14,38,68,0.42)" stroke="rgba(146,226,219,0.22)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <polygon points="196,158 238,94 264,122 290,84 330,158" fill="url(#peTriMtnCompact)" stroke="rgba(255,207,128,0.42)" stroke-width="1.3" />
+          <line x1="208" y1="64" x2="132" y2="156" stroke="#ffcf80" stroke-width="2.4" marker-start="url(#peArrGoldC)" marker-end="url(#peArrGoldC)" />
+          <line x1="312" y1="64" x2="388" y2="156" stroke="#ffcf80" stroke-width="2.4" marker-start="url(#peArrGoldC)" marker-end="url(#peArrGoldC)" />
+          <line x1="248" y1="192" x2="272" y2="192" stroke="#92e2db" stroke-width="2.4" marker-start="url(#peArrGoldC)" marker-end="url(#peArrGoldC)" />
+
+          <rect x="116" y="5" width="288" height="54" rx="11" fill="#081e38" stroke="#ffcf80" stroke-width="1.6" />
+          <text x="260" y="27" text-anchor="middle" fill="#ffcf80" font-size="15.5" font-weight="800">๑. ความรู้ &amp; หลักฐานวิชาการ</text>
+          <text x="260" y="47" text-anchor="middle" fill="#dbeafe" font-size="13" font-weight="600">HITAP · กรมอนามัย · IHPP</text>
+
+          <rect x="6" y="164" width="234" height="56" rx="11" fill="#081e38" stroke="#92e2db" stroke-width="1.6" />
+          <text x="123" y="187" text-anchor="middle" fill="#92e2db" font-size="15" font-weight="800">๒. พลังสังคม &amp; ชุมชน</text>
+          <text x="123" y="207" text-anchor="middle" fill="#dbeafe" font-size="12.8" font-weight="600">สสส. · อสม. · ท้องถิ่น</text>
+
+          <rect x="280" y="164" width="234" height="56" rx="11" fill="#081e38" stroke="#7dd3fc" stroke-width="1.6" />
+          <text x="397" y="187" text-anchor="middle" fill="#7dd3fc" font-size="15" font-weight="800">๓. นโยบาย &amp; การคลังรัฐ</text>
+          <text x="397" y="207" text-anchor="middle" fill="#dbeafe" font-size="12.8" font-weight="600">สปสช. · กรมอนามัย / สธ.</text>
+
+          <rect x="166" y="106" width="188" height="44" rx="10" fill="#051326" fill-opacity="0.94" stroke="rgba(255,207,128,0.68)" stroke-width="1.4" />
+          <text x="260" y="125" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">⛰️ เขยื้อนภูเขาโจทย์ยาก</text>
+          <text x="260" y="142" text-anchor="middle" fill="#ffcf80" font-size="12" font-weight="700">สร้างเสริมสุขภาพ &amp; ปฐมภูมิ</text>
+        </svg>
+      `;
+    }
+
+    return `
+      <svg class="pe-tri-svg is-full" viewBox="0 0 600 416" role="img" aria-label="กรอบสามเหลี่ยมเขยื้อนภูเขา ศ.นพ.ประเวศ วะสี">
+        <defs>
+          <linearGradient id="peTriMtnFull" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.5" />
+            <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.14" />
+          </linearGradient>
+          <marker id="peArrGoldF" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ffcf80" />
+          </marker>
+        </defs>
+        <circle cx="300" cy="222" r="142" fill="none" stroke="rgba(255,207,128,0.16)" stroke-width="1.5" stroke-dasharray="6 6" />
+        <polygon points="300,104 156,304 444,304" fill="rgba(12,34,62,0.46)" stroke="rgba(146,226,219,0.28)" stroke-width="1.6" />
+        <polygon points="208,292 262,176 298,214 334,158 392,292" fill="url(#peTriMtnFull)" stroke="rgba(255,207,128,0.46)" stroke-width="1.6" />
+
+        <line x1="226" y1="98" x2="136" y2="304" stroke="#ffcf80" stroke-width="3" marker-start="url(#peArrGoldF)" marker-end="url(#peArrGoldF)" />
+        <line x1="374" y1="98" x2="464" y2="304" stroke="#ffcf80" stroke-width="3" marker-start="url(#peArrGoldF)" marker-end="url(#peArrGoldF)" />
+        <line x1="286" y1="358" x2="314" y2="358" stroke="#92e2db" stroke-width="3" marker-start="url(#peArrGoldF)" marker-end="url(#peArrGoldF)" />
+
+        <rect x="122" y="8" width="356" height="84" rx="14" fill="#081e38" stroke="#ffcf80" stroke-width="2" />
+        <text x="300" y="34" text-anchor="middle" fill="#ffcf80" font-size="18.5" font-weight="800">๑. การสร้างความรู้ &amp; หลักฐานวิชาการ</text>
+        <text x="300" y="57" text-anchor="middle" fill="#f1f5f9" font-size="14.2" font-weight="600">วิจัยระบบ · มาตรฐาน · ข้อมูลจริง &amp; ความคุ้มค่า</text>
+        <text x="300" y="78" text-anchor="middle" fill="#92e2db" font-size="13.8" font-weight="800">HITAP · กรมอนามัย · IHPP</text>
+
+        <rect x="10" y="314" width="268" height="92" rx="14" fill="#081e38" stroke="#92e2db" stroke-width="2" />
+        <text x="144" y="341" text-anchor="middle" fill="#92e2db" font-size="18" font-weight="800">๒. พลังสังคม &amp; ชุมชน</text>
+        <text x="144" y="364" text-anchor="middle" fill="#f1f5f9" font-size="13.8" font-weight="600">ประชาสังคม · อสม. · ท้องถิ่น &amp; นวัตกรรม</text>
+        <text x="144" y="387" text-anchor="middle" fill="#ffcf80" font-size="13.6" font-weight="800">สสส. · เครือข่ายปฐมภูมิ</text>
+
+        <rect x="322" y="314" width="268" height="92" rx="14" fill="#081e38" stroke="#7dd3fc" stroke-width="2" />
+        <text x="456" y="341" text-anchor="middle" fill="#7dd3fc" font-size="18" font-weight="800">๓. นโยบาย กติการัฐ &amp; การคลัง</text>
+        <text x="456" y="364" text-anchor="middle" fill="#f1f5f9" font-size="13.8" font-weight="600">กฎหมาย · แผนชาติ · งบ UHC &amp; สิทธิประโยชน์</text>
+        <text x="456" y="387" text-anchor="middle" fill="#ffcf80" font-size="13.6" font-weight="800">สปสช. · กรมอนามัย / สธ.</text>
+
+        <rect x="170" y="212" width="260" height="74" rx="13" fill="#051326" fill-opacity="0.95" stroke="#ffcf80" stroke-width="1.8" />
+        <text x="300" y="237" text-anchor="middle" fill="#ffcf80" font-size="16.5" font-weight="800">⛰️ เขยื้อนภูเขาโจทย์ยาก</text>
+        <text x="300" y="259" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">สร้างเสริมสุขภาพ &amp; ระบบปฐมภูมิ</text>
+        <text x="300" y="277" text-anchor="middle" fill="#92e2db" font-size="12.5" font-weight="600">Effective Coverage ท่ามกลางลมการเมือง</text>
+      </svg>
+    `;
+  }
+
   function renderPhcLeversSlide(slide, esc) {
-    const ribbonHtml = (slide.lo1Ribbon || [])
+    const blocksHtml = (slide.sixBlocks || [])
       .map(
-        (item, idx) => `
-        ${idx > 0 ? '<span class="pe-lo1-plus" aria-hidden="true">+</span>' : ""}
-        <div class="pe-lo1-pill">
-          <strong>${esc(item.code)}</strong>
-          <span>${esc(item.desc)}</span>
+        (b) => `
+        <div class="pe-6bb-chip">
+          <strong><span>${b.icon}</span> ${esc(b.code)}</strong>
+          <small>${esc(b.sub)}</small>
         </div>
       `
       )
       .join("");
 
-    const out = slide.lo1Outcome || { code: "", desc: "" };
+    const out = slide.sixOutcome || { icon: "🏥", code: "", sub: "" };
     const cardsHtml = (slide.leverCards || [])
       .map(
         (c) => `
@@ -944,7 +1012,7 @@
           <div class="pe-lever-top">
             <img class="pe-lever-avatar" src="${esc(c.avatar)}" alt="${esc(c.org)}" loading="eager" />
             <div class="pe-lever-head">
-              <span class="pe-lever-kicker">PHC LEVER ${esc(c.num)} · ${esc(c.lever)}</span>
+              <span class="pe-lever-kicker">${esc(c.lever)}</span>
               <h3>${esc(c.org)}</h3>
             </div>
           </div>
@@ -959,19 +1027,44 @@
       <div class="pe-phc-levers-head">
         <h2>${esc(slide.title)}</h2>
       </div>
-      <div class="pe-lo1-ribbon" aria-label="การเชื่อมโยงภารกิจสร้างเสริมสุขภาพเข้ากับระบบปฐมภูมิ (LO 1)">
-        <span class="pe-lo1-tag">LO 1 · บูรณาการเนื้อเดียว</span>
-        <div class="pe-lo1-chain">
-          ${ribbonHtml}
-          <span class="pe-lo1-arrow" aria-hidden="true">→</span>
-          <div class="pe-lo1-pill is-outcome">
-            <strong>${esc(out.code)}</strong>
-            <span>${esc(out.desc)}</span>
+      <div class="pe-fw-split">
+        <div class="pe-tri-panel">
+          <div class="pe-tri-panel-head">
+            <span class="pe-lo1-tag">กรอบสามเหลี่ยมเขยื้อนภูเขา</span>
+            <span class="pe-tri-cite">ศ.นพ.ประเวศ วะสี</span>
+          </div>
+          ${renderMountainTriangleSvg(false)}
+        </div>
+        <div class="pe-6bb-panel">
+          <div class="pe-6bb-ribbon" aria-label="WHO Six Building Blocks สู่การสร้างเสริมสุขภาพและระบบปฐมภูมิ">
+            <div class="pe-6bb-inputs">${blocksHtml}</div>
+            <span class="pe-lo1-arrow" aria-hidden="true">➔</span>
+            <div class="pe-6bb-chip is-outcome">
+              <strong><span>${out.icon}</span> ${esc(out.code)}</strong>
+              <small>${esc(out.sub)}</small>
+            </div>
+          </div>
+          <div class="pe-levers-grid" aria-label="บทบาทหลัก 4 หน่วยงานใน Six Building Blocks และสามเหลี่ยมเขยื้อนภูเขา">
+            ${cardsHtml}
           </div>
         </div>
       </div>
-      <div class="pe-levers-grid" aria-label="กลไกคานงัดเชิงระบบ 4 หน่วยงานหลัก (LO 2)">
-        ${cardsHtml}
+    `;
+  }
+
+  function renderCol1InlineFrameworkHtml() {
+    return `
+      <div class="pe-col1-fw-box" aria-label="แผนภาพกรอบ Six Building Blocks และสามเหลี่ยมเขยื้อนภูเขา">
+        <div class="pe-col1-6bb-bar">
+          <span class="pe-c1-pill">👥 คน</span>
+          <span class="pe-c1-pill">💰 เงิน</span>
+          <span class="pe-c1-pill">🩺 ของ</span>
+          <span class="pe-c1-pill">📊 ข้อมูล</span>
+          <span class="pe-c1-pill">⚖️ อภิบาล</span>
+          <span class="pe-c1-arr">➔</span>
+          <span class="pe-c1-pill is-target">🏥 สร้างเสริมสุขภาพ &amp; ปฐมภูมิ</span>
+        </div>
+        ${renderMountainTriangleSvg(true)}
       </div>
     `;
   }
@@ -998,6 +1091,7 @@
               `
               )
               .join("")}
+            ${g.visualFramework ? renderCol1InlineFrameworkHtml() : ""}
           </div>
         </article>
       `
